@@ -3,6 +3,7 @@
 Personal Claude Code skills. They live in `.claude/skills/`, so any Claude Code session opened on this repo picks them up automatically.
 
 - **watch** — watch a video (link or file): frames + transcript. From [bradautomates/claude-video](https://github.com/bradautomates/claude-video) (MIT, see `.claude/skills/watch/LICENSE`).
+- **graphify** — turn a folder (code, docs, PDFs, notes, videos) into a knowledge graph Claude can query instead of re-reading files. From [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) (Apache-2.0). Needs `pip install graphifyy`.
 - **learn-from-video** — watch a tutorial and turn it into a new reusable skill saved in this repo.
 
 Skills learned from videos go in `.claude/skills/<name>/` — commit and push them so they persist.
