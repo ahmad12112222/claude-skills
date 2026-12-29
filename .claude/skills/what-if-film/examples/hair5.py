@@ -4,7 +4,7 @@ from mathutils import Vector as V
 from hero import *
 from hero_v3 import R,O,LN
 sn=math.sin;cs=math.cos;tau=math.tau
-STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut','ink','galaxy','smoke','kintsugi','halo','shards','duality','wings','whitelock','sidebraid','lowtail','halfup','sweepover','windswept','innerred','rattail']
+STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut','ink','galaxy','smoke','kintsugi','halo','shards','duality','wings','whitelock','sidebraid','lowtail','halfup','sweepover','windswept','innerred','rattail','longstraight','longshag','longwarrior','longside','longwave','longbraids','longpony','longwind']
 full=lambda t:sn(math.pi*min(1,.30+.70*t))**.8      # fat at the root, clean point
 both=lambda t:sn(math.pi*t)**.75                       # pointed at both ends
 def lock(s,P,r,prof=full,fl=.55,dip=None,zig=2,sm=16,U=36,line=.9,m=None,face=None):
@@ -265,3 +265,55 @@ def style(s,k):
         for a in(-150,-116,-84,-64,64,84,116,150,180):fall(a,8+J(4),.28,1.08,J(6),az0=.8)
         for a in(-150,-100,-50,0,50,100,150):L([S(a,66,1.03),S(a,74,1.16),S(a+12,60,1.17)],.23,full,.55)
         plait([(-.10,-.10,-1.08),(-.34,-.34,-1.16),(-.72,-.62,-1.02),(-.98,-.92,-.80),(-1.10,-1.24,-.60),(-1.28,-1.54,-.50)],20,.115,.075)
+    # ---- longish hair: rolls over the ball of the head, then hangs straight down
+    lw=lambda t:(.60+.40*sn(math.pi*min(1,t*1.4)))*(1-t**5)**.62
+    def hang(az,y,r=.30,o=1.14,x0=.6,bow=.0,flip=.0,sway=0,fl=.40,n=4,wave=0,rt=76,**q):
+        a=rad(az);sx,cz=sn(a),cs(a);P=[S(az*x0,rt,1.03),S(az*(x0+1)/2,min(52,rt-8),o+.01),S(az,22,o+.03)];w0=o+.05;b0=P[-1][1]
+        for i in range(1,n+1):
+            k=i/n;yy=.18+(y-.18)*k;w=w0-(.20-bow)*k+(flip*k**3);ph=wave*sn(i*2.0+az*.07);P.append((w*sx+sway*k*k+ph*cs(a),yy,w*cz-ph*sx))
+        return L(P,r,lw,fl,**q)
+    def curtain(y,a0=62,n=13,r=.31,**q):
+        for i in range(n):az=a0+(360-2*a0)*i/(n-1);az=az if az<=180 else az-360;hang(az,y-.14*(1-abs(abs(az)-180)/120)+(.30 if i%2 else -.04)+J(.07),r*(1.08 if i%2 else 1),o=1.17 if i%2 else 1.13,x0=.8,**q)
+    def part(x_,ends,r=.24,o=1.15,y=74):   # front pieces falling from a parting at angle x_
+        for a,e in ends:L([S(x_+(4 if a>x_ else -4),y,1.03),S(x_+(a-x_)*.50,60,o),S(x_+(a-x_)*.85,40,o+.02),S(a,e,o-.03)],r,leaf,.45)
+    if k=='longstraight':  # smooth and straight, down past the shoulder blades
+        cap(lambda z,x:.60+.18*z-.36*x*(z>0) if z>-.1 else -.2,1.04);curtain(-1.72,60,13,.32)
+        for x in(-1,1):
+            for a,y,r in((40,-.70,.23),(54,-1.15,.27)):hang(a*x,y,r,x0=.10)
+    if k=='longshag':      # layered, choppy, ends flicking out at the shoulders
+        cap(lambda z,x:.52+.18*z if z>-.1 else -.1,1.04);curtain(-1.12,60,12,.29,flip=.34)
+        for i in range(10):az=66+228*i/9;az=az if az<=180 else az-360;hang(az,-.42+J(.08),.27,o=1.20,x0=.8,flip=.26)
+        part(10,((-14,29),(-32,22),(-50,8),(28,30),(46,16)),.24)
+        for az in(-130,-70,-15,45,100,165):L([S(az,62,1.08),S(az,70,1.22),S(az+18,54,1.27)],.25,full,.5)
+    if k=='longwarrior':   # half tied up in a red cord, half left loose down his back
+        cap(lambda z,x:.52+.16*z-.10*x if z>-.1 else -.2,1.04);curtain(-1.60,72,12,.31)
+        for az in(-62,-38,-13,13,38,62):L([S(az*1.1,35,1.02),S(az,58,1.13),(.0,1.02,-.52)],.24,both,.45)
+        c=V((0,1.02,-.66));tie(c,(0,.75,-.65),.19,red,.07)
+        for d,r in((0,.24),(-.22,.17),(.22,.17)):L([c,c+V((d*.4,.30,-.26)),c+V((d*.9,.22,-.62)),c+V((d*1.3,-.36,-.80)),c+V((d*1.7,-1.05,-.74))],r,lw,.7)
+        for a,y in((-44,-.72),(47,-.60)):hang(a,y,.095,x0=.62,fl=.7,rt=54)
+    if k=='longside':      # everything over one shoulder, red at the ends
+        cap(lambda z,x:.54+.16*z-.06*x if z>-.1 else .30+1.0*(z+.1),1.04)
+        for az in(74,98,122,146,170,-168,-144):L([S(az*.7 if az>0 else az*.9,72,1.03),S(az,44,1.13),S(az+18,10,1.13),(-.10-.004*(180-abs(az)),-.52,-1.02),(-.86,-.86,-.62)],.30,leaf,.42)
+        for a,y,r,d in((-58,-1.10,.29,.0),(-74,-1.62,.33,.05),(-92,-1.88,.35,.0),(-110,-1.74,.34,.0),(-128,-1.46,.31,.0)):hang(a,y,r,bow=.10,sway=.10,x0=.7,dip=(red,.76),zig=2)
+        part(30,((8,34),(-14,28),(-34,18),(-50,2)),.26);part(30,((50,24),(66,8)),.24)
+    if k=='longwave':      # loose waves past the shoulders, red hidden underneath
+        cap(lambda z,x:.56+.18*z-.30*x*(z>0) if z>-.1 else -.2,1.04)
+        for x in(-1,1):
+            for a,y in((50,-1.30),(66,-1.52),(86,-1.66),(108,-1.74),(130,-1.78),(152,-1.80),(173,-1.80)):hang(a*x,y,.23,o=1.05,x0=1,n=6,wave=.07,m=red,rt=30)
+            for a,y in((50,-.62),(62,-1.02),(78,-1.24),(100,-1.34),(122,-1.40),(146,-1.42),(170,-1.44)):hang(a*x,y,.29,o=1.18,x0=.15 if a<55 else .7,n=6,wave=.10)
+    if k=='longbraids':    # loose at the back, a braid on each side tied in red
+        cap(lambda z,x:.58+.18*z-.36*x*(z>0) if z>-.1 else -.2,1.04);curtain(-1.62,74,12,.31)
+        for x in(-1,1):
+            part(0,((30*x,30),(48*x,16)),.23)
+            plait([S(52*x,28,1.18),S(54*x,8,1.22),(1.0*x,-.24,.70),(.96*x,-.66,.68),(.90*x,-1.12,.66)],15,.120,.080)
+    if k=='longpony':      # high tail, tied tight, whipping out behind him
+        cap(lambda z,x:.50+.16*z-.14*x if z>-.1 else .24+.95*(z+.1),1.04);c=V((-.10,1.06,-.52))
+        for az in(-150,-115,-80,-50,-17,17,50,80,115,150,180):L([S(az,(-22 if abs(az)>140 else -8 if abs(az)>100 else 18) if abs(az)>70 else 37,1.03),S(az,56,1.10),tuple(c)],.25,both,.42)
+        tie(c+V((-.06,.10,-.06)),(-.6,.75,-.5),.20,red,.08);p=c+V((-.10,.16,-.10))
+        for dy,dz,r,l in((0,0,.30,1),(.16,.10,.22,.88),(-.18,.06,.24,.92),(-.04,-.26,.24,.96)):L([p,p+V((-.40*l,.34+dy*.6,-.06+dz)),p+V((-.92*l,.14+dy,-.12+dz)),p+V((-1.24*l,-.46+dy,-.14+dz)),p+V((-1.60*l,-.94+dy*1.5,-.10+dz))],r,lw,.7)
+        part(6,((-20,30),(-40,14),(30,28),(50,10)),.15)
+    if k=='longwind':      # shoulder length, parted deep, one white lock running its whole length
+        cap(lambda z,x:.54+.18*z-.08*x if z>-.1 else -.1,1.04);curtain(-1.18,66,12,.31,bow=.06)
+        for a,y,r in((-30,-.02,.24),(-46,-.52,.28),(-62,-.96,.30)):L([S(34,73,1.03),S(a*.2+10,64,1.19),S(a*.8,40,1.22),S(a,8,1.22),(1.12*sn(rad(a*1.1)),min(-.1,y*.6),1.12*cs(rad(a*1.1))),(1.02*sn(rad(a*1.1)),y-.1,1.0*cs(rad(a*1.1)))],r,lw,.42)
+        for a,y,r in((54,-.60,.25),(70,-.96,.29)):hang(a,y,r,x0=.65)
+        L([S(30,74,1.10),S(10,66,1.29),S(-22,46,1.33),S(-38,14,1.33),(-.78,-.26,1.02),(-.70,-.72,.92)],.125,lw,.5,None,1,m=wht)
