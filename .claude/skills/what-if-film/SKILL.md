@@ -15,7 +15,7 @@ A narrated "what if you..." story with one simple hero in a serious, cinematic w
 - Blender, ffmpeg, and a free text-to-speech voice that runs locally (the video does not name its voice tool).
 - Reference videos, for measuring only.
 - Time: the creator's first full version took about a week, version 4 one more day. Full renders run overnight.
-- **(ours)** A cloud session has no GPU and is wiped afterwards. Use it for story, script, code and test frames; render the full film on the user's computer.
+- **(ours)** Start from `examples/falling_shot.py`, a tested shot (toon shading, ink outlines, rig, cloth, clouds, city). It renders without a GPU: 96 frames at 1280x720 took about 4 minutes on 4 CPU cores in a cloud session. That is roughly 1 hour per finished minute, and more for busy scenes or 1080p. Cloud sessions are wiped, so render scene by scene and save each one, or render on the user's computer.
 
 ## Steps
 Do them in order. Stop for the user's OK after 2, 3, 5, 6 and the frame sheet in 8.
@@ -61,5 +61,5 @@ All on-screen prompts, the hook breakdown and the mistakes list: [reference.md](
 - **Shot length:** the cut times shown on screen average about 2.2 s (median 1.6 s), not 1.7 s. Measure your own reference.
 - **Money:** "42 million views in 28 days" and "$21,000" are third-party estimates, as the creator says. Not a forecast.
 - **Cost:** the title says "hundreds of dollars"; no breakdown is given.
-- The video shows the workflow, not the Blender shader, rig or render settings. Those must be worked out and tested.
-- The creator's own free skill (with prompts and `measure_motion.py`) is linked in the video's pinned comment. It was not seen; the scripts here are our own.
+- The video shows the workflow, not the Blender shader, rig or render settings. The example shot has our own; walking, fights, talking faces and destruction are not built yet.
+- The creator's own free skill (with prompts and `measure_motion.py`) is linked in the video's pinned comment. The user has a copy (password-protected zip). It is a guide plus a measuring script, with no character, shader or renderer. Do not republish it here; the scripts in this folder are our own.
