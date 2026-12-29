@@ -4,7 +4,7 @@ from mathutils import Vector as V
 from hero import *
 from hero_v3 import R,O,LN
 sn=math.sin;cs=math.cos;tau=math.tau
-STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut','ink','galaxy','smoke','kintsugi','halo','shards','duality','wings','whitelock','sidebraid','lowtail','halfup','sweepover','windswept','innerred','rattail','longstraight','longshag','longwarrior','longside','longwave','longbraids','longpony','longwind']
+STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut','ink','galaxy','smoke','kintsugi','halo','shards','duality','wings','whitelock','sidebraid','lowtail','halfup','sweepover','windswept','innerred','rattail','longstraight','longshag','longwarrior','longside','longwave','longbraids','longpony','longwind','inkarch','inkpair','inkred','inkfall','inkshort','inklong','inkgold','inkmix']
 full=lambda t:sn(math.pi*min(1,.30+.70*t))**.8      # fat at the root, clean point
 both=lambda t:sn(math.pi*t)**.75                       # pointed at both ends
 def lock(s,P,r,prof=full,fl=.55,dip=None,zig=2,sm=16,U=36,line=.9,m=None,face=None):
@@ -317,3 +317,36 @@ def style(s,k):
         for a,y,r in((-30,-.02,.24),(-46,-.52,.28),(-62,-.96,.30)):L([S(34,73,1.03),S(a*.2+10,64,1.19),S(a*.8,40,1.22),S(a,8,1.22),(1.12*sn(rad(a*1.1)),min(-.1,y*.6),1.12*cs(rad(a*1.1))),(1.02*sn(rad(a*1.1)),y-.1,1.0*cs(rad(a*1.1)))],r,lw,.42)
         for a,y,r in((54,-.60,.25),(70,-.96,.29)):hang(a,y,r,x0=.65)
         L([S(30,74,1.10),S(10,66,1.29),S(-22,46,1.33),S(-38,14,1.33),(-.78,-.26,1.02),(-.70,-.72,.92)],.125,lw,.5,None,1,m=wht)
+    # ---- ink drop family
+    stem=lambda t:1.25-.80*t
+    def bead(p,r,m=None,shine=True,neck=1.9,tilt=0):   # heavy teardrop hanging under p, with a wet highlight
+        p=V(p);H_=r*(neck+1.1);L([p,p+V((tilt*.3,-H_*.5,0)),p+V((tilt,-H_,0))],r,lambda t:max(.10,(t/.62)**1.35) if t<.62 else math.sqrt(max(0,1-((t-.62)/.38)**2)),1,None,1,m=m,sm=14)
+        if shine:c=p+V((tilt*.6-r*.42,-H_*.58,r*.80));s.add('head',sph(1,14,10,tuple(O+R*c),(R*r*.17,R*r*.30,R*r*.10)),wht,line=0,sh=False)
+    def pour(D,cy=.62,am=.05,m=None,top=62):
+        cap(lambda z,x:cy+am*sn(9*math.atan2(x,z)) if z>-.2 else cy-.05+am*sn(9*math.atan2(x,z)),1.05)
+        def dr(t):
+            if t<.78:return .95-.42*sn(math.pi/2*t/.78)
+            u=(t-.78)/.22;return .53+.40*sn(u/.45*math.pi/2) if u<.45 else .93*math.sqrt(max(0,1-((u-.45)/.55)**2))
+        for d in D:
+            az,e,r=d[:3];L([S(az,top,1.02),S(az,(top*2+e)/3,1.03),S(az,(top+2*e)/3,1.03),S(az,e,1.04)],r,dr,.55,None,1,sm=22,m=d[3] if len(d)>3 else m)
+            if r>=.13:q=V(S(az-3.2,e+4.5,1.04+r*.43));s.add('head',sph(1,14,10,tuple(O+R*q),(R*r*.13,R*r*.30,R*r*.13)),wht,line=0,sh=False)
+    BK=[(100,6,.15),(122,26,.12),(145,2,.15),(168,22,.13),(-168,4,.15),(-146,26,.12),(-124,0,.15)]
+    if k=='inkarch':   # one long hair bowed right over his forehead by a huge drop
+        P=[(0,.95,-.10),(.06,1.30,-.06),(-.10,1.62,.06),(-.46,1.68,.30),(-.74,1.44,.52),(-.80,1.20,.62)];L(P,.070,stem,1,face=(.25,0,1));bead(P[-1],.155)
+    if k=='inkpair':   # two hairs, a big drop and a small one, like scales
+        A=[(-.02,.95,0),(-.04,1.24,.0),(-.24,1.52,.04),(-.56,1.52,.08),(-.74,1.30,.10)];B=[(.03,.95,0),(.08,1.18,0),(.24,1.36,.02),(.46,1.34,.04),(.56,1.20,.05)];L(A,.066,stem,1,face=(.25,0,1));bead(A[-1],.150);L(B,.058,stem,1,face=(.25,0,1));bead(B[-1],.095)
+    if k=='inkred':    # the ink has turned red at the tip
+        A=[(0,.95,0),(.05,1.26,.0),(-.10,1.56,.02),(-.44,1.60,.05),(-.68,1.36,.08)];L(A,.068,stem,1,(red,.62),1,face=(.25,0,1));bead(A[-1],.165,red)
+    if k=='inkfall':   # caught at the moment a drop lets go
+        A=[(0,.95,0),(.10,1.22,.0),(.06,1.54,.02),(-.28,1.74,.05),(-.70,1.62,.08),(-.98,1.38,.10)];L(A,.066,stem,1,face=(.25,0,1));bead(A[-1],.085,neck=2.6);bead((-1.02,1.02,.12),.125,neck=1.5);bead((-1.20,.52,.14),.060,neck=1.3,shine=False)
+        s.add('head',s.shell(R*1.03,lambda z,x:.93+.012*sn(6*math.atan2(x,z)),10,72),M['hair'],line=LN*.7)
+    if k=='inkshort':  # neat cap of ink with short even drips, like a haircut
+        pour([(az,e,r) for az,e,r in((-80,20,.15),(-58,32,.12),(-37,25,.14),(-16,34,.12),(5,28,.14),(26,35,.12),(47,24,.14),(70,30,.12),(86,18,.14))]+[(a,e+6,r) for a,e,r in BK],.66,.03)
+    if k=='inklong':   # poured over one side: long runs past the jaw, clean on the other
+        pour([(-96,-34,.17),(-76,-14,.14),(-58,-40,.17),(-41,6,.13),(-24,27,.12),(-6,36,.11),(14,40,.10),(38,42,.10),(66,38,.11)]+[(100,34,.12),(124,26,.13),(146,8,.14),(168,-12,.15),(-168,-26,.16),(-146,-8,.14),(-122,-38,.17)],.68,.03);bead(S(-58,-47,1.05),.060,neck=1.2,shine=False)
+    if k=='inkgold':   # black ink with two runs of gold in it
+        gp=mat(s.name+'gp','F5B83A','B06A22',None);pour([(-84,4,.16),(-62,24,.12),(-42,8,.15,gp),(-21,31,.12),(0,24,.13),(22,35,.11),(44,14,.14),(64,-10,.15,gp),(84,16,.13)]+BK,.63,.04)
+        for az in(-42,64):L([S(az,80,1.05),S(az,66,1.075),S(az,54,1.06)],.10,both,.6,None,1,m=gp)
+    if k=='inkmix':    # dripping ink hair AND the one bent hair with its heavy drop
+        pour([(-82,2,.16),(-60,24,.12),(-39,12,.15),(-19,32,.11),(2,26,.13),(24,36,.11),(46,20,.13),(68,-4,.15),(86,20,.12)]+BK,.64,.04)
+        A=[(0,.95,0),(.06,1.28,.0),(-.08,1.56,.02),(-.42,1.60,.05),(-.66,1.38,.08)];L(A,.085,stem,1,face=(.25,0,1));bead(A[-1],.150)
