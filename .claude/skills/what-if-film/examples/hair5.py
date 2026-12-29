@@ -4,7 +4,7 @@ from mathutils import Vector as V
 from hero import *
 from hero_v3 import R,O,LN
 sn=math.sin;cs=math.cos;tau=math.tau
-STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut']
+STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut','ink','galaxy','smoke','kintsugi','halo','shards','duality','wings']
 full=lambda t:sn(math.pi*min(1,.30+.70*t))**.8      # fat at the root, clean point
 both=lambda t:sn(math.pi*t)**.75                       # pointed at both ends
 def lock(s,P,r,prof=full,fl=.55,dip=None,zig=2,sm=16,U=36,line=.9,m=None,face=None):
@@ -130,3 +130,77 @@ def style(s,k):
         blue=mat(s.name+'h7','3A8DF0','234A9A',None);fade(lambda z,x:.22+.52*max(0,z) if z>-.1 else .22+.2*(z+.1));s.add('head',s.shell(R*1.05,lambda z,x:.70+.04*z,16,96),M['hair'],line=LN*.8)
         for z,r,m in((-.58,.32,None),(-.26,.34,None),(.06,.34,None),(.36,.32,blue),(.58,.28,None)):
             q=math.sqrt(1-z*z);L([(.60*q,.80*q,z),(.36*q,1.16*q,z),(-.16*q,1.34*q+.06,z*1.05),(-.70*q,1.14*q,z*1.12),(-1.06*q,.72*q,z*1.10+.02)],r,lambda t:(.62+.38*sn(math.pi*min(1,t*1.2)))*(1-t**3)**.6,.52,None,1,m=m)
+    if k=='ink':       # wet black ink poured over his head and still running
+        ph=[(sn(i*2.1)*.5+.5) for i in range(40)]
+        cap(lambda z,x:.62+.05*sn(9*math.atan2(x,z)),1.05)
+        def drip(t):
+            if t<.78:return .92-.42*sn(math.pi/2*t/.78)
+            u=(t-.78)/.22;return .50+.38*sn(u/.45*math.pi/2) if u<.45 else .88*math.sqrt(max(0,1-((u-.45)/.55)**2))
+        for az,e,r in((-168,8,.15),(-140,26,.12),(-112,-4,.16),(-86,24,.12),(-62,2,.15),(-40,31,.11),(-19,20,.13),(8,34,.10),(30,24,.13),(52,-14,.16),(76,20,.12),(100,-2,.15),(126,24,.12),(152,0,.15)):L([S(az,62,1.02),S(az,(62*2+e)/3,1.025),S(az,(62+2*e)/3,1.025),S(az,e,1.03)],r,drip,.50,None,1,sm=22)
+        for az,e,r in((52,-29,.055),(-168,-8,.045),(-112,-20,.05)):s.add('head',sph(1,18,12,tuple(O+R*V(S(az,e,1.02))),(R*r,R*r*1.35,R*r*.8)),M['hair'],line=LN*.6)
+        for i in range(8):   # a splash frozen where it landed
+            a=tau*i/8+.35;h=(.34,.20,.42,.24)[i%4];q=lambda r_,y:(r_*sn(a),y,r_*cs(a));L([q(.30,.92),q(.40,1.04),q(.50,1.04+h*.55),q(.60,1.04+h)],.135,lambda t:.30+.70*(1-t)**1.3 if t<.9 else .33*math.sqrt(max(0,1-((t-.9)/.1)**2)),1)
+            if i%2==0:s.add('head',sph(1,18,12,tuple(O+R*V(q(.66,1.16+h))),(R*.062,R*.074,R*.062)),M['hair'],line=LN*.6)
+    if k=='galaxy':    # a round cloud of hair with the night sky inside it
+        sky=mat(s.name+'g1','2E2A6B','17143A',None);st=flat(s.name+'g2','FFF3C4');bl=flat(s.name+'g3','9FB6FF')
+        GX=[((0,.66,-.22),1.0)]+[((x*1.0,y,z),r) for x,y,z,r in((-.86,.52,.02,.40),(-.78,.92,.04,.42),(-.42,1.26,.06,.44),(.04,1.40,.04,.46),(.48,1.24,.06,.44),(.82,.90,.04,.42),(.88,.50,.02,.40),(-.34,.94,.46,.38),(.10,1.02,.48,.40),(.50,.86,.42,.36),(-.92,.16,-.30,.42),(.92,.16,-.30,.42),(-.60,.70,-.86,.46),(0,1.10,-.80,.50),(.60,.70,-.86,.46),(0,.40,-1.0,.50),(-.70,1.10,-.42,.44),(.70,1.10,-.42,.44),(-.66,.72,.40,.30))]
+        for (x,y,z),r in GX:s.add('head',sph(1,36,24,tuple(O+R*V((x,y,z))),(R*r,R*r,R*r)),sky,line=LN*.9)
+        BL=[(V(q),r) for q,r in GX]
+        def hit(d):   # furthest point of the cloud along d from its middle
+            c=V((0,.75,-.15));b=0
+            for q,r in BL:
+                w=c-q;h_=w.dot(d);e=h_*h_-w.length_squared+r*r
+                if e>0:b=max(b,-h_+math.sqrt(e))
+            return c+d*(b+.018)
+        def star(d,r,n,inner,m):
+            d=V(d).normalized();c=hit(d);x=d.cross(V((0,1,0))).normalized();y=x.cross(d);c0=V((0,.75,-.15));pr=lambda q_:tuple(O+R*(hit((q_-c0).normalized())+d*.004));v=[pr(c)]
+            for i in range(2*n):a=tau*i/(2*n)+math.pi/2;q=r*(1 if i%2==0 else inner);v.append(pr(c+x*q*cs(a)+y*q*sn(a)))
+            s.add('head',(v,[(0,1+i,1+(i+1)%(2*n)) for i in range(2*n)]+[(0,1+(i+1)%(2*n),1+i) for i in range(0)]),m,line=0,sh=False)
+        used=[]
+        for i in range(260):
+            az=g.uniform(-180,180);el=math.degrees(math.asin(g.uniform(-.25,.98)));d=V((cs(rad(el))*sn(rad(az)),sn(rad(el)),cs(rad(el))*cs(rad(az))))
+            if hit(d).length<1.10 or (d-V((-.42,.55,.72)).normalized()).length<.34 or any((d-u_).length<.24 for u_ in used):continue
+            used.append(d)
+            star(d,(.150,.055,.080,.050,.105)[i%5],4,.30,st if i%3 else bl)
+        q=hit(V((-.42,.55,.72)).normalized());d=V((-.42,.55,.72)).normalized();x=d.cross(V((0,1,0))).normalized();y=x.cross(d);A=[(cs(rad(a)),sn(rad(a))) for a in range(60,301,12)];B=[(.42+.80*cs(rad(a)),.80*sn(rad(a))) for a in range(282,77,-12)]
+        v=[tuple(O+R*(q+d*.03+(x*(cs(.4)*u-sn(.4)*w)+y*(sn(.4)*u+cs(.4)*w))*.20)) for u,w in A+B];n=len(A);mm=len(B);f=[(i,i+1,n+mm-1-min(mm-1,round((i+1)*(mm-1)/(n-1))),n+mm-1-min(mm-1,round(i*(mm-1)/(n-1)))) for i in range(n-1)]
+        s.add('head',(v,[tuple(dict.fromkeys(g_)) for g_ in f if len(set(g_))>2]),st,line=0,sh=False)
+    if k=='smoke':     # hair that never settles: it rises off him like smoke
+        cap(lambda z,x:.60+.08*z if z>-.1 else .592+.6*(z+.1));gry=mat(s.name+'s1','6E6788','4A4460',None);w=lambda t:(.62+.38*sn(math.pi*min(1,t*1.5)))*(1-t)**.55
+        for x,z,h,b,r in((-.46,-.05,.86,-.24,.30),(.0,-.10,1.42,.10,.36),(.44,-.05,.98,.26,.30),(-.22,.24,1.02,-.10,.28),(.24,.22,.72,.14,.26),(-.20,-.40,1.12,-.22,.30),(.24,-.42,1.20,.18,.30)):
+            L([(x,.76,z),(x*1.15-.12,.98+h*.18,z),(x*1.05+.16+b*.4,.98+h*.45,z*.9),(x+b-.14,.98+h*.75,z*.8),(x+b*1.5+.10,.98+h,z*.8)],r,w,.75,(gry,.52),3,face=(0,0,1))
+        for x,y,z,r in((.24,2.52,-.08,.075),(-.62,2.0,-.05,.06),(.80,2.06,-.05,.065),(-.40,2.30,-.1,.045)):s.add('head',sph(1,18,12,tuple(O+R*V((x,y,z))),(R*r,)*3),gry,line=LN*.6)
+    if k=='kintsugi':  # black glass hair, broken once and mended with gold; the cracks run on into his head
+        gd=flat(s.name+'k1','F5B83A');s.add('head',s.shell(R*1.06,lambda z,x:.44+.18*z-.10*x if z>-.1 else .422+.65*(z+.1),22,96),M['hair'],line=LN*.8)
+        for p in(((-.05,.86,.44),(.44,.98,.50),(.86,.76,.42),(1.12,.44,.22)),((-.10,.92,.10),(.44,1.12,.12),(.92,.92,.06),(1.18,.62,-.10)),((-.12,.86,-.34),(.36,1.06,-.34),(.82,.86,-.40),(1.06,.56,-.50)),((.0,.84,.50),(-.40,.88,.50),(-.76,.64,.44),(-.94,.34,.30))):
+            L(p,.34,full,.45);q=[V(p[0]).lerp(V(p[1]),.35),V(p[0]).lerp(V(p[1]),.75),V(p[1]).lerp(V(p[2]),.35),V(p[1]).lerp(V(p[2]),.80)];L([tuple(o_*1.125+V((0,0,.07*(1 if i%2 else -1)))) for i,o_ in enumerate(q)],.042,lambda t:1-.6*t,.7,None,1,sm=1,U=8,m=gd,line=.4)
+        def crack(P,r):
+            Q=[]
+            for (a,b),(c,d) in zip(P,P[1:]):
+                for i in range(6):Q.append((a+(c-a)*i/6,b+(d-b)*i/6))
+            Q.append(P[-1]);L([S(a,b,1.075 if b>30 else 1.018) for a,b in Q],r,lambda t:1-.75*t,.5,None,1,sm=2,U=8,m=gd,line=.45)
+        crack([(-24,74),(-34,58),(-24,46),(-36,34),(-30,20),(-40,8),(-36,-4)],.062);crack([(-24,46),(-10,38),(-6,28)],.042);crack([(-36,34),(-52,30),(-58,18)],.042);crack([(40,72),(52,56),(44,44),(58,32),(54,18)],.052);crack([(44,44),(30,36)],.036);crack([(-24,74),(20,82),(40,72)],.030);crack([(-120,66),(-104,48),(-116,34),(-104,16)],.03);crack([(130,64),(112,46),(122,28)],.03)
+    if k=='halo':      # one ring of hair circling above him, snapped open at the front
+        cap(lambda z,x:.70+.08*z if z>-.1 else .692+.5*(z+.1));c=V((0,1.30,-.06));T=rad(-16)
+        def H_(a,r=.92):x,z=r*sn(rad(a)),r*cs(rad(a));return tuple(c+V((x*cs(T),x*sn(T)+.10*z,z)))
+        w=lambda t:min(1,.62+1.1*t)*(1-t)**.42
+        L([(0,.94,-.20),(-.02,1.10,-.62),H_(188),]+[H_(188+i*18) for i in range(1,9)],.185,w,.9,(gold,.74),3,face=(0,1,0));L([(.02,.94,-.20),(.02,1.08,-.62),H_(174)]+[H_(174-i*18) for i in range(1,7)],.185,w,.9,(gold,.70),3,face=(0,1,0))
+        for a,r in((354,.055),(8,.040),(22,.028)):s.add('head',sph(1,16,10,tuple(O+R*V(H_(a))),(R*r*1.2,)*3),gold,line=LN*.6)
+    if k=='shards':    # hair that broke and never fell: black shards hanging in the air round his head
+        cap(lambda z,x:.66+.10*z+.06*sn(11*math.atan2(x,z)) if z>-.1 else .65+.5*(z+.1),1.04);cy=mat(s.name+'c1','35D6E8','1682A6',None)
+        for i,(az,el,l,w_,o) in enumerate(((-8,62,.46,.20,.12),(-52,48,.56,.21,.14),(-92,36,.62,.22,.16),(-138,42,.60,.22,.16),(40,54,.50,.20,.12),(84,38,.60,.22,.16),(132,42,.60,.22,.16),(180,36,.56,.22,.16),(-70,70,.78,.23,.18),(70,72,.70,.22,.18),(180,72,.80,.23,.18),(-30,82,.92,.24,.16),(-112,20,.26,.12,.34),(108,20,.24,.11,.34),(-30,60,.20,.09,.62),(20,74,.22,.10,.86),(-80,54,.22,.10,.92),(84,58,.20,.09,.88))):
+            d=(V(S(az,el))+V((-.12,.30,-.08))).normalized();c=V(S(az,el,1.0+o));x=d.cross(V((.3,.1,1))).normalized();y=x.cross(d);e_=.35+.12*(i%3)
+            v=[c]+[c+d*l*e_+(x*cs(a)+y*sn(a)*.45)*w_ for a in(.2,1.9,3.3,4.9)]+[c+d*l+x*.05*(1 if i%2 else -1)*l]
+            s.add('head',([tuple(O+R*p) for p in v],[(0,1+(j_+1)%4,1+j_) for j_ in range(4)]+[(5,1+j_,1+(j_+1)%4) for j_ in range(4)]),cy if i in(3,6,9,12,15,17) else M['hair'],line=LN*.8)
+    if k=='duality':   # split down the middle: wild black flame one side, calm white the other
+        for sg,m in((-1,M['hair']),(1,wht)):
+            v,f=s.shell(R*1.045,lambda z,x:.50+.20*z if z>-.1 else .48+.70*(z+.1),22,96);f=[g_ for g_ in f if sg*sum(v[i][0] for i in g_)>=-1e-4];s.add('head',(v,f),m,line=LN*.8)
+        for az,el,l,r in((-150,34,.70,.32),(-112,36,.74,.32),(-78,44,.80,.34),(-46,56,.72,.32),(-130,62,.96,.36),(-80,70,1.02,.36),(-30,76,.88,.32)):
+            p=V(S(az,el,.92));d=(p*.8+V((-.30,.80,-.05))).normalized();L([p,p+d*l*.50+V((-.05,0,0)),p+d*l],r,spike,.62,(red,.76),2)
+        for z,e,r in((.62,.40,.26),(.34,.10,.32),(-.02,-.10,.34),(-.38,-.20,.34),(-.70,-.10,.30)):
+            q=math.sqrt(1-z*z*.86)*1.05;L([(.06,1.0*q,z),(.46*q,.98*q,z*1.02),(.94*q,.62*q,z*1.03),(1.10*q,.24,z*1.03),(.98*q,e-.36,z*1.02)],r,lambda t:(.65+.35*sn(math.pi*min(1,t*1.2)))*(1-t**4)**.6,.42,None,1,m=wht)
+        L([S(-8,60,1.03),S(-22,46,1.12),S(-30,28,1.10)],.17,full,.5);L([S(8,62,1.03),S(26,50,1.12),S(44,30,1.10)],.19,full,.5,m=wht)
+    if k=='wings':     # hair that folds back into two wings, ready to open
+        cap(lambda z,x:.54+.16*z+.12*x if z>-.1 else .524+.62*(z+.1));L([S(0,40,1.0),S(0,70,1.10),S(180,70,1.08)],.26,both,.5)
+        for x in(-1,1):
+            for i,(e,l,h,r) in enumerate(((44,1.20,.92,.25),(34,1.12,.62,.24),(24,.98,.34,.22),(14,.80,.10,.19))):p=V(S(x*66,e,.98));L([p,p+V((x*l*.42,h*.30+.06,-.10)),p+V((x*l*.80,h*.72,-.28)),p+V((x*l*.98,h*1.12,-.50))],r,lambda t:(.70+.30*sn(math.pi*min(1,t*1.3)))*(1-t**3)**.6,.34,(wht,.68),3,face=(0,.1,1))
