@@ -261,7 +261,7 @@ if __name__=='__main__':
             setp(h,sc,'stand',float(os.environ.get('YAW','22')),lw=.72);h.set(it if mode=='face' else 'deadpan');c=h.headc;look(c+V((0,-3,.02)),c+V((0,0,float(os.environ.get('OFF','.130')) if big else .095 if mode=='hair' else .15 if hk=='ember' else .035)),36*3/(float(os.environ.get('ZOOM','1.30')) if big else 1.0 if mode=='hair' else 1.12 if hk=='ember' else .90))
         elif mode=='fit':
             for tag,y in(('a',26),('b',206)):
-                setp(h,sc,'stand',y,lw=1 if tag=='a' else 1);h.set('calm');look(V((0,-6,.90)),V((0,0,.90)),36*6/2.02);S.render.resolution_x=int(H*.62);S.render.filepath=f'{out}/{it}_{tag}.png';bpy.ops.render.render(write_still=True)
+                setp(h,sc,'stand',y,lw=1 if tag=='a' else 1);h.set('calm');UP=float(os.environ.get('UP','0'));look(V((0,-6,.90+UP)),V((0,0,.90+UP)),36*6/(2.02+2*UP));S.render.resolution_x=int(H*.62);S.render.filepath=f'{out}/{it}_{tag}.png';bpy.ops.render.render(write_still=True)
             continue
         else:
             setp(h,sc,it,{'fall':70,'sprint':62,'leap':52,'kneel':40,'sit':44,'palm':50}.get(it,28));h.set({'stance':'determined','kneel':'exhausted','brace':'hurt','sprint':'focused','leap':'shout','fall':'scared','sit':'sad','palm':'power','hand':'worried','guard':'angry'}[it]);c=h.B['chest'].translation;look(V((c.x,-7,.95)),V((c.x,0,max(.80,c.z-.02))),36*7/2.1)
