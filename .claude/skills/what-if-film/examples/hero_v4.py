@@ -1,4 +1,5 @@
 """Hero v4: one baby hair on a bare head, layered outfits with drawn folds, half-lit head with bounce light, action poses."""
+import os
 import os;os.environ.setdefault("TOON_SUN","(-.80,-.40,.45)")
 import hero_v3 as hero3
 from hero_v3 import *
@@ -82,7 +83,7 @@ class Hero4(Hero3):
     # ---- the single baby hair, eight ways
     def strand(s,k):
         top=O+V((0,R*.985,-.01));H=s.M['hair']
-        def tube(P,r0,r1,sm=8):
+        def tube(P,r0,r1,sm=8,prof=None,m=None,ln=.7):
             Q=[]
             if sm:
                 for i in range(len(P)-1):
@@ -94,12 +95,32 @@ class Hero4(Hero3):
                 Q.append(V(P[-1]))
             v=[];n=len(Q);pr=None
             for i,p in enumerate(Q):
-                d=(Q[min(n-1,i+1)]-Q[max(0,i-1)]).normalized();x=d.cross(V((0,0,1)) if pr is None else pr);x=x.normalized() if x.length>1e-4 else V((1,0,0));z=x.cross(d);pr=z;t=i/(n-1);r=r0+(r1-r0)*t if t<.999 else .0008;r=r*(1.25-.25*min(1,t*8))
+                d=(Q[min(n-1,i+1)]-Q[max(0,i-1)]).normalized();x=d.cross(V((0,0,1)) if pr is None else pr);x=x.normalized() if x.length>1e-4 else V((1,0,0));z=x.cross(d);pr=z;t=i/(n-1);r=r0+(r1-r0)*t if t<.999 else .0008;r=max(.0008,prof(t)) if prof else r*(1.25-.25*min(1,t*8))
                 for j in range(12):a=tau*j/12;v.append(tuple(top+p+x*r*cs(a)+z*r*sn(a)))
             f=[(i*12+j,i*12+(j+1)%12,(i+1)*12+(j+1)%12,(i+1)*12+j) for i in range(n-1) for j in range(12)]
             me=(V(v[1])-V(v[0])).cross(V(v[12])-V(v[0]))   # keep faces looking outwards
             if me.dot(V(v[0])-(top+Q[0]))<0:f=[q[::-1] for q in f]
-            s.add('head',(v,f),H,line=LN*.7)
+            s.add('head',(v,f),m or H,line=LN*ln)
+        red=mat(s.name+'th','E23A4C','8A1E48',None) if k=='thread' else None
+        if k=='ember':   # a wick: the tip burns, brighter with his mood
+            tube([(0,-.03,0),(.012,.050,0),(-.004,.100,0),(-.034,.135,0),(-.030,.170,0)],.0125,.0065)
+            bz=float(os.environ.get('BURN','1'));fl=lambda q,o,m,l,x=0:s.add('head',([(top.x-.030+x+bz*q*a_*(.5+.5/bz**.5 if bz>1 else 1),top.y+.160+bz*(q*b_+o),top.z+q*c_) for a_,b_,c_ in F0[0]],F0[1]),m,line=l,sh=False)
+            F0=([(sn(p)*cs(a)*.30*(1-.35*max(0,cs(p)))+.10*max(0,cs(p))**2,(cs(p)+1)*.62*(1 if p>.02 else 1.12),sn(p)*sn(a)*.30) for p in[math.pi*i/14 for i in range(15)] for a in[tau*j/20 for j in range(20)]],[(i*20+j,i*20+(j+1)%20,(i+1)*20+(j+1)%20,(i+1)*20+j) for i in range(14) for j in range(20)])
+            fl(.085,-.012,flat(s.name+'e1','F4662E'),LN*.8);F0=([(x,y,z+.42) for x,y,z in F0[0]],F0[1]);fl(.050,-.004,flat(s.name+'e2','FFC94A'),0,.001);F0=([(x,y,z+.70) for x,y,z in F0[0]],F0[1]);fl(.026,.003,flat(s.name+'e3','FFF6D2'),0,.001)
+        if k=='thread':   # one hair tied with a scrap of red thread
+            tube([(0,-.03,0),(.004,.050,0),(-.004,.100,0),(-.040,.160,0),(-.095,.175,0),(-.120,.145,0)],.0120,.0045)
+            for y in(.052,.064,.076):tube([(.0165*cs(a),y+.004*sn(a),.0165*sn(a)) for a in[tau*i/14 for i in range(15)]],.0058,.0058,2,lambda q:.0058,red,.45)
+            tube([(.010,.066,.014),(.045,.085,.020),(.075,.062,.022),(.100,.070,.020)],.0058,.0040,8,None,red,.45);tube([(.010,.062,.014),(.038,.050,.020),(.055,.020,.024),(.080,.010,.024)],.0058,.0040,8,None,red,.45)
+        if k=='drop':   # a thin hair bent over by one heavy ink drop
+            tube([(0,-.03,0),(.004,.060,0),(-.020,.120,0),(-.072,.136,0),(-.106,.104,0)],.0115,.0050)
+            s.add('head',([(top.x-.108+.027*sn(p)*cs(a)*(1-.45*max(0,cs(p))),top.y+.062+.027*cs(p)*(1.75 if cs(p)>0 else 1),top.z+.027*sn(p)*sn(a)*(1-.45*max(0,cs(p)))) for p in[math.pi*i/14 for i in range(15)] for a in[tau*j/20 for j in range(20)]],[(i*20+j,i*20+(j+1)%20,(i+1)*20+(j+1)%20,(i+1)*20+j) for i in range(14) for j in range(20)]),H,line=LN*.7)
+        if k=='snap':tube([(0,-.03,0),(.010,.062,0),(-.004,.128,0)],.0125,.0085);tube([(-.004,.126,0),(.052,.118,0),(.084,.074,0),(.088,.030,0)],.0090,.0035)
+        if k=='pulse':tube([(0,-.03,0),(0,.050,0),(.030,.050,0),(.048,.090,0),(.070,-.004+.030,0),(.100,.150,0),(.128,.050,0),(.180,.050,0)],.0100,.0045,0,lambda q:.0105-.0045*q)
+        if k=='brush':   # a paintbrush: thin hair, full tip dipped in red
+            Q_=[(0,-.03,0),(.010,.040,0),(.006,.085,0),(-.012,.120,0)];tube(Q_,.0095,.0075,8,lambda q:.0095-.002*q)
+            B_=[(-.010,.112,0),(-.026,.148,0),(-.056,.186,0),(-.104,.214,0)];w=lambda q:.0008+.0235*sn(math.pi*min(1,.12+.88*q))**.85;tube(B_,0,0,10,w);tube([(-.034,.160,0),(-.056,.186,0),(-.080,.202,0),(-.106,.2155,0)],0,0,10,lambda q:.0012+1.06*w(.44+.56*q),mat(s.name+'dp','E23A4C','8A1E48',None))
+        if k=='moon':tube([(.010,-.03,0),(.050,.030,0),(.062,.085,0),(.036,.136,0),(-.016,.156,0),(-.062,.142,0)],0,0,10,lambda q:.0008+.0215*sn(math.pi*(.10+.90*q))**.9)
+        if k=='esse':tube([(0,-.03,0),(-.004,.022,0),(.030,.040,0),(.052,.066,0),(.034,.094,0),(-.012,.108,0),(-.040,.134,0),(-.024,.168,0),(.020,.178,0),(.050,.166,0)],.0125,.0055,10)
         if k=='flick':tube([(0,-.03,0),(.004,.045,0),(-.022,.095,.004),(-.075,.118,.010),(-.125,.098,.012),(-.150,.118,.010)],.0125,.004)
         if k=='twins':tube([(.004,-.03,0),(.016,.05,0),(.055,.105,.0),(.115,.118,0),(.150,.090,.0)],.0115,.0045);tube([(-.004,-.03,0),(-.014,.04,0),(-.046,.082,.0),(-.092,.090,0),(-.118,.066,.0)],.0105,.0045)
         if k=='trio':
@@ -234,7 +255,7 @@ if __name__=='__main__':
             h and hide(h,sc);h,sc=mk('H'+it,it if mode=='hair' else hk,it if mode=='fit' else fk)
         S.render.resolution_x=S.render.resolution_y=H
         if mode in('hair','face'):
-            setp(h,sc,'stand',22,lw=.72);h.set(it if mode=='face' else 'deadpan');c=h.headc;look(c+V((0,-3,.02)),c+V((0,0,.05 if mode=='hair' else .035)),36*3/(.92 if mode=='hair' else .90))
+            setp(h,sc,'stand',22,lw=.72);h.set(it if mode=='face' else 'deadpan');c=h.headc;look(c+V((0,-3,.02)),c+V((0,0,.095 if mode=='hair' else .15 if hk=='ember' else .035)),36*3/(1.0 if mode=='hair' else 1.12 if hk=='ember' else .90))
         elif mode=='fit':
             for tag,y in(('a',26),('b',206)):
                 setp(h,sc,'stand',y,lw=1 if tag=='a' else 1);h.set('calm');look(V((0,-6,.90)),V((0,0,.90)),36*6/2.02);S.render.resolution_x=int(H*.62);S.render.filepath=f'{out}/{it}_{tag}.png';bpy.ops.render.render(write_still=True)
