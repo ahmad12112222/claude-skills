@@ -82,6 +82,8 @@ class Hero4(Hero3):
             s.folds('thigh'+q,[(.06,100-x*30,.13,34,x*36),(.27,90,.05,80,26),(.25,250,.06,60,20)],s.fp);s.folds('shin'+q,[(.03,80,.06,70,-26),(.18,95,.06,70,30)],s.fp)
     # ---- the single baby hair, eight ways
     def strand(s,k):
+        import hair5
+        if k in hair5.STYLES:return hair5.style(s,k)
         top=O+V((0,R*.985,-.01));H=s.M['hair']
         def tube(P,r0,r1,sm=8,prof=None,m=None,ln=.7):
             Q=[]
@@ -254,8 +256,9 @@ if __name__=='__main__':
         if mode in('hair','fit') or h is None:
             h and hide(h,sc);h,sc=mk('H'+it,it if mode=='hair' else hk,it if mode=='fit' else fk)
         S.render.resolution_x=S.render.resolution_y=H
+        big=not it in BABY and (it if mode=='hair' else hk) in __import__('hair5').STYLES
         if mode in('hair','face'):
-            setp(h,sc,'stand',22,lw=.72);h.set(it if mode=='face' else 'deadpan');c=h.headc;look(c+V((0,-3,.02)),c+V((0,0,.095 if mode=='hair' else .15 if hk=='ember' else .035)),36*3/(1.0 if mode=='hair' else 1.12 if hk=='ember' else .90))
+            setp(h,sc,'stand',float(os.environ.get('YAW','22')),lw=.72);h.set(it if mode=='face' else 'deadpan');c=h.headc;look(c+V((0,-3,.02)),c+V((0,0,.130 if big else .095 if mode=='hair' else .15 if hk=='ember' else .035)),36*3/(1.30 if big else 1.0 if mode=='hair' else 1.12 if hk=='ember' else .90))
         elif mode=='fit':
             for tag,y in(('a',26),('b',206)):
                 setp(h,sc,'stand',y,lw=1 if tag=='a' else 1);h.set('calm');look(V((0,-6,.90)),V((0,0,.90)),36*6/2.02);S.render.resolution_x=int(H*.62);S.render.filepath=f'{out}/{it}_{tag}.png';bpy.ops.render.render(write_still=True)
