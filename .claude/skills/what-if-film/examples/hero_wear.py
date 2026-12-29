@@ -55,7 +55,7 @@ if SHOT=='hall':
     for k in range(6):a=rad(30*k);d=V((math.cos(a),0,math.sin(a)));n=V((-d.z,0,d.x))*.16;o=V((0,42.8,7.0));bg(obj('bar',[tuple(o+d*5.2+n),tuple(o-d*5.2+n),tuple(o-d*5.2-n),tuple(o+d*5.2-n)],[(0,1,2,3)],flat('br','2A2566')))
     for i in range(6):box('st',(-4.2+.3*i,31+i*.7,0),(4.2-.3*i,40,.35*(i+1)),cm,.03)
 E_=os.environ.get
-h,sc=mk('H','bare',E_('FIT','street'));setp(h,sc,E_('POSE','stand'),float(E_('YAW','24')),(1.4,.5,.1),.9);h.set(E_('MOOD','calm'));look(V((-.10,-6,.62)),V((.0,0,.93)),36*6/2.16);near=6.0
+h,sc=mk('H',E_('HEAD','bare'),E_('FIT','street'));setp(h,sc,E_('POSE','stand'),float(E_('YAW','24')),(1.4,.5,.1),.9);h.set(E_('MOOD','calm'),**(dict(by=22.5,bags=0) if E_('HEAD','')[:1]=='b' and E_('HEAD') in('bred','bwrap','beye','bglow') else {}));c=h.headc.copy();look(c+V((-.16,-6,-.10)),c+V((-.13,0,-.03)),36*6/float(E_('CLOSE'))) if E_('CLOSE') else look(V((-.10,-6,.62)),V((.0,0,.93)),36*6/2.16);near=6.0
 VL=S.view_layers[0]
 def nodes(n,f):
     m=bpy.data.materials.new(n);m.use_nodes=True;t=m.node_tree;t.nodes.clear();o=t.nodes.new('ShaderNodeOutputMaterial');t.links.new(f(t),o.inputs[0]);return m

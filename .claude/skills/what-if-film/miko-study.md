@@ -89,3 +89,5 @@ Optional extras that were drawn but NOT chosen: bands and hats (`bareband`, `wba
 
 ### Showing the hero in new clothes, fully lit
 `FIT=street AC=19C2B4,11607A POSE=stand YAW=24 MOOD=smirk python3 hero_wear.py 1200 1500 6 "[]" OUT 1 gate`, then `PORTRAIT=1 python3 key_paint.py OUT/gate.npz out.png gate`. Backdrops: gate (sunset), hall (window), face (teal). About 1 minute each. Always show the hero with this lighting, never the flat sheet look: the user asked for it to stay. The yellow bounce stripe under his chin was removed on purpose because it read as painted on.
+
+Update: after choosing bald, the user asked for hair again, with no headband and no eye patch; the choice of hair is open. Lit close-ups: `CLOSE=1.24 HEAD=<style> FIT=shadow python3 hero_wear.py ...`. Shown: nightdown, mixdown, longwarrior, innerred, longwind, fringe, topknot, burst. Eye patches and blindfolds (epatch, estitch, emetal, eslant, bred, bwrap, beye, bglow) exist in `hair5.py` but were turned down before being shown.

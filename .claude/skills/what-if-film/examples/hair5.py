@@ -4,7 +4,7 @@ from mathutils import Vector as V
 from hero import *
 from hero_v3 import R,O,LN
 sn=math.sin;cs=math.cos;tau=math.tau
-STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut','ink','galaxy','smoke','kintsugi','halo','shards','duality','wings','whitelock','sidebraid','lowtail','halfup','sweepover','windswept','innerred','rattail','longstraight','longshag','longwarrior','longside','longwave','longbraids','longpony','longwind','inkarch','inkpair','inkred','inkfall','inkshort','inklong','inkgold','inkmix','snowup','snowdown','nightup','nightdown','redup','mixdown','bare','barecrack','bareband','barebrush','barepatch','baretear','wband','wrope','wdurag','wwrap','wkasa','wbeanie','wcap','wgoggles']
+STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut','ink','galaxy','smoke','kintsugi','halo','shards','duality','wings','whitelock','sidebraid','lowtail','halfup','sweepover','windswept','innerred','rattail','longstraight','longshag','longwarrior','longside','longwave','longbraids','longpony','longwind','inkarch','inkpair','inkred','inkfall','inkshort','inklong','inkgold','inkmix','snowup','snowdown','nightup','nightdown','redup','mixdown','bare','barecrack','bareband','barebrush','barepatch','baretear','wband','wrope','wdurag','wwrap','wkasa','wbeanie','wcap','wgoggles','epatch','estitch','emetal','eslant','bred','bwrap','beye','bglow']
 full=lambda t:sn(math.pi*min(1,.30+.70*t))**.8      # fat at the root, clean point
 both=lambda t:sn(math.pi*t)**.75                       # pointed at both ends
 def lock(s,P,r,prof=full,fl=.55,dip=None,zig=2,sm=16,U=36,line=.9,m=None,face=None):
@@ -476,4 +476,58 @@ def style(s,k):
                     f=[(i,(i+1)%N,N+(i+1)%N,N+i) for i in range(N)]+[tuple(range(N)),tuple(range(N,2*N))];o=solid(v,f,m,ln);o.data.polygons.foreach_set('use_smooth',[False]*len(o.data.polygons))
                 for d,w,l in((-.07,.034,.15),(.03,.016,.11)):q=c+n_*.158+ux*d;L([q-(ux*.5+uy)*l*.8,q,q+(ux*.5+uy)*l*.8],w,lambda t:.4+.6*sn(math.pi*t),.2,None,1,line=0,m=bone,face=tuple(n_))
             p,q=V(S(-7,41,1.13)),V(S(7,41,1.13));L([p,(p+q)*.5+V((0,.02,.03)),q],.055,lambda t:1,.8,None,1,m=blk)
+        s.inked=0
+    # ---- eye patches (over his right eye) and blindfolds (both eyes) for the bare head
+    if k in('epatch','estitch','emetal','eslant','bred','bwrap','beye','bglow'):
+        s.inked=1;blk=mat(s.name+'e2','322D42','191624',None);bone=mat(s.name+'e4','F6F2E6','B9AECB',None);gold=mat(s.name+'e5','FFC84A','B8692C',None);dred=mat(s.name+'e6','A3243F','64153A',None);lite=mat(s.name+'e7','4A445E','2A2538',None);hot=mat(s.name+'e8','FFE27A','FFE27A',None)
+        EX_,EY_=-20.5,-1.
+        def at(u,v,r=1.0):return V(S(EX_+u,EY_+v,r))
+        def pad(pts,m,r0=1.0,h=.05,line=1.1):   # domed pad following the ball; outline in degrees round the eye
+            N=len(pts);v=[];f=[];RG=((1,r0-.02),(1,r0+h*.55),(.93,r0+h*.85),(.6,r0+h*1.15),(.25,r0+h*1.3))
+            for q,r in RG:v+=[tuple(at(a*q,b*q,r)) for a,b in pts]
+            for j in range(len(RG)-1):f+=[(j*N+i,j*N+(i+1)%N,(j+1)*N+(i+1)%N,(j+1)*N+i) for i in range(N)]
+            f+=[tuple(range(N)),tuple(range((len(RG)-1)*N,len(RG)*N))];return solid(v,f,m,line)
+        def egg(w,top,bot,n=48):return [(w*cs(tau*i/n)*(1-.16*max(0,-sn(tau*i/n))),(top if sn(tau*i/n)>0 else bot)*sn(tau*i/n)) for i in range(n)]
+        sl=lambda a:(lambda q:EY_+(47 if 0<q<180 else 20)*sn(rad(q)))((a-EX_)%360)
+        def strap(m,w=.052):L([S(a,sl(a),1.004) for a in range(-180,181,6)],w,lambda t:1,.22,None,1,m=m,sm=4)
+        def mark(P,w,m,prof=lambda t:.45+.55*sn(math.pi*t)):L(P,w,prof,.22,None,1,line=0,m=m,sm=6)
+        lev=lambda a:3*cs(rad(a))-1
+        def fold(m,w=.232,e=0,line=1.1,tl=0):L([S(a,lev(a)+e+tl*sn(rad(a)),1.004) for a in range(-180,181,6)],w,lambda t:1,.17,None,1,m=m,sm=4,line=line)
+        def crease(m,w=.017):
+            for a0,a1,d0,d1 in((-58,-26,8,5),(-50,-12,-8,-5),(16,56,7,9),(26,60,-9,-6),(-8,12,2,0)):mark([S(a0+(a1-a0)*i/5,lev(a0)+d0+(d1-d0)*i/5,1.047) for i in range(6)],w,m)
+        if k=='epatch':     # classic black patch
+            strap(blk);pad(egg(14.5,12.5,16.5),blk);mark([at(-8.5,4,1.062),at(-5,8,1.062),at(1,9.6,1.062)],.020,lite)
+        if k=='estitch':    # hand-sewn red cloth patch, thick pale stitches and a cross
+            strap(blk,.045);q=[(-13.5,12.5),(-4,13.5),(5,12.3),(13.6,13),(14.6,3),(13.4,-6),(14.2,-14.5),(4,-14.2),(-5,-15.4),(-13.6,-14),(-14.3,-4),(-13.3,4)];pad(q,red)
+            for i in range(len(q)):
+                a,b=q[i],q[(i+1)%len(q)]
+                for f_ in(.25,.75):x,y=a[0]+(b[0]-a[0])*f_,a[1]+(b[1]-a[1])*f_;mark([at(x*1.10,y*1.10,1.034),at(x*.94,y*.94,1.062),at(x*.76,y*.76,1.066)],.016,bone,lambda t:1)
+            for g_ in(-1,1):mark([at(-5*g_,5,1.078),at(0,-.5,1.084),at(5*g_,-6,1.078)],.030,bone)
+        if k=='emetal':     # dark steel plate, gold rim, rivets and one gold slit
+            strap(blk,.045);pad(egg(16.5,14.5,17.5),gold,h=.035);pad(egg(12.8,11,13.8),blk,h=.075,line=.7)
+            for i in range(8):
+                a=tau*(i+.5)/8;x,y=14.6*cs(a),(12.8 if sn(a)>0 else 15.6)*sn(a);c=at(x,y,1.040);v,f=[],[];n_=c.normalized();ux=V((0,1,0)).cross(n_).normalized();uy=n_.cross(ux);v=[tuple(c+(ux*cs(tau*j/12)+uy*sn(tau*j/12))*.021+n_*h_) for h_ in(-.01,.014) for j in range(12)];solid(v,[(j,(j+1)%12,12+(j+1)%12,12+j) for j in range(12)]+[tuple(range(12)),tuple(range(12,24))],blk,.4)
+            mark([at(-8,-.5,1.092),at(0,.6,1.100),at(8,-.5,1.092)],.032,gold)
+        if k=='eslant':     # black cloth tied on a slant, hiding one eye, red edge and tails
+            z=lambda a,d=0:-3+d+(44 if 0<(a+27)%360<180 else 15)*sn(rad(a+27))
+            L([S(a,z(a),1.004) for a in range(-180,181,6)],.235,lambda t:1-.52*max(0,min(1,(abs(t-.46)-.03)/.10)) if t<.46 else 1-.50*max(0,min(1,(t-.44)/.09)),.17,None,1,m=blk,sm=4)
+            L([S(a,z(a),1.036+.020*max(0,1-(a/50)**2)) for a in range(-180,181,6)],.026,lambda t:1,.30,None,1,m=red,sm=4,line=0)
+            tails(V(S(162,2,1.09)),blk,((-1.45,-.10,-.9,.13,(red,.74)),(-1.25,.42,-.66,.11,(red,.74))))
+        if k=='bred':       # red blindfold, long tails
+            fold(red);crease(dred);tails(V(S(180,-2,1.09)),red,((-1.55,-.10,-1.0,.17,None),(-1.35,.46,-.72,.14,None)))
+        if k=='bwrap':      # bandages wound over both eyes, crossing, one loose end and a red smear
+            for i,(e,tl) in enumerate(((-5.5,4),(6,-4),(0,7))):L([S(a,lev(a)+e+tl*sn(rad(a+20)),1.008+.014*i) for a in range(-180,181,6)],.125,lambda t:1,.20,None,1,m=bone,sm=4,line=.8)
+            c=V(S(-128,0,1.07));L([c,c+V((-.30,.14,-.10)),c+V((-.62,-.04,-.16)),c+V((-.96,.12,-.24)),c+V((-1.22,-.06,-.30))],.10,lambda t:.9,.18,None,1,m=bone)
+            for a,d,l in((-24,3,9),(-19,-2,7)):mark([S(a-l,d-2,1.072),S(a,d,1.072),S(a+l,d+3,1.072)],.030,red)
+        if k=='beye':       # black blindfold with one big painted eye in the middle
+            fold(blk);crease(lite,.013)
+            for g_ in(-1,1):mark([S(-15,2,1.066),S(-7.5,2+g_*7.2,1.066),S(0,2+g_*9,1.066),S(7.5,2+g_*7.2,1.066),S(15,2,1.066)],.030,bone,lambda t:.55+.45*sn(math.pi*t))
+            N=28;solid([tuple(V(S(4.6*cs(tau*i/N),2+4.6*sn(tau*i/N),r))) for r in(1.03,1.068) for i in range(N)],[(i,(i+1)%N,N+(i+1)%N,N+i) for i in range(N)]+[tuple(range(N)),tuple(range(N,2*N))],red,0)
+            for x in(-9,0,9):mark([S(x,-7.3+abs(x)*.12,1.062),S(x*1.12,-9.6+abs(x)*.12,1.062),S(x*1.2,-11.4+abs(x)*.12,1.058)],.026,bone)
+            tails(V(S(180,-2,1.09)),blk,((-1.45,-.10,-.95,.16,None),(-1.25,.42,-.70,.13,None)))
+        if k=='bglow':      # torn black blindfold, his eyes burning gold through two slits
+            fold(blk);crease(lite,.013)
+            for g_ in(-1,1):
+                P=[S(g_*(20.5+x),y,1.060) for x,y in((-9.5,-2.6),(-3,-.2),(4,2.4),(10.5,6.4))];mark(P,.080,hot);mark([tuple(V(p)*1.02) for p in P],.034,mat(s.name+'e9','FFFFF0','FFFFF0',None))
+            tails(V(S(180,-2,1.09)),blk,((-1.50,-.16,-1.0,.17,(gold,.80)),(-1.30,.44,-.72,.14,(gold,.80))))
         s.inked=0
