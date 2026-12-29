@@ -47,7 +47,7 @@ def tip(o,K_=8,U=10):   # let the ink line thin out to nothing at the end of a l
     return o
 class Hero:
     def __init__(s,name,look):
-        C_=LOOK[look];s.name=name;s.W=Matrix.Identity(4);s.NL=.085;s.G=1;s.SY=.245;s.parts=[];s.look=look;L=LN;s.L=L
+        C_=LOOK[look];s.name=name;s.W=Matrix.Identity(4);s.NL=.085;s.G=1;s.SY=.245;s.ew=s.eh=1;s.parts=[];s.look=look;L=LN;s.L=L
         M={k:mat(name+k,v[0],v[1],None) for k,v in C_.items() if isinstance(v,tuple)};s.M=M;LNE=flat(name+'fold',C_['coat'][1]);LNP=flat(name+'foldp','1B1C30');TR=M['trim']
         def add(b,geo,m,loc=(0,0,0),r=(0,0,0),line=L,sh=True,tag=None):
             v,f=geo;o=obj(name+b,v,f,m,line);q=None
@@ -185,7 +185,7 @@ class Hero:
             if len(p)>5:
                 o=p[0]
                 G=Matrix.Translation((s.gaze[0]*.012,s.gaze[1]*.010,0))
-                if any(o is e for e,_ in s.eyes):p[2]=p[5]@G@Matrix.Diagonal((1,max(.12,lid),1,1))
+                if any(o is e for e,_ in s.eyes):p[2]=p[5]@G@Matrix.Diagonal((s.ew,max(.12,lid)*s.eh,1,1))
                 elif o in s.hi:o.hide_render=lid<.55;p[2]=p[5]@G
                 elif any(o is e for e,_ in s.brow):x=[x for e,x in s.brow if e is o][0];p[2]=p[5]@Matrix.Translation((0,-.012*(1-min(1,lid)),0))@Matrix.Rotation(x*rad(brow),4,'Z')
                 elif o in s.mo:
@@ -204,7 +204,7 @@ class Hero:
         s.reach={}
         for q,x in(('.L',1),('.R',-1)):
             fr=cr@V((0,-1,0));sh=mid+cr@V((x*SHX*s.G,0,s.SY));el,wr,r=ik(sh,P['hand'+q],ARM,FORE,P['pole'+q]);s.reach['h'+q]=r
-            B['arm'+q]=along(sh,el,fr);B['fore'+q]=along(el,wr,fr);hv=P.get('handD'+q,(wr-el).normalized());B['hand'+q]=along(wr,wr+hv,cr@V((x,0,0)) if q else fr)
+            B['arm'+q]=along(sh,el,fr);B['fore'+q]=along(el,wr,fr);hv=P.get('handD'+q,(wr-el).normalized());B['hand'+q]=along(wr,wr+hv,P.get('handN'+q,cr@V((x,0,0))))
             hf=hr@V((0,-1,0));hj=p+hr@V((x*.082,0,-.01));an,yaw,pit,toe=P['foot'+q];kn,an2,r=ik(hj,an,TH,SN,(rot(yaw)@V((x*.10,-1,.1)))*.6+hf*.4);s.reach['l'+q]=r
             B['thigh'+q]=along(hj,kn,hf);B['shin'+q]=along(kn,an2,hf);Rf=rot(yaw,pit);fd=Rf@V((0,-.944,-.328));B['foot'+q]=along(an2,an2+fd,Rf@V((0,-.328,.944)))
             ball=an2+Rf@V((0,-.105,-.090));Rt=rot(yaw,pit+toe);B['toe'+q]=M4(ball,Matrix((Rt@V((-1,0,0)),Rt@V((0,-1,0)),Rt@V((0,0,1)))).transposed())

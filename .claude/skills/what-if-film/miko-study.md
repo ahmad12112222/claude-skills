@@ -48,6 +48,15 @@ Rules: show the cue as a normal moment, with no explanation. Repeat it once. At 
 6. Change the angle each time: low, straight down, through legs, reflection in an eye.
 7. The fight ends in feeling, not celebration.
 
+## Destruction (4:42-4:49 stone titan, 9:53-9:59 steel titan)
+
+- **Order:** contact > about 4 frames of pure black and white (world black with white edges, hero white) > shatter > dust fills one side > dust shrinks away > hero has not moved.
+- **Dust:** hundreds of overlapping lumpy balls, never smoke. Flat mid tone, thin bright crescent on top, darker crescent underneath, thin outline in a darker shade of the dust colour (not black). They grow in about 6 frames and end by shrinking to small balls, not by fading.
+- **Rock:** irregular chunks with flat faces, 3 to 4 flat tones by angle, a thin ink line on every edge and a thicker one outside. Floor slabs: pale top, near-black sides.
+- **Sparks:** pale teardrops with the thin end pointing back to the hit, gone in 6 to 13 frames. Tiny pale triangles hang in the air for longer.
+- **Collapse travels:** pieces give way one after another along the limb, about 2 frames apart.
+- **(ours)** `examples/smash_shot.py` does all of this; `examples/smash_sound.py` makes its sound. Keep dust and slabs from covering the hero. 1080p at 14 samples takes about 5 s a frame on 4 cores.
+
 ## Pacing
 Fast line, short silence, consequence. Real facts (brain power, hours of practice, reaction time) make the fantasy believable. Dialogue lines are 3-6 words. Cut to the bored staff outside for contrast and dark humour. After a big fight, give a quiet scene.
 
