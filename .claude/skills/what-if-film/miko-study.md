@@ -82,12 +82,39 @@ Fast line, short silence, consequence. Real facts (brain power, hours of practic
 - **The one hair must be ours** (user: "original, similar to the one hair but different"). `hero_v4.py` hair names: ember (a candle flame; env BURN=.34 to 2.3 sets its size, so it shows his mood), thread, brush, drop, pulse, snap, moon, esse. Avoid spirals and knots: too close to Miko's.
 - **Full hairstyles (user: "unique, forget about Miko"):** `examples/hair5.py`, used through `hero_v4.py`: tide, eclipse, crown, comet, split, storm, fin, feather; then real haircuts: burst, locs, topknot, fringe, braids, curls, mane, undercut; then never-seen ideas: ink, galaxy, smoke, kintsugi, halo, shards, duality, wings; then normal cuts with one signature detail (what the user asked for last): whitelock, sidebraid, lowtail, halfup, sweepover, windswept, innerred, rattail; long versions: longstraight, longshag, longwarrior, longside, longwave, longbraids, longpony, longwind (frame with env ZOOM=1.62 OFF=-.045); ink drop family: inkarch, inkpair, inkred, inkfall (one hair), inkshort, inklong, inkgold, inkmix (drips); tall or soft white anime hair: snowup, snowdown, nightup, nightdown, redup, mixdown (set s.inked=1 for pale hair so its ink line shows); no hair: bare, barecrack, bareband, barebrush, barepatch, baretear (war paint). Rule: one clear idea per style that reads as a black silhouette from the front, plus one accent colour. env YAW turns the head in `hair` mode.
 
-## Our hero (chosen by the user, final)
-Clean bald white ball head, nothing on it: no hair, band, hat or extra marks (`hair5.py` style `bare`). Face exactly as in `hero_face.py`: sleepy grey eyes, nick in one eyebrow, small x scar on the cheek. Keep this head and face the same in every video.
-His clothes change: the user picks new ones for each video. `wander` was only a stand-in.
-Optional extras that were drawn but NOT chosen: bands and hats (`bareband`, `wband`, `wkasa` ...), and outfit + headwear + accent colour sets (env `AC=light,shade`).
+## Our hero (chosen by the user, final): INKY
+Name: **Inky**. White ball head, bald except for the **Heavy Drop**: one long hair bent over sideways by a big black ink drop with a small shine (`hair5.py` style `inkarch`). No band, hat, patch or other marks. Face as in `hero_face.py`: sleepy grey eyes, nick in one eyebrow, small x scar on the cheek. Same head and face in every video.
+- Keep the arc wide and the drop hanging clear of the head on the side he faces. `swing()` in `examples/intro_scene.py` turns the hair to the camera, widens it and makes it lag and sway. Seen end-on it closes into a loop, which looks like Miko's curl: never leave it like that.
+- The drop acts: it swings after a hit, trembles when he is scared, falls when he is sad.
+- The user likes the current shadows, lighting and outlines: keep them.
+
+His clothes change: the user picks new ones for each video. `wander` is only a stand-in.
+
+## Side characters: new ones for every script (user's rule)
+Design new side characters each time to suit that script: job, size, colours, clothes, one odd feature that matters to the story. Do not reuse the old cast unless the user asks for someone back. Build on the `cast.py` / `cast_two.py` system, then add parts made for the role. Example: `hammer()` in `intro_scene.py`, a demolition robot whose oversized fist is the thing that breaks. Never copy Miko's cast (caped halo hero and so on).
 
 ### Showing the hero in new clothes, fully lit
 `FIT=street AC=19C2B4,11607A POSE=stand YAW=24 MOOD=smirk python3 hero_wear.py 1200 1500 6 "[]" OUT 1 gate`, then `PORTRAIT=1 python3 key_paint.py OUT/gate.npz out.png gate`. Backdrops: gate (sunset), hall (window), face (teal). About 1 minute each. Always show the hero with this lighting, never the flat sheet look: the user asked for it to stay. The yellow bounce stripe under his chin was removed on purpose because it read as painted on.
 
-Update: after choosing bald, the user asked for hair again, with no headband and no eye patch; the choice of hair is open. Lit close-ups: `CLOSE=1.24 HEAD=<style> FIT=shadow python3 hero_wear.py ...`. Shown: nightdown, mixdown, longwarrior, innerred, longwind, fringe, topknot, burst. Eye patches and blindfolds (epatch, estitch, emetal, eslant, bred, bwrap, beye, bglow) exist in `hair5.py` but were turned down before being shown.
+## Cold open, timing, camera, particles (from "100x Gravity" and "1,000 Pound Weights")
+Measured from the two films the user sent (30 fps). Gravity 18:54, 742 shots, mean 1.5 s, median 1.1 s; almost half are under 1 s. Weights 14:52, 536 shots, mean 1.7 s, median 1.2 s. The first minute and the last fight cut fastest (65 to 69 cuts a minute), quiet teaching scenes slowest (about 21 to 28). A few holds go past 4 s.
+
+**The opening the user loves (gravity, 0:00 to 1:00)**
+1. First line is a threat happening now, in "you" form, already mid-fight. No greeting, no backstory.
+2. Second line is the puzzle: you have not even reacted. The attacks grow (punch, dragged through glass, thrown, beam, statue) and the hero stays bored.
+3. Then one line of reason, then a picture of the world that has it backwards (they cheer the villain), then the villain is the one who runs.
+4. The attacks from the opening are repeated in one quick list near the end, when we know what they mean.
+
+**One hit, beat by beat**
+- The attacker flies past camera; background smears along the direction of travel, the figure stays sharp.
+- Cut to a tiny calm hero in a big space. The attacker enters only in the last few frames.
+- **Impact frame: 1 frame** at 30 fps. Navy with cream spikes spreading flat along the floor, thin spikes standing up, chips in the air, attacker black, hero cream. For glass it is inverted (cream with navy spikes). We use 2 frames at 24 fps.
+- Extreme close-up of fist on body, about 0.3 to 0.5 s, thin white ring opening, short ticks.
+- Wide: the damage is BEHIND the hero, never on him. Then feet that have not moved, calm face, slow push-in on the attacker whose smile goes.
+
+**Camera:** orbit during flight; 10 to 20 degree tilt in action, level when calm; slow push-in on faces; shake dies in about a quarter second; every wide shot drifts a little.
+**Particles:** two-tone rounded dust with purple shade that bursts in about 6 frames then slows almost to a stop; slabs tilt up and stay up; thin ring races ahead of the dust; paper-like chips; warm sparks; rain streaks as a constant.
+**Colour:** one family per place, night navy and teal with warm windows, one accent colour owned by the enemy.
+**Info on screen:** chalk drawings over the picture for facts, simple gauges and countdowns, LIVE news frame. Not built by us yet.
+
+**Our version:** `examples/intro_scene.py` (scene and shots), `intro_mix.py` (paint: key, violet shadows, moving-background blur, trails, rings, rain, impact frame), `intro_timing.py` (cuts, set from the voice), `intro_sound.py`, `smash_parts.py` (rocks, slabs, dust). Run a tiny pass first, then `PAINT=pngdir python3 intro_scene.py 1920 1080 4 "range(0,396,4)" TMP 1` in 4 parallel parts; it skips frames already done. About 20 to 50 s a frame per core at 1080p. Characters must stay near the origin (move the city instead) or shadows get speckled. Make the voice first and cut to its word times.

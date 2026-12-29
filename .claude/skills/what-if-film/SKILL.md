@@ -52,6 +52,8 @@ All on-screen prompts, the hook breakdown and the mistakes list: [reference.md](
 
 **Newest look:** `examples/hero_v4.py`, `cast_two.py`, `key_still.py` + `key_paint.py`.
 
+**Always:** the hero is **Inky** (bald ball head, one hair bent by a heavy ink drop). Every script gets **new side characters** designed for it. Best starting point for action: `examples/intro_scene.py` + `intro_mix.py`.
+
 **Read [miko-study.md](miko-study.md) before writing a story, a fight or a look:** measured style, questions, planted cues and action order from a full Miko film. Start new shots from `examples/snow_scene.py`, our closest match.
 
 ## Lessons from our own tests
