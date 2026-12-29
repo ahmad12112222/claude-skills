@@ -1,0 +1,55 @@
+# Miko study: "What If You Simulated 100 YEARS of Training in 1 Day"
+
+Watched in full (15:03, 1080p, Portuguese dub, machine-translated to English, 2026-12-29). Quotes are paraphrases of that translation. Learn the method. Never reuse his hero (curl of hair, forehead marks, hospital gown), other characters, story, logo or footage.
+
+## Measured
+| What | Value |
+|---|---|
+| Shots | about 570; mean 1.6 s, median 1.3 s (automatic cut detection, so flashes may count as cuts) |
+| Under 1 s / over 4 s | about 190 / about 20 |
+| Longest | about 12 s (2:40, the maths explainer), then 8.6 s (14:54, the ending) |
+| Cuts per minute | 28 to 48; most in minute 4 (giant fight), fewest in quiet talking parts |
+| Character outline at 1080p | about 8-9 px in close-up, about 4 px in wide shots; background lines thinner |
+
+## Art style
+1. **One colour family per place.** Cold blue-grey for the ward, wine red for the hall, wheat gold for the field, navy at night. The viewer knows where they are from colour alone. One accent only.
+2. **Two flat tones on characters**, one hard edge between them. Shadows are lavender or purple, never grey or black. Light comes from the side, so a big part of the face is in shade.
+3. **Simple hero, serious world.** A plain round head among realistic people, detailed rooms and patchy painted floors.
+4. **Blurred background in close-ups**, sharp in wide shots. This does more than extra detail.
+5. **Air:** light shafts, haze, floating specks, breath, smoke in chunky two-tone puffs.
+6. **Dark enemies get a thin pale edge line** so they read against dark sets.
+7. **Scale:** tiny hero, huge space, camera low.
+8. Marks of the past stay on the body (tears, eye bags, age).
+
+## Questions: what keeps people watching
+- **0:00 show the end first.** He walks through gunfire calmly, crying, aged 15. Questions: how can he do this, and why is he sad? The rule is given (100 years in 1 day), not the reason.
+- **0:47 jump back** to the start and plant the big question in the first dialogue: *who sold you?* He does not know. It is asked again around 3:27 and answered in two steps, at 10:35 (nobody did) and 11:08 (his father).
+- Open a new question before closing the last: who survives, why the friend came back, who is watching, will he join him.
+- **A counter gives constant tension:** stars in the sky = people left (712, then 166, 4, 2 and finally 1), plus a clock comparing inside and outside time.
+- **Ends on a question to the viewer:** how long would you have lasted?
+
+## Cues: planted early, paid off later
+| Planted | Paid off |
+|---|---|
+| 3:07 each friend teaches one thing: read the hands, let a charging bull pass, know where everyone is with eyes closed | All three beat the father at 13:10-13:45 |
+| 4:33 giant plants its left foot before each blow | Same tell, same win against the steel version at 9:36 |
+| 2:10 snow never rises above the grass | 9:18 the gas behaves the same way, so he climbs |
+| 0:54 a jacket given to a stranger | 14:37 he covers that friend's feet |
+| 2:06 a friend comes back for you | 10:49 the real reason is guilt; 14:28 nobody comes back for the father |
+
+Rules: show the cue as a normal moment, with no explanation. Repeat it once. At the pay-off, flash the old image or tag ("YEAR 8" with a box around the clue) for under a second. Every lesson must be used.
+
+## Action
+1. **The hero stays calm and small; the enemy does the moving.** Eyes closed, a breath, one step, one touch. Power shows in what happens to the enemy and the room.
+2. **Beat order:** wide (size) > the tell in close-up > memory flash > calm face > very quick move > wide result > dust wall > calm face again.
+3. The hit itself is short. The time goes into waiting before and damage after.
+4. A fight is a puzzle with one solution the viewer could have guessed.
+5. **First attempts fail** (12:40: it works but does nothing), so he must use what his friends taught him.
+6. Change the angle each time: low, straight down, through legs, reflection in an eye.
+7. The fight ends in feeling, not celebration.
+
+## Pacing
+Fast line, short silence, consequence. Real facts (brain power, hours of practice, reaction time) make the fantasy believable. Dialogue lines are 3-6 words. Cut to the bored staff outside for contrast and dark humour. After a big fight, give a quiet scene.
+
+## Our recipe in this style
+`examples/snow_scene.py` (render) + `examples/snow_comp.py` (look) + `examples/snow_sound.py`: 9 s, 7 shots, own characters. Characters and background are rendered as two layers, then blur, light shafts, snow, glow, vignette and text are added in 2D. That is fast and avoids noisy 3D blur.

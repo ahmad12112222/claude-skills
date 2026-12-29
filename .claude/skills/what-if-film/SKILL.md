@@ -50,6 +50,8 @@ Never accept "make it better". Get three things: **the second, what is wrong, wh
 
 All on-screen prompts, the hook breakdown and the mistakes list: [reference.md](reference.md)
 
+**Read [miko-study.md](miko-study.md) before writing a story, a fight or a look:** measured style, questions, planted cues and action order from a full Miko film. Start new shots from `examples/snow_scene.py`, our closest match.
+
 ## Lessons from our own tests
 - Measure the fist-to-face gap on the hit frame. A flash hid a 12 cm miss; the target is under 1 cm.
 - Look at every frame around a hit and a landing. That showed a dodge with nothing to dodge and a cape flying through a face.
