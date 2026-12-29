@@ -4,7 +4,7 @@ from mathutils import Vector as V
 from hero import *
 from hero_v3 import R,O,LN
 sn=math.sin;cs=math.cos;tau=math.tau
-STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut','ink','galaxy','smoke','kintsugi','halo','shards','duality','wings','whitelock','sidebraid','lowtail','halfup','sweepover','windswept','innerred','rattail','longstraight','longshag','longwarrior','longside','longwave','longbraids','longpony','longwind','inkarch','inkpair','inkred','inkfall','inkshort','inklong','inkgold','inkmix','snowup','snowdown','nightup','nightdown','redup','mixdown']
+STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut','ink','galaxy','smoke','kintsugi','halo','shards','duality','wings','whitelock','sidebraid','lowtail','halfup','sweepover','windswept','innerred','rattail','longstraight','longshag','longwarrior','longside','longwave','longbraids','longpony','longwind','inkarch','inkpair','inkred','inkfall','inkshort','inklong','inkgold','inkmix','snowup','snowdown','nightup','nightdown','redup','mixdown','bare','barecrack','bareband','barebrush','barepatch','baretear']
 full=lambda t:sn(math.pi*min(1,.30+.70*t))**.8      # fat at the root, clean point
 both=lambda t:sn(math.pi*t)**.75                       # pointed at both ends
 def lock(s,P,r,prof=full,fl=.55,dip=None,zig=2,sm=16,U=36,line=.9,m=None,face=None):
@@ -376,3 +376,27 @@ def style(s,k):
     if k=='nightdown':down(H_,None,snow)
     if k=='redup':up(snow,red)
     if k=='mixdown':down(snow,H_)
+    # ---- no hair at all: the bare head, plain or with one signature mark
+    def flatm(P,r,prof,m,sm=16):   # ink painted on the skin; extra points keep it on the ball
+        Q=[];P=[V(p) for p in P]
+        for a,b in zip(P,P[1:]):n=max(1,int((b-a).length/.06));Q+=[(a.lerp(b,i/n)).normalized()*1.008 for i in range(n)]
+        L(Q+[P[-1].normalized()*1.008],r,prof,.10,None,1,line=0,m=m,sm=2)
+    if k=='bare':pass
+    if k=='barecrack':   # a crack running down from the crown, with small side cracks
+        F=lambda P,r:flatm([S(a,e,1.004) for a,e in P],r,lambda t:1.05-.85*t,M['hair'],3)
+        F(((40,88),(-4,72),(-30,62),(-14,51),(-36,42),(-27,30),(-44,20),(-38,8),(-47,-4)),.060)
+        F(((-14,51),(4,48),(2,40),(15,34)),.036);F(((-36,42),(-54,38),(-58,28)),.034);F(((-30,62),(-62,60),(-74,50)),.034);F(((-44,20),(-56,16),(-60,8)),.026);F(((40,88),(110,78),(125,66),(118,56)),.032)
+    if k=='bareband':    # long red headband, knotted behind
+        ring_=[S(a,30+5*cs(rad(a)),1.03) for a in range(-180,181,12)];L(ring_,.115,lambda t:1,.22,None,1,m=red,sm=4)
+        c=V(S(180,25,1.08));L([c+V((-.12,0,0)),c,c+V((.12,0,0))],.13,both,.8,None,1,m=red)
+        for x,y,z in((-1.05,-.30,-.40),(-1.25,.10,-.32)):L([c,c+V((x*.35,.10+y*.1,z*.5)),c+V((x*.7,y*.5-.02,z)),c+V((x,y,z*.8))],.12,lambda t:.55+.45*t,.20,None,1,m=red)
+    if k=='barebrush':   # one thick brush stroke swept over the crown and down past his eye
+        flatm([S(168,42,1.005),S(172,66,1.005),S(-120,86,1.005),S(-54,66,1.005),S(-47,46,1.005),S(-45,24,1.005),S(-46,2,1.005),S(-48,-14,1.005)],.19,lambda t:min(1,.55+3*t)*(1 if t<.62 else max(.05,1-((t-.62)/.38)**1.3)),M['hair'])
+        for a,e,r in((-63,34,.045),(-66,20,.028),(-30,58,.034)):flatm([S(a,e+r*60,1.005),S(a,e,1.005),S(a,e-r*60,1.005)],r,lambda t:math.sqrt(max(0,1-(2*t-1)**2)),M['hair'])
+    if k=='barepatch':   # stitched seam across the head, like he was put back together
+        P=[S(a,e,1.004) for a,e in((-62,26),(-44,42),(-22,53),(8,59),(38,55),(64,43),(88,28))];flatm(P,.022,lambda t:1,M['hair'],8)
+        for i in range(10):
+            u=(i+.5)/10*6;j=int(u);f=u-j;p=V(P[j]).lerp(V(P[j+1]),f);d=(V(P[j+1])-V(P[j])).normalized();n=p.normalized();c=d.cross(n).normalized();q=[(p+c*w).normalized()*1.006 for w in(-.085,0,.085)];flatm(q,.020,lambda t:1,M['hair'],4)
+    if k=='baretear':    # red war paint: two strokes under one eye and one through the brow
+        for a,e,l in((-33,-13,17),(-28,-23,13)):flatm([S(a-l,e+5,1),S(a-l*.3,e+1,1),S(a+l*.8,e-1,1)],.048,lambda t:min(1,.45+4*t)*(1-t**4)**.7+.02,red)
+        flatm([S(-34,62,1),S(-29,46,1),S(-25,32,1)],.055,lambda t:min(1,.45+4*t)*(1-t**4)**.7+.02,red)
