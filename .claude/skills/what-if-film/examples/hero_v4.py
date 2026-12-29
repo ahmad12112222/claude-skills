@@ -5,9 +5,9 @@ import hero_v3 as hero3
 from hero_v3 import *
 tau=math.tau;sn,cs=math.sin,math.cos
 SK=('E9E5F4','9388A8');INKH=('2A2636','15121E')
-def under(m,c1='A79FD0',t1=-.50,f1=.55,c2='FBE7AE',t2=-.80,f2=.80):   # light bouncing up from the ground
+def under(m,c1='8F86BC',t1=-.74,f1=.60):   # soft shade under the chin (no yellow bounce light: it read as a painted stripe)
     t=m.node_tree;n=t.nodes;e=[k for k in n if k.type=='EMISSION'][0];g=n.new('ShaderNodeNewGeometry');x=n.new('ShaderNodeSeparateXYZ');t.links.new(g.outputs['Normal'],x.inputs[0]);cur=e.inputs[0].links[0].from_socket;im=[k for k in n if k.type=='TEX_IMAGE']
-    for c,th,f in((c1,t1,f1),(c2,t2,f2)):
+    for c,th,f in((c1,t1,f1),):
         l=n.new('ShaderNodeMath');l.operation='LESS_THAN';l.inputs[1].default_value=th;t.links.new(x.outputs[2],l.inputs[0]);k=n.new('ShaderNodeMath');k.operation='MULTIPLY';k.inputs[1].default_value=f;t.links.new(l.outputs[0],k.inputs[0])
         if im:   # never tint the drawn eyes and mouth
             v=n.new('ShaderNodeMath');v.operation='SUBTRACT';v.inputs[0].default_value=1;t.links.new(im[0].outputs['Alpha'],v.inputs[1]);w=n.new('ShaderNodeMath');w.operation='MULTIPLY';t.links.new(k.outputs[0],w.inputs[0]);t.links.new(v.outputs[0],w.inputs[1]);k=w

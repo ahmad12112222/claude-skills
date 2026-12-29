@@ -86,3 +86,6 @@ Fast line, short silence, consequence. Real facts (brain power, hours of practic
 Clean bald white ball head, nothing on it: no hair, band, hat or extra marks (`hair5.py` style `bare`). Face exactly as in `hero_face.py`: sleepy grey eyes, nick in one eyebrow, small x scar on the cheek. Keep this head and face the same in every video.
 His clothes change: the user picks new ones for each video. `wander` was only a stand-in.
 Optional extras that were drawn but NOT chosen: bands and hats (`bareband`, `wband`, `wkasa` ...), and outfit + headwear + accent colour sets (env `AC=light,shade`).
+
+### Showing the hero in new clothes, fully lit
+`FIT=street AC=19C2B4,11607A POSE=stand YAW=24 MOOD=smirk python3 hero_wear.py 1200 1500 6 "[]" OUT 1 gate`, then `PORTRAIT=1 python3 key_paint.py OUT/gate.npz out.png gate`. Backdrops: gate (sunset), hall (window), face (teal). About 1 minute each. Always show the hero with this lighting, never the flat sheet look: the user asked for it to stay. The yellow bounce stripe under his chin was removed on purpose because it read as painted on.

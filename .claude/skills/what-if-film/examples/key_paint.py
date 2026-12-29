@@ -1,12 +1,12 @@
 """Mixes flat colour, real shadows, edge light, haze, focus and glow into one painted frame. key_paint.py in.npz out.png shot"""
-import sys,numpy as np
+import os,sys,numpy as np
 from PIL import Image,ImageDraw
 from light_grade import g,_b,rgb
 SET=dict(gate=dict(key='FFD9A8',kk=.45,sh=(.50,.42,.74),rim='FFB45E',rk=.95,h0='F0805A',h1='5A3A8E',hs=8,he=75,hz=.62,glow=.68,gk=.75,halo='FFE3B0',foc=(5.2,9),blur=3.2),
  face=dict(key='FFF4E4',kk=.35,sh=(.50,.52,.80),rim='7FF0DC',rk=.85,h0='2E8E94',h1='17506E',hs=5,he=46,hz=.72,glow=.70,gk=.60,halo='B8FFF0',foc=(2.3,1.6),blur=9),
  hall=dict(key='FFE0B4',kk=.50,sh=(.47,.44,.80),rim='FFC27A',rk=.90,h0='E8906A',h1='4A3A96',hs=9,he=46,hz=.55,glow=.70,gk=.80,halo='FFE8C0',foc=(3.5,16),blur=2.2))
 def paint(f,dst,k):
-    d=np.load(f);c=d['flat'];lm=d['lm'];z=d['z'];A=d['a'];near=float(d['near']);s=SET[k];H,W=z.shape;u=W/1920;Y,X=np.mgrid[0:H,0:W].astype(np.float32);r=np.random.default_rng(3);st=lambda a,lo,w:np.clip((a-lo)/w,0,1);n_=lambda a:a[...,None]
+    d=np.load(f);c=d['flat'];lm=d['lm'];z=d['z'];A=d['a'];near=float(d['near']);s=dict(SET[k]);PO=os.environ.get('PORTRAIT');H,W=z.shape;u=(H/1300 if PO else W/1920);PO and s.update(foc=(2.5,3.0),blur=5.5,rk=s['rk']*1.0);Y,X=np.mgrid[0:H,0:W].astype(np.float32);r=np.random.default_rng(3);st=lambda a,lo,w:np.clip((a-lo)/w,0,1);n_=lambda a:a[...,None]
     lit=st(lm[...,0],.05,.05);nl=st(lm[...,1],.05,.05);cast=np.clip(nl-lit,0,1);rim=st(lm[...,2],.52 if k=='hall' else .40,.05);solid=(lm.max(-1)>.004)|(z<near+22);far=np.clip((z-s['hs'])/(s['he']-s['hs']),0,1);far[z<.01]=1;lum=c@np.array([.3,.59,.11],np.float32);ink=np.clip((.17-lum)/.06,0,1);sky=z>s['he']-1
     br=st(c.max(-1),.80,.12)*(((c.max(-1)-c.min(-1))>.25)|sky)*(z>near+6);br=br*(1-A)
     o=c*(1+(rgb(s['key'])-1)*n_(s['kk']*lit*(1-br)))*(1+.10*n_(lit*(~sky)));o=o*(1+(np.array(s['sh'],np.float32)-1)*n_(cast*.92*(1-br)*(~sky)))
