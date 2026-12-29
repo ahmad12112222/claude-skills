@@ -25,9 +25,11 @@ FITS=dict(
  patch=(('A7A2B8','66607F'),('8B859F','544E6C'),('3F3B50','241F33'),('E6E2EC','9890B0'),('2B2738','171421'),('3FAF6C','22665F')),
  coat=(('2F2B3D','191522'),('F2EFF6','A69FC0'),('55506A','322D45'),('24202F','14111C'),('6A647E','3E3954'),('A33BD0','56208C')),
  raider=(('6C6780','3D3853'),('2B2738','171421'),('3A3648','211D2E'),('4A4658','2A2638'),('1F1B29','14111C'),('2F8BE6','214A9C')))
+FITS['shadow']=(('2F2B3D','191522'),('E6E2EC','9890B0'),('3A3648','211D2E'),('24202F','14111C'),('4A4658','2A2638'),('D8344A','7E1F48'))   # the fighter's cut in black
 class Hero4(Hero3):
+    def fit_shadow(s):s.fit_fighter()
     def __init__(s,name,hair='flick',fit='wander'):
-        c,tr,p,sh,so,ac=FITS[fit];hero3.LOOK3=dict(skin=SK,coat=c,trim=tr,pant=p,shoe=sh,sole=so,scarf=ac,hair=INKH,head='hood')
+        c,tr,p,sh,so,ac=FITS[fit];ac=tuple(os.environ['AC'].split(',')) if os.environ.get('AC') else ac;so=ac if fit=='street' else so;hero3.LOOK3=dict(skin=SK,coat=c,trim=tr,pant=p,shoe=sh,sole=so,scarf=ac,hair=INKH,head='hood')
         super().__init__(name,hair);s.fit=fit;roundlight(s.FM);under(s.FM);M=s.M;by=s.by={}
         for q in s.parts:by.setdefault(q[1],[]).append(q)
         s.ac=M['scarf'];s.fold=lambda c:mat(name+'fd'+c[1],c[1],c[1],None);s.fc=s.fold(c);s.fp=s.fold(p);s.fr=[];s.strand(hair);getattr(s,'fit_'+fit)()

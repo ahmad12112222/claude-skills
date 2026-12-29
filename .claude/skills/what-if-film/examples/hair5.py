@@ -34,7 +34,7 @@ def lock(s,P,r,prof=full,fl=.55,dip=None,zig=2,sm=16,U=36,line=.9,m=None,face=No
     return o
 def style(s,k):
     M=s.M;L=lambda *a,**q:lock(s,*a,**q);cap=lambda hl,r=1.035:s.add('head',s.shell(R*r,hl,22,96),M['hair'],line=LN*.8)
-    red=mat(s.name+'h1','E23A4C','8A1E48',None);wht=mat(s.name+'h2','F4F1FA','B7AED2',None);teal=mat(s.name+'h3','27B8AE','12657F',None);gold=mat(s.name+'h4','F7B93E','B5652E',None)
+    AC=__import__('os').environ.get('AC','E23A4C,8A1E48').split(',');red=mat(s.name+'h1',AC[0],AC[1],None);wht=mat(s.name+'h2','F4F1FA','B7AED2',None);teal=mat(s.name+'h3','27B8AE','12657F',None);gold=mat(s.name+'h4','F7B93E','B5652E',None)
     if k=='tide':      # one great sea wave rolling across his head, foam on the crest
         cap(lambda z,x:.60+.12*z if z>-.1 else .588+.6*(z+.1));F=(0,.0,1)
         w=lambda t:(.70+.30*sn(math.pi*min(1,t*1.6)))*(1-t)**.48
@@ -389,7 +389,7 @@ def style(s,k):
     if k=='bareband':    # HIS SIGNATURE: long red headband, knotted behind, two tails that stream out
         ring_=[S(a,30+5*cs(rad(a)),1.006) for a in range(-180,181,8)];s.inked=1
         L(ring_,.118,lambda t:1,.20,None,1,m=red,sm=4,line=1.1)
-        for d,w in((.030,.030),(-.036,.024)):L([S(a,30+5*cs(rad(a))+d*57,1.034) for a in range(-52-int(d*200),-8 if d>0 else -20,6)],w*.5,lambda t:.15+sn(math.pi*t),.2,None,1,line=0,m=mat(s.name+'bf','B02A44','7A1840',None),sm=4)
+        for d,w in((.030,.030),(-.036,.024)):L([S(a,30+5*cs(rad(a))+d*57,1.034) for a in range(-52-int(d*200),-8 if d>0 else -20,6)],w*.5,lambda t:.15+sn(math.pi*t),.2,None,1,line=0,m=mat(s.name+'bf',*(('B02A44','7A1840') if AC[0]=='E23A4C' else (AC[1],AC[1])),None),sm=4)
         c=V(S(180,25,1.07));L([c+V((-.13,.05,.02)),c+V((0,0,-.06)),c+V((.13,-.05,.02))],.12,lambda t:.55+.45*sn(math.pi*t),.8,None,1,m=red)
         for x,y,z,w in((-1.46,-.24,-.98,.135),(-1.30,.30,-.70,.115)):
             L([c,c+V((x*.22,.14+y*.2,z*.35)),c+V((x*.48,.02+y*.5,z*.62)),c+V((x*.75,.10+y*.8,z*.85)),c+V((x,y,z))],w,lambda t:.50+.50*t,.16,None,1,m=red,sm=12)
@@ -422,7 +422,7 @@ def style(s,k):
         L([c+V((-.13,.05,.02)),c+V((0,0,-.06)),c+V((.13,-.05,.02))],.13,lambda t:.55+.45*sn(math.pi*t),.8,None,1,m=m)
         for x,y,z,w,dip in Ts:L([c,c+V((x*.22,.14+y*.2,z*.35)),c+V((x*.48,.02+y*.5,z*.62)),c+V((x*.75,.10+y*.8,z*.85)),c+V((x,y,z))],w,lambda t:.50+.50*t,.16,dip,1,m=m,sm=12)
     if k[0]=='w' and k in STYLES[STYLES.index('wband'):]:
-        s.inked=1;blk=mat(s.name+'w2','322D42','191624',None);straw=mat(s.name+'w3','F0C76A','B07A3C',None);bone=mat(s.name+'w4','F6F2E6','B9AECB',None);dred=mat(s.name+'w5','B02A44','6E1638',None);glass=mat(s.name+'w6','57E0DA','1F8FA8',None)
+        s.inked=1;blk=mat(s.name+'w2','322D42','191624',None);straw=mat(s.name+'w3','F0C76A','B07A3C',None);bone=mat(s.name+'w4','F6F2E6','B9AECB',None);dred=mat(s.name+'w5',*(('B02A44','6E1638') if AC[0]=='E23A4C' else (AC[1],AC[1])),None);glass=mat(s.name+'w6','57E0DA','1F8FA8',None)
         slope=lambda a:30+5*cs(rad(a))
         if k=='wband':     # extra wide black band, red stripe, big ragged tails
             for r,m,rr,ln in((.215,blk,1.004,1.1),(.070,red,1.050,.6)):L([S(a,slope(a)+5,rr) for a in range(-180,181,8)],r,lambda t:1,.20 if m is blk else .25,None,1,m=m,sm=4,line=ln)
