@@ -50,6 +50,13 @@ Never accept "make it better". Get three things: **the second, what is wrong, wh
 
 All on-screen prompts, the hook breakdown and the mistakes list: [reference.md](reference.md)
 
+## Lessons from our own tests
+- Measure the fist-to-face gap on the hit frame. A flash hid a 12 cm miss; the target is under 1 cm.
+- Look at every frame around a hit and a landing. That showed a dodge with nothing to dodge and a cape flying through a face.
+- Reset positions during a close-up, where the other fighter is off screen.
+- In Blender, `matrix_world = m` silently drops shear, so flattened shadows stand up. Put the matrix in `matrix_parent_inverse` instead (see `place()`).
+- Render test frames at 480x270 first; they take seconds.
+
 ## Common mistakes
 - Asking for a look instead of numbers.
 - Letting Claude invent the story.
@@ -61,5 +68,5 @@ All on-screen prompts, the hook breakdown and the mistakes list: [reference.md](
 - **Shot length:** the cut times shown on screen average about 2.2 s (median 1.6 s), not 1.7 s. Measure your own reference.
 - **Money:** "42 million views in 28 days" and "$21,000" are third-party estimates, as the creator says. Not a forecast.
 - **Cost:** the title says "hundreds of dollars"; no breakdown is given.
-- The video shows the workflow, not the Blender shader, rig or render settings. The example shot has our own; walking, fights, talking faces and destruction are not built yet.
+- The video shows the workflow, not the Blender shader, rig or render settings. The example shot has our own; `examples/punch_shot.py` adds a two-character fight. Walking, talking faces, crowds and collapsing buildings are not built yet.
 - The creator's own free skill (with prompts and `measure_motion.py`) is linked in the video's pinned comment. The user has a copy (password-protected zip). It is a guide plus a measuring script, with no character, shader or renderer. Do not republish it here; the scripts in this folder are our own.
