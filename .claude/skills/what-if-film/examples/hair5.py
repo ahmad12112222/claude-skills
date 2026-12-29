@@ -4,7 +4,7 @@ from mathutils import Vector as V
 from hero import *
 from hero_v3 import R,O,LN
 sn=math.sin;cs=math.cos;tau=math.tau
-STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut','ink','galaxy','smoke','kintsugi','halo','shards','duality','wings','whitelock','sidebraid','lowtail','halfup','sweepover','windswept','innerred','rattail','longstraight','longshag','longwarrior','longside','longwave','longbraids','longpony','longwind','inkarch','inkpair','inkred','inkfall','inkshort','inklong','inkgold','inkmix']
+STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut','ink','galaxy','smoke','kintsugi','halo','shards','duality','wings','whitelock','sidebraid','lowtail','halfup','sweepover','windswept','innerred','rattail','longstraight','longshag','longwarrior','longside','longwave','longbraids','longpony','longwind','inkarch','inkpair','inkred','inkfall','inkshort','inklong','inkgold','inkmix','snowup','snowdown','nightup','nightdown','redup','mixdown']
 full=lambda t:sn(math.pi*min(1,.30+.70*t))**.8      # fat at the root, clean point
 both=lambda t:sn(math.pi*t)**.75                       # pointed at both ends
 def lock(s,P,r,prof=full,fl=.55,dip=None,zig=2,sm=16,U=36,line=.9,m=None,face=None):
@@ -23,6 +23,8 @@ def lock(s,P,r,prof=full,fl=.55,dip=None,zig=2,sm=16,U=36,line=.9,m=None,face=No
         for j in range(U):a=i*U+j;b=i*U+(j+1)%U;f.append((a,b,b+U,a+U))
     f+=[tuple(range(U-1,-1,-1)),tuple(n*U+j for j in range(U))]
     s.add('head',(v,f),m or s.M['hair'],line=LN*line);o=s.parts[-1][0]
+    if getattr(s,'inked',0):   # turn the faces outwards so the ink line shows on pale hair
+        import bmesh;bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(o.data);bm.free()
     if dip:
         me=o.data;ink=me.materials[1] if len(me.materials)>1 else None;me.materials.append(dip[0]);k=len(me.materials)-1
         if ink:me.materials.append(ink)
@@ -350,3 +352,27 @@ def style(s,k):
     if k=='inkmix':    # dripping ink hair AND the one bent hair with its heavy drop
         pour([(-82,2,.16),(-60,24,.12),(-39,12,.15),(-19,32,.11),(2,26,.13),(24,36,.11),(46,20,.13),(68,-4,.15),(86,20,.12)]+BK,.64,.04)
         A=[(0,.95,0),(.06,1.28,.0),(-.08,1.56,.02),(-.42,1.60,.05),(-.66,1.38,.08)];L(A,.085,stem,1,face=(.25,0,1));bead(A[-1],.150)
+    # ---- tall white spikes / soft white fringe
+    snow=mat(s.name+'w1','FBFAFF','A9A8DA',None);H_=M['hair']
+    def kap(hl,m,r=1.04):s.add('head',s.shell(R*r,hl,22,96),m,line=LN*.8)
+    tall=lambda t:(1-t)**.82*1.12*(.84+.16*sn(math.pi*min(1,t*1.6)))
+    def up(m,dip=None):     # thick spikes brushed straight up, a little fanned; close-cropped underneath
+        g.seed(4);kap(lambda z,x:.62+.04*z+.05*x if z>-.1 else .616+.35*(z+.1),m)
+        rows=[(46,(-66,-44,-22,0,22,44,66),.74,.23,.10),(44,(-88,88,-112,112,-136,136,-160,160,180),.66,.25,-.10),(64,(-70,-35,0,35,70,108,-108,145,-145,180),.98,.27,.0),(82,(0,90,180,-90),1.12,.27,.0)]
+        for el,A,l,r,dz in rows:
+            for i,az in enumerate(A):
+                p=V(S(az+J(4),el,.98));d=V((p.x*.62,1.0,p.z*.42-.10)).normalized();q=l*(1+J(.13));b=V((J(.10),0,J(.05)))
+                L([p,p+d*q*.36+V((p.x*.10,0,dz*.5)),p+d*q*.72+b*.4,p+d*q+b],r,tall,.62,dip and (dip,.66),2,m=m)
+        for az,x in((-58,-.05),(-30,.05),(4,-.07),(34,.05),(60,.06)):p=V(S(az,43,1.02));L([p,p+V((x*.4,.16,.09)),p+V((x,.44+J(.05),.05))],.165,spike,.55,m=m)
+    def down(m,dip=None,mix=None):   # full, airy, falling over the forehead to the brows
+        g.seed(7);kap(lambda z,x:.48+.18*z if z>-.1 else .46+.85*(z+.1),m)
+        for i,az in enumerate((180,150,-150,120,-120,94,-94,72,-72)):L([S(az*.7,72,1.03),S(az*.9,52,1.20),S(az,26,1.25),S(az+J(6),(-14 if abs(az)>110 else 2)+J(6),1.14+.04*(i%2))],.34,leaf,.5,dip and (dip,.74),2,m=m)
+        for i,(a,e,b) in enumerate(((-64,6,-8),(-46,16,-8),(-28,14,8),(-11,20,-9),(6,14,8),(23,20,-7),(40,14,9),(58,8,7))):L([S(a*.35,76,1.05),S(a*.8,60,1.25),S(a,40,1.27),S(a+b,e,1.10)],.245,leaf,.52,dip and (dip,.72),2,m=(mix if mix and i in(2,5) else m))
+        for az,e,q in((-120,60,.30),(-60,66,.34),(-15,70,.36),(35,68,.34),(85,64,.32),(140,60,.30)):L([S(az-40,80,1.06),S(az-22,74,1.27),S(az,e-6,1.24+q*.42)],.25,leaf,.6,m=m)
+    s.inked=1
+    if k=='snowup':up(snow)
+    if k=='snowdown':down(snow)
+    if k=='nightup':up(H_,wht)
+    if k=='nightdown':down(H_,None,snow)
+    if k=='redup':up(snow,red)
+    if k=='mixdown':down(snow,H_)
