@@ -198,7 +198,7 @@ def world(t):
     hitd=t-HIT;s_=max(0,(HIT-t))/33;fist=-(4.2*(s_**1.0)**1.0*(1-(1-s_)**6*0)) if t<HIT else 0;x=max(0,HIT-t)/33;fist=-4.4*(1-(1-x)**2.6) if t<HIT else 0
     base=CON+AD*fist
     for o,l,c in arm:
-        gone=t>=HIT+1+c;o.hide_render=gone;o.matrix_world=Matrix.Translation(base+AX@l)@AX.to_4x4()
+        gone=t>=HIT+(1+c if c else 2);o.hide_render=gone;o.matrix_world=Matrix.Translation(base+AX@l)@AX.to_4x4()
     for o,l in body:o.location=l+V((fist*.38+1.0,0,fist*-.04))
     for o,p,s,v,t0,ax,w in rk:
         q=(t-t0)/FPS;o.hide_render=q<0
