@@ -1,10 +1,10 @@
 """Destruction test: a stone titan punches, the hero stops it with one palm, the arm falls to pieces.
 args: W H SPP FRAMES OUT THREADS"""
 import sys
-from hero_bw import *
+from hero_v3 import *
 import bmesh
 S.cycles.pixel_filter_type='BLACKMAN_HARRIS';S.cycles.filter_width=1.15   # crisp edges
-R0=random.Random(7);HIT=34;BWF=range(34,38);END=112
+R0=random.Random(7);HIT=34;BWF=range(34,36);END=112
 WORLD=[]
 def tone(name,cols,ths,ld,rim=None,rd=(-.5,.6,.6),rf=.62,crease=None):
     """flat steps of colour by angle to the light, plus an optional coloured edge light"""
@@ -168,7 +168,7 @@ for i in range(110):
     z=r.uniform(.010,.030);pts=[(z*math.cos(q+r.uniform(-.5,.5)),0,z*math.sin(q+r.uniform(-.5,.5))) for q in(0,2.1,4.2)];o=obj('fk',pts,[(0,1,2)],FLK);fk.append((o,PALM+V((r.uniform(-1,.1),r.uniform(-1.2,.3),r.uniform(-.7,.5))),V((r.uniform(-1.6,1.7),r.uniform(-1.2,.3),r.uniform(.2,3.4))),T0+r.uniform(0,2),r.uniform(3,12),r.uniform(0,6)))
 # ------------------------------------------------ hero
 SHADOW.node_tree.nodes['Emission'].inputs[0].default_value=lin('123446')
-h=BW('Hero','1');sc=[ribbon('a',5,18,h.M['scarf']),ribbon('b',5,16,h.M['scarf'])]
+h=Hero3('Hero','sweep');sc=[ribbon('a',5,18,h.M['scarf']),ribbon('b',5,16,h.M['scarf'])]
 HMAT={m for p in h.parts for m in p[0].data.materials if m not in(INK,)}|{h.M['scarf']}
 def wire(m,to):   # swap a material for one flat colour (impact frames) or put it back
     t=m.node_tree;o=[k for k in t.nodes if k.type=='OUTPUT_MATERIAL'][0];e=[k for k in t.nodes if k.type=='EMISSION'][0]
@@ -191,7 +191,7 @@ def pose(t):
     for q,x in(('.L',1),('.R',-1)):P['hand'+q],P['handD'+q]=hang(h,P,x,3,15,.13);P['pole'+q]=f@V((x*.3,1,-.3));P['foot'+q]=(f@V((x*.115,.06*x,0))+V((0,0,.090)),yaw+x*12,0,0)
     q='.R';a,dn=P['hand'+q],P['handD'+q];tgt=PALM+V((.030+push+j,0,-.095))*1.0;kk=k*(1-low);mid=V((-.16,-.12,.10))*math.sin(math.pi*kk)
     P['hand'+q]=a.lerp(tgt,kk)+mid*.6;P['handD'+q]=dn.lerp(V((-.10,0,1)),kk).normalized() if kk<1 else V((-.10,0,1)).normalized();P['pole'+q]=(f@V((-.5,.6,-1)));bk=(rot(yaw-6*k)@V((-1,0,0))).lerp(V((1,.10,0)),kk).normalized();P['handN'+q]=bk
-    h.gest('relax','open' if kk>.35 else 'relax');bl=t in(70,71);h.express(.16 if bl else .80,6+4*k,1);h.gaze=(-.3,0);h.solve(P)
+    h.gest('relax','open' if kk>.35 else 'relax');bl=t in(70,71);h.set('focused' if t<HIT or t>HIT+40 else 'angry');h.solve(P)
     w=V((2.6,.5,.35))*math.exp(-hit/16) if t>=HIT else V((0,0,0));w+=V((.75,.25,-.35))
     scarf(h,sc,t/FPS,w)
 def world(t):
@@ -246,9 +246,9 @@ def camera(t):
 if __name__=='__main__':
     lastw=None
     for t in frames:
-        w=camera(HIT if t in BWF else t-3 if t>=BWF[-1] else t)
+        w=camera(HIT if t in BWF else t-1 if t>=BWF[-1] else t)
         if w!=lastw:width(w/(lastw or 1)*(lastw or 1));lastw=w
-        on=t in BWF;tw=HIT if on else t-3 if t>=BWF[-1] else t
+        on=t in BWF;tw=HIT if on else t-1 if t>=BWF[-1] else t
         world(tw);pose(tw);bw(on)
         for o,*_ in arm:
             if on:o.hide_render=False

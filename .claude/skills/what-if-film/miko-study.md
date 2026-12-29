@@ -50,7 +50,7 @@ Rules: show the cue as a normal moment, with no explanation. Repeat it once. At 
 
 ## Destruction (4:42-4:49 stone titan, 9:53-9:59 steel titan)
 
-- **Order:** contact > about 4 frames of pure black and white (world black with white edges, hero white) > shatter > dust fills one side > dust shrinks away > hero has not moved.
+- **Order:** contact > 2 frames (at 24 fps) of pure black and white; the user found 4 too long (world black with white edges, hero white) > shatter > dust fills one side > dust shrinks away > hero has not moved.
 - **Dust:** hundreds of overlapping lumpy balls, never smoke. Flat mid tone, thin bright crescent on top, darker crescent underneath, thin outline in a darker shade of the dust colour (not black). They grow in about 6 frames and end by shrinking to small balls, not by fading.
 - **Rock:** irregular chunks with flat faces, 3 to 4 flat tones by angle, a thin ink line on every edge and a thicker one outside. Floor slabs: pale top, near-black sides.
 - **Sparks:** pale teardrops with the thin end pointing back to the hit, gone in 6 to 13 frames. Tiny pale triangles hang in the air for longer.
@@ -62,3 +62,9 @@ Fast line, short silence, consequence. Real facts (brain power, hours of practic
 
 ## Our recipe in this style
 `examples/snow_scene.py` (render) + `examples/snow_comp.py` (look) + `examples/snow_sound.py`: 9 s, 7 shots, own characters. Characters and background are rendered as two layers, then blur, light shafts, snow, glow, vignette and text are added in 2D. That is fast and avoids noisy 3D blur.
+
+
+## Hero face, outline and light (what the user asked for: "full and outlined", "not bland")
+- **Hero:** white ball head, one even bold outline round head AND body, full limbs, clean flat clothes with no tiny lines. `examples/hero_v3.py` (six hairstyles).
+- **Face is drawn, not modelled:** `examples/hero_face.py` paints 14 expressions as ink and maps them onto the ball. Resting face = heavy upper lid, thin line under the eye, tiny flat mouth. Smile = plain tall black ovals, no lids. Shock = white eye, small pupil, raised brows. Anger/sadness come from the lid slant and brows. Keep the fringe clear of raised brows.
+- **Light:** (1) flat colour, (2) one hard key light with REAL cast shadows, tinted violet, never grey, (3) a large shadow shape across part of the head and body, (4) warm edge light from the windows, (5) soft-focus background, light beams, glow, dust, dark corners. `examples/lit_still.py` renders the layers and `examples/light_grade.py` mixes them. Render each lamp on its own, or the shadows come out speckled.

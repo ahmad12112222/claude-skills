@@ -12,7 +12,8 @@ S.render.resolution_x,S.render.resolution_y=W,H;S.render.fps=FPS;S.frame_start=1
 S.view_settings.view_transform='Standard'
 def lin(h): 
     c=[int(h[i:i+2],16)/255 for i in(0,2,4)];return [x/12.92 if x<.04045 else((x+.055)/1.055)**2.4 for x in c]+[1]
-SUN=Vector((.62,-.60,.50)).normalized()
+import os
+SUN=Vector(eval(os.environ.get("TOON_SUN","(.62,-.60,.50)"))).normalized()
 def mat(name,base,shade,rim='FFE2A8',th=.05,rimw=.5):
     m=bpy.data.materials.new(name);m.use_nodes=True;t=m.node_tree;n=t.nodes;n.clear();L=t.links.new
     g=n.new('ShaderNodeNewGeometry')
