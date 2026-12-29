@@ -68,3 +68,14 @@ Fast line, short silence, consequence. Real facts (brain power, hours of practic
 - **Hero:** white ball head, one even bold outline round head AND body, full limbs, clean flat clothes with no tiny lines. `examples/hero_v3.py` (six hairstyles).
 - **Face is drawn, not modelled:** `examples/hero_face.py` paints 14 expressions as ink and maps them onto the ball. Resting face = heavy upper lid, thin line under the eye, tiny flat mouth. Smile = plain tall black ovals, no lids. Shock = white eye, small pupil, raised brows. Anger/sadness come from the lid slant and brows. Keep the fringe clear of raised brows.
 - **Light:** (1) flat colour, (2) one hard key light with REAL cast shadows, tinted violet, never grey, (3) a large shadow shape across part of the head and body, (4) warm edge light from the windows, (5) soft-focus background, light beams, glow, dust, dark corners. `examples/lit_still.py` renders the layers and `examples/light_grade.py` mixes them. Render each lamp on its own, or the shadows come out speckled.
+
+## Third film studied: "Secretly trained on an alien ship" (30:31, English)
+- **Structure:** opens on the final fight ("nobody has ever laid a hand on this city until you"), then goes back ten years. About 1,150 cuts in 30 min, roughly one every 1.6 s. Numbers on screen count down. One small object (a bracelet) keeps returning and carries the ending, which stops on a cliff-hanger asking for part 2.
+- **Lines:** 4 to 9 words, plain facts said calmly ("Nobody is hurt."). A rule is explained early ("they decide what things weigh") and wins the fight later.
+- **Colour:** deep indigo world plus ONE accent per place (orange sun, teal hall, gold window). The hero wears the only bright saturated colour, so he is found at once even when tiny.
+- **Head light:** hard shadow over a third to a half of the ball, soft lavender band low down, thin warm bounce under the chin, thin glowing line just OUTSIDE the black outline.
+- **Depth:** three layers in most shots: dark blurred thing near the lens (hat, shoulder, rock), sharp hero, soft hazy background. Lines on the floor lead to the subject. Tiny hero in a huge space.
+- **Clothes tell the story:** torn hems, stitched repairs, one meaningful item, dark fold shapes, half the shirt in shade.
+- **(ours)** `examples/hero_v4.py`: bare ball head with ONE baby hair (8 kinds; ours, never his spiral), 6 outfits, 10 poses, 25 expressions. `python3 hero_v4.py 64 420 6 "[]" OUT 1 hair|fit|pose|face ITEMS [hair] [fit]`.
+- **(ours)** `examples/cast_two.py`: 8 more characters and `stance()` so nobody stands like a dummy. `examples/key_still.py W H SPP "[]" OUT THREADS gate|face|hall`, then `key_paint.py OUT/x.npz x.png x`: finished lit stills.
+- **Traps:** never tint the drawn face with bounce light (it washes the mouth out); light the head from its position, not mesh normals, or the shadow edge kinks; keep fold shapes off bare skin.

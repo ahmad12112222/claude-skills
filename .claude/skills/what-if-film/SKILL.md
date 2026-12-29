@@ -50,6 +50,8 @@ Never accept "make it better". Get three things: **the second, what is wrong, wh
 
 All on-screen prompts, the hook breakdown and the mistakes list: [reference.md](reference.md)
 
+**Newest look:** `examples/hero_v4.py`, `cast_two.py`, `key_still.py` + `key_paint.py`.
+
 **Read [miko-study.md](miko-study.md) before writing a story, a fight or a look:** measured style, questions, planted cues and action order from a full Miko film. Start new shots from `examples/snow_scene.py`, our closest match.
 
 ## Lessons from our own tests

@@ -179,7 +179,7 @@ class Side(Hero):
         elif H=='swept':
             cap(short,.008,HM)
             for i in range(20):a=rad(20+140*(i%10)/9+r.uniform(-4,4));y=.225 if i<10 else .250;lock(hpt(y,a,.002),V((cs(a)*.35,.62 if i<10 else .30,-.55)),.021,r.uniform(.062,.090),(0,-.028,-.03),.5)
-            for i in range(15):a=rad(12+156*i/14);p=hpt(.012+.022*abs(i-7)/7,a,.0,1);lock(p-V((0,-.004,.006)),V((cs(a)*.35,-1,sn(a)*.30)),.017,r.uniform(.034,.052)*(1.25-abs(i-7)/12),(0,-.004,-.006),.7)
+            for i in range(15 if 'beard' in FC else 0):a=rad(12+156*i/14);p=hpt(.012+.022*abs(i-7)/7,a,.0,1);lock(p-V((0,-.004,.006)),V((cs(a)*.35,-1,sn(a)*.30)),.017,r.uniform(.034,.052)*(1.25-abs(i-7)/12),(0,-.004,-.006),.7)
         elif H=='bald':cap(lambda a:short(a,.224),.0012,texture(mat(name+'fade',darker(FC['skin'],'9C8C92'),darker(sk[1],'8C8292'),None),scale=90,lo=.86,hi=1.14),None,0)
         elif H=='bun':
             cap(lambda a:side(a,.212),.012,HM);add(sph(1,28,18,(0,.292,-.052),(.050,.044,.050)),HM)

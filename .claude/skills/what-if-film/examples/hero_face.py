@@ -36,14 +36,25 @@ EX=dict(
  shout=dict(lid=.80,low=.12,slant=12,mouth='shout',by=15.5,ba=23,bw=4.6,extra='furrow'),
  tired=dict(lid=.36,slant=-4,mouth='flat2',by=16.5,ba=-6,bags=2,gy=-2),
  hurt=dict(closed=2,mouth='gritside',by=14.5,ba=14,bags=1,extra='hurt'),
+ deadpan=dict(lid=.50,mouth='flat',by=17,bc=.25,ba=2,bw=3.2),
+ worried=dict(lid=.95,mouth='o2',by=22,ba=-17,bc=1.1),
+ determined=dict(lid=.58,slant=6,mouth='flat',by=15.5,ba=10,bc=.3,bw=4.4,one=(-1.5,9),extra='scratch'),
+ scream=dict(closed=2,mouth='scream',by=15,ba=20,bw=4.6,bags=1,extra='furrow sweat'),
+ exhausted=dict(lid=.34,slant=-6,mouth='o2',by=16.5,ba=-13,bags=2,gy=-2,extra='dirt sweat'),
+ beaten=dict(lid=.40,slant=-3,mouth='gritside',by=15.5,ba=-7,bags=2,gy=-2,extra='dirt scratch',one=(0,12)),
+ happytears=dict(closed=1,mouth='laugh',bags=0,by=20,ba=-9,bc=1.6,tears=1,extra='blush'),
+ suspicious=dict(lid=.42,low=.16,gx=1.6,mouth='smirk0',by=14.5,ba=4,bc=.4,one=(5,-7)),
+ awe=dict(lid=1.3,size=1.16,iris=0,mouth='o2',by=25,bc=1.5,bags=0,extra='stars'),
+ power=dict(lid=.62,slant=9,mouth='flat',by=14.5,ba=14,bw=4.4,extra='glow'),
+ wink=dict(lid=1.0,iris=0,mouth='smirk',bags=0,by=19,bc=1.3,extra='wink'),
  peace=dict(closed=3,mouth='tiny',by=17.5,bc=1.2,bags=1))
 def face(name,path=None,**kw):
     c={**E0,**EX.get(name,{}),**kw};d=D()
     for x in(-1,1):
         cx=x*20.5;cy=-.5;rx,ry=6.4*c['size'],9.4*c['size'];ba,by=c['ba'],c['by']
         if c['one'] and x>0:by+=c['one'][0];ba+=c['one'][1]
-        if c['closed']:
-            k=c['closed'];w=9.5
+        if c['closed'] or ('wink' in c['extra'] and x>0):
+            k=c['closed'] or 1;w=9.5
             if k==1:d.stroke([(cx-w,cy-3.5),(cx-w*.5,cy+2.6),(cx,cy+4.6),(cx+w*.5,cy+2.6),(cx+w,cy-3.5)],3.2)
             if k==2:d.stroke([(cx-x*7,cy),(cx+x*8,cy+6)],3.0,pk=.4);d.stroke([(cx-x*7,cy),(cx+x*8,cy-5.5)],3.0,pk=.4)
             if k==3:
@@ -64,6 +75,10 @@ def face(name,path=None,**kw):
                 a,b=cx-x*(rx+.6),cx+x*(rx+2.6);d.stroke([(a,sl(a)-.4),(cx,sl(cx)+.5),(b,sl(b)-.2)],3.0,ends=.30,pk=.66)
                 if c['lid']<.75:d.stroke([(cx-x*4.2,sl(cx-x*4.2)+3.1),(cx+x*1.5,sl(cx)+3.7),(cx+x*6.6,sl(cx+x*6.6)+3.0)],.9,GREY)
             if c['low']:d.stroke([(cx-rx,lo(cx-rx)),(cx,lo(cx)-.1),(cx+rx,lo(cx+rx))],1.5)
+        if 'glow' in c['extra']:
+            d.poly(clip(ell(cx,cy,rx-1.3,ry-1.3)),(255,196,64,255));d.poly(clip(ell(cx,cy-.6,rx*.52,ry*.60)),(255,246,206,255))
+        if 'stars' in c['extra']:
+            for sx,sy,z in((-1.5,2.4,4.6),(2.2,-4.6,2.5)):d.poly([(cx+sx+z*(1 if i%2==0 else .34)*math.cos(i*math.pi/4+math.pi/2),cy+sy+z*(1 if i%2==0 else .34)*math.sin(i*math.pi/4+math.pi/2)) for i in range(8)],WHITE)
         for i in range(c['bags']):d.stroke([(cx-x*4.5,cy-12.4-2.7*i),(cx+x*1,cy-13.9-2.7*i),(cx+x*6.8,cy-11.8-2.5*i)],1.05,SOFT if not i else GREY)
         # brow: a bold tapered bar with a nick on his right side, our own mark
         a=math.radians(ba);w=9.4;q=lambda u,v:(cx+x*(u*math.cos(a)-v*math.sin(a)),by+u*math.sin(a)+v*math.cos(a))
@@ -102,12 +117,22 @@ def face(name,path=None,**kw):
         d.stroke([(r[0][0]+.3,(r[0][1]+gy)/2),(gx,gy),(gx*2-r[0][0]-.3,(r[0][1]+gy)/2 if m!='gritside' else gy+1.4)],.8,ends=.8)
         for u in(-5,-2.5,0,2.5,5):d.stroke([(gx+u,gy+1.9+(.1*u if m=='gritside' else 0)),(gx+u,gy-1.9+(.1*u if m=='gritside' else 0))],.7,ends=.8)
     if m=='shout':open_([(-8.6,4.4),(0,6.6),(8.6,4.4),(9.6,-4.8),(5,-11.4),(-5,-11.4),(-9.6,-4.8)],teeth=[(-7.2,3.3),(0,5.0),(7.2,3.3),(7.6,.8),(0,2.0),(-7.6,.8)],tongue=(0,-10.8,6.0,4.8))
+    if m=='o2':open_([(-2.7,1.7),(0,3.0),(2.7,1.7),(2.9,-2.2),(0,-4.4),(-2.9,-2.2)])
+    if m=='smirk0':S([(-5.4,.6),(0,-.2),(5.6,1.6)],2.6,ends=.45)
+    if m=='scream':open_([(-11.5,5.6),(0,8.6),(11.5,5.6),(12.6,-5.2),(6.4,-13.2),(-6.4,-13.2),(-12.6,-5.2)],teeth=[(-9.8,4.4),(0,6.8),(9.8,4.4),(10.2,1.6),(0,3.2),(-10.2,1.6)],tongue=(0,-12.4,7.6,6.0))
+    if 'dirt' in c['extra']:
+        import random as _r;q=_r.Random(4);LD=(150,142,166,255)
+        for ax,ay,n in((-33,-13,6),(27,-24,5),(33,20,5),(-12,31,5)):
+            for i in range(n):d.stroke([(ax+i*1.9-1.6,ay-2.6+q.uniform(-1,1)),(ax+i*1.9+1.6,ay+2.6+q.uniform(-1,1))],.75,LD)
+        for _ in range(16):a_,b_=q.uniform(-38,38),q.uniform(-34,34);d.poly(ell(a_,b_,.55,.55,16),LD)
+    if 'scratch' in c['extra']:
+        for p_ in([(-37,-6),(-30,-9.5)],[(-36,-9.5),(-31,-12)],[(11,28),(17,25)]):d.stroke(p_,1.25,(142,84,112,255),ends=.15)
     # small ink scar on the cheek: his mark since the first design
     d.stroke([(29.5,-11.5),(35.5,-17.5)],1.5,ends=.2);d.stroke([(31.0,-16.4),(34.2,-12.6)],1.2,ends=.2)
     im=d.im.resize((PX,PX),Image.LANCZOS)
     if path:im.save(path)
     return im
 if __name__=='__main__':
-    s=Image.new('RGB',(5*420,3*420),(226,224,234))
-    for i,k in enumerate(EX):m=face(k).resize((420,420));s.paste(m,(i%5*420,i//5*420),m)
+    s=Image.new('RGB',(9*300,3*300),(226,224,234))
+    for i,k in enumerate(EX):m=face(k).resize((300,300));s.paste(m,(i%9*300,i//9*300),m)
     s.save('faces.png')
