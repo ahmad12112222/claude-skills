@@ -4,7 +4,7 @@ from mathutils import Vector as V
 from hero import *
 from hero_v3 import R,O,LN
 sn=math.sin;cs=math.cos;tau=math.tau
-STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut','ink','galaxy','smoke','kintsugi','halo','shards','duality','wings']
+STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut','ink','galaxy','smoke','kintsugi','halo','shards','duality','wings','whitelock','sidebraid','lowtail','halfup','sweepover','windswept','innerred','rattail']
 full=lambda t:sn(math.pi*min(1,.30+.70*t))**.8      # fat at the root, clean point
 both=lambda t:sn(math.pi*t)**.75                       # pointed at both ends
 def lock(s,P,r,prof=full,fl=.55,dip=None,zig=2,sm=16,U=36,line=.9,m=None,face=None):
@@ -204,3 +204,64 @@ def style(s,k):
         cap(lambda z,x:.54+.16*z+.12*x if z>-.1 else .524+.62*(z+.1));L([S(0,40,1.0),S(0,70,1.10),S(180,70,1.08)],.26,both,.5)
         for x in(-1,1):
             for i,(e,l,h,r) in enumerate(((44,1.20,.92,.25),(34,1.12,.62,.24),(24,.98,.34,.22),(14,.80,.10,.19))):p=V(S(x*66,e,.98));L([p,p+V((x*l*.42,h*.30+.06,-.10)),p+V((x*l*.80,h*.72,-.28)),p+V((x*l*.98,h*1.12,-.50))],r,lambda t:(.70+.30*sn(math.pi*min(1,t*1.3)))*(1-t**3)**.6,.34,(wht,.68),3,face=(0,.1,1))
+    # ---- normal hair, one signature each
+    leaf=lambda t:(.58+.42*sn(math.pi*min(1,t*1.25)))*(1-t**2.6)**.62
+    def fall(az,e,r=.27,o=1.12,dx=0,rt=76,kick=.0,az0=.55,fl=.45,**q):   # a lock combed from the crown down to angle e, tip pushed dx degrees sideways
+        m1=rt+(e-rt)*.42;m2=rt+(e-rt)*.76;return L([S(az*az0,rt,1.03),S(az*(az0+1)/2,m1,o+.02),S(az,m2,o+.03),S(az+dx,e,o+kick)],r,leaf,fl,**q)
+    def back(e,o=1.12,r=.32,kick=.05,a0=70,n=11,j=6):
+        for i in range(n):az=a0+(360-2*a0)*i/(n-1);az=az if az<=180 else az-360;fall(az,e+J(j),r,o,J(5),kick=kick,az0=.8)
+    def tie(p,d,r,m=red,w=.05):x=V(d).normalized();L([tuple(V(p)-x*w),tuple(p),tuple(V(p)+x*w)],r,lambda t:1,1,None,1,m=m,line=.7)
+    def plait(P,n,r0,r1,tail=3,m=red):
+        P=[V(p) for p in P]
+        for i in range(n):
+            t=i/(n-1)*(len(P)-1.001);j=int(t);q=P[j].lerp(P[j+1],t-j);u=(P[j+1]-P[j]).normalized();y=u.cross(q.normalized());r=r0+(r1-r0)*i/(n-1);s.add('head',sph(1,16,10,tuple(O+R*(q+y*r*.28*(1 if i%2 else -1))),(R*r,R*r*1.05,R*r)),M['hair'],line=LN*.6)
+        e=P[-1];d=(P[-1]-P[-2]).normalized();tie(e+d*.03,d,r1*1.05,m,.04);L([e+d*.05,e+d*.17,e+d*.34],r1*1.5,full,.9)
+    if k=='whitelock': # layered side part, one white lock that will not lie flat
+        cap(lambda z,x:.50+.16*z-.06*x if z>-.1 else .484+.85*(z+.1));back(2,1.10,.31)
+        for az,e,r,dx in((64,-2,.27,-4),(82,-6,.27,0),(-64,-2,.27,4),(-82,-6,.27,0)):fall(az,e,r,1.12,dx)
+        for a,e,r in((-14,30,.25),(-32,22,.27),(-50,12,.27)):L([S(26,74,1.03),S(a*.2+8,62,1.17),S(a*.75,46,1.18),S(a-6,e,1.09)],r,leaf,.45)
+        for a,e,r in((44,26,.24),(60,14,.25)):L([S(26,74,1.03),S(a*.8,60,1.13),S(a,42,1.14),S(a+4,e,1.09)],r,leaf,.45)
+        L([S(24,72,1.05),S(12,66,1.25),S(-4,50,1.31),S(-16,30,1.20),S(-14,19,1.13)],.165,leaf,.5,None,1,m=wht)
+    if k=='sidebraid': # shaggy cut to the jaw with one thin braid in front of the ear
+        cap(lambda z,x:.52+.18*z if z>-.1 else .50+.95*(z+.1));back(-26,1.12,.31,.10)
+        for az,e,r,dx in((-22,34,.23,-10),(-6,27,.22,-6),(10,33,.22,8),(-42,20,.25,-6),(30,25,.24,8),(48,10,.25,6),(-60,2,.26,-4),(70,-14,.27,4),(-78,-18,.27,-4)):fall(az,e,r,1.12,dx)
+        for az in(-140,-80,-20,40,100,170):L([S(az,64,1.05),S(az,72,1.18),S(az+16,58,1.20)],.24,full,.55)
+        plait([S(-44,34,1.17),S(-46,14,1.21),S(-46,-6,1.22),S(-46,-26,1.24),S(-45,-44,1.30)],13,.082,.062)
+    if k=='lowtail':   # centre part, long tail tied low and worn over the shoulder
+        cap(lambda z,x:.58+.18*z-.34*x*(z>0) if z>-.1 else .24+.9*(z+.1))
+        for x in(-1,1):
+            for a,e,r in((26,22,.24),(46,4,.25),(62,-18,.22)):L([S(3*x,74,1.03),S(a*x*.55,60,1.14),S(a*x,38,1.15),S((a+8)*x,e,1.10)],r,leaf,.45)
+            for a,e in((86,8),(112,-4),(140,-14),(168,-20)):L([S(a*x*.6,72,1.03),S(a*x,40,1.08),S(a*x+x*6,e,1.07)],.30,leaf,.38)
+        p=V((-.52,-.44,-.90));tie(p,(-.5,-.7,.35),.17,red,.07)
+        for d,r in((0,.27),(.10,.20),(-.10,.20)):L([p,p+V((-.32,-.18,.14)),V((-1.02+d*.6,-.98,-.18+d)),V((-1.0+d,-1.44,.34)),V((-.86+d*1.4,-1.86-.1*abs(d),.52))],r,lambda t:(.55+.45*sn(math.pi*min(1,t*1.5)))*(1-t**3)**.6,.75)
+    if k=='halfup':    # top tied up in a rough little bun, the rest left down to the jaw
+        cap(lambda z,x:.54+.16*z-.10*x if z>-.1 else .524+.95*(z+.1));back(-30,1.11,.30,.08,60,12)
+        for az in(-60,-36,-12,12,36,60):L([S(az*1.1,36,1.02),S(az,58,1.11),(.0,1.08,-.36)],.23,both,.45)
+        c=V((0,1.20,-.46));s.add('head',sph(1,30,20,tuple(O+R*c),(R*.30,R*.26,R*.28)),M['hair'],line=LN*.8);tie(c+V((0,-.17,.09)),(0,.9,-.45),.20,red,.045)
+        for d in((-.40,.20,.02),(.36,.28,-.06),(.08,.44,-.06),(-.16,.36,-.22)):L([c,c+V(d)*.65+V((0,.05,0)),c+V(d)],.14,full,.6)
+        for a,e,q in((-34,-2,.095),(38,6,.085),(-22,24,.07)):L([S(a*.7,52,1.03),S(a,40,1.14),S(a*1.2,20,1.14),S(a*1.12,e,1.11)],q,full,.6)
+    if k=='sweepover': # one side cropped close with a small cut line, the long side falls to the cheek
+        fade(lambda z,x:.16+.42*max(0,z) if z>-.1 else .16-.2*(z+.1));cap(lambda z,x:.62+.08*z if z>-.1 else .61+.6*(z+.1))
+        for z,y,r in((-.62,-.10,.30),(-.34,-.22,.32),(-.04,-.24,.32),(.26,-.14,.31),(.50,.04,.28)):
+            q=math.sqrt(1-z*z*.82)*1.05;L([(-.46*q,.80*q,z*.9),(-.14*q,1.13*q,z),(.44*q,1.04*q,z*1.04),(.92*q,.60*q,z*1.08),(1.05*q,y+.22,z*1.10),(.95*q,y,z*1.10)],r,leaf,.42,None,1)
+        L([(-.40,.84,.40),(-.04,1.12,.50),(.36,.94,.72),(.62,.58,.88),(.70,.26,.88)],.25,leaf,.42)
+        for e in(27,34):L([S(a,e-(a+90)*.05,1.026) for a in(-112,-94,-76,-58)],.036,both,.6,None,1,m=wht,line=0)
+    if k=='windswept': # short and thick, always blown the same way, even indoors
+        cap(lambda z,x:.52+.18*z-.04*x if z>-.1 else .50+.85*(z+.1))
+        for y,z,l,r in((.60,.62,.52,.23),(.78,.44,.70,.27),(.90,.18,.78,.29),(.92,-.12,.80,.30),(.84,-.42,.74,.30),(.66,-.66,.64,.28)):
+            for x0 in(.55,.0,-.50):
+                x=x0*.8;l=l*(1 if x0>-.4 else .62);yy=math.sqrt(max(.1,1-x*x-z*z))*1.0;p=V((x,yy,z));L([p,p+V((-l*.34,.20+.06*sn(z*9+x0*4),0)),p+V((-l*.74,.20,-.04)),p+V((-l,.24+.22*(y-.6)+.16*sn(z*7+x0*3),-.06-.12*sn(z*5)))],r*.92,leaf,.6)
+        for a,e,dx in((34,32,-20),(14,28,-22),(-8,26,-22),(-32,24,-20)):fall(a,e,.20,1.11,dx,az0=.8)
+        for a,e in((78,14),(100,8),(-100,8),(130,4),(-130,4),(160,0),(-160,0)):fall(a,e,.28,1.08,-8,az0=.8)
+    if k=='innerred':  # soft waves to the chin; lift them and the underside is red
+        cap(lambda z,x:.54+.18*z-.26*x*(z>0) if z>-.1 else .30+.95*(z+.1))
+        def wv(a,e,r,o,m=None,x0=.5):n=6;L([S(a*x0,76,1.02)]+[S(a*(x0+(1-x0)*min(1,i/3))+6*sn(i*2.1+a),70+(e-70)*i/n,o+.05*sn(i*1.9+a*.1)) for i in range(1,n+1)],r,leaf,.5,None,1,m=m)
+        for x in(-1,1):
+            for a,e in((52,-32),(72,-40),(94,-44),(118,-46),(144,-48),(170,-48)):wv(a*x,e,.25,1.07,red,.85)
+            for a,e in((30,14),(46,-8),(66,-20),(90,-24),(116,-26),(142,-28),(168,-28)):wv(a*x,e,.29,1.17,None,.6 if a>50 else .2)
+    if k=='rattail':   # neat short cut, with one long thin braid at the back he has never cut
+        cap(lambda z,x:.50+.20*z if z>-.1 else .48+.80*(z+.1))
+        for a,e,dx in((-46,28,-8),(-28,31,-10),(-10,30,-10),(8,33,-8),(26,33,8),(44,28,8)):fall(a,e,.22,1.11,dx,az0=.6)
+        for a in(-150,-116,-84,-64,64,84,116,150,180):fall(a,8+J(4),.28,1.08,J(6),az0=.8)
+        for a in(-150,-100,-50,0,50,100,150):L([S(a,66,1.03),S(a,74,1.16),S(a+12,60,1.17)],.23,full,.55)
+        plait([(-.10,-.10,-1.08),(-.34,-.34,-1.16),(-.72,-.62,-1.02),(-.98,-.92,-.80),(-1.10,-1.24,-.60),(-1.28,-1.54,-.50)],20,.115,.075)
