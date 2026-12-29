@@ -40,10 +40,15 @@ def front(y):
     for a,b in zip(JK,JK[1:]):
         if a[0]<=y<=b[0]:x=(y-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*x,a[2]+(b[2]-a[2])*x+a[3]
     return JK[-1][1],JK[-1][2]
+def tip(o,K_=8,U=10):   # let the ink line thin out to nothing at the end of a lock
+    g=o.vertex_groups.new(name='w')
+    for i in range(K_+1):g.add([i*U+j for j in range(U)],min(1,(1-i/K_)*1.9),'REPLACE')
+    if 'line' in o.modifiers:o.modifiers['line'].vertex_group='w';o.modifiers['line'].thickness_vertex_group=0
+    return o
 class Hero:
     def __init__(s,name,look):
-        C_=LOOK[look];s.name=name;s.parts=[];s.look=look;L=LN;s.L=L
-        M={k:mat(name+k,v[0],v[1],None) for k,v in C_.items() if k!='head'};s.M=M;LNE=flat(name+'fold',C_['coat'][1]);LNP=flat(name+'foldp','1B1C30');TR=M['trim']
+        C_=LOOK[look];s.name=name;s.W=Matrix.Identity(4);s.NL=.085;s.G=1;s.SY=.245;s.parts=[];s.look=look;L=LN;s.L=L
+        M={k:mat(name+k,v[0],v[1],None) for k,v in C_.items() if isinstance(v,tuple)};s.M=M;LNE=flat(name+'fold',C_['coat'][1]);LNP=flat(name+'foldp','1B1C30');TR=M['trim']
         def add(b,geo,m,loc=(0,0,0),r=(0,0,0),line=L,sh=True,tag=None):
             v,f=geo;o=obj(name+b,v,f,m,line);q=None
             if sh:
@@ -111,7 +116,7 @@ class Hero:
         for x in(1,-1):
             E.append((s.face(x*.080,-.012,.023,.041),x));s.hi=getattr(s,'hi',[])+[s.face(x*.080+.008,.008,.0075,.011,0,flat(name+'w','FFFFFF'),.010)]
             s.brow.append((s.face(x*.082,.064,.036,.0085,x*.20,flat(name+'br',C_['hair'][1])),x))
-        s.mouth=s.face(.0,-.100,.024,.005);s.face(-.132,-.070,.028,.0048,.5,flat(name+'scar','C94A50'))
+        s.mouth=s.face(.0,-.100,.024,.005);s.mo=[s.face(.0,-.104,.03,.03,0,m_,l_) for m_,l_ in((BLACK,.0045),(flat(name+'in','5A1A2C'),.0060),(flat(name+'tg','C75A60'),.0072),(flat(name+'th','FFFFFF'),.0084))];s.talk=(0,0,0);s.gaze=(0,0);s.face(-.132,-.070,.028,.0048,.5,flat(name+'scar','C94A50'))
         s.hair(C_['head'],M,add)
         # collar ring and folded hood on the back
         v,f=[],[]
@@ -138,14 +143,14 @@ class Hero:
         if kind=='hair':
             add('head',s.shell(R*1.045,lambda z,x:-.02+.62*z-.10*x+(.0 if z>0 else .12*z)),H)
             for x,y,z,d,r,l,b in[(-.50,.72,.62,(-.55,-.50,.45),.050,.13,(0,-.03,0)),(-.22,.76,.70,(-.30,-.62,.50),.052,.14,(-.02,-.03,0)),(.06,.76,.72,(.22,-.60,.52),.052,.13,(.03,-.02,0)),(.32,.74,.66,(.50,-.52,.45),.052,.15,(.03,-.03,0)),(.58,.62,.55,(.60,-.62,.25),.045,.14,(.02,-.03,0)),(-.74,.46,.44,(-.35,-.85,.2),.040,.13,(0,-.02,0)),(.78,.40,.42,(.30,-.88,.2),.040,.13,(0,-.02,0))]:
-                p,n=at(x,y,z,.99);add('head',spike(p,d,r,l,b),H)
+                p,n=at(x,y,z,.99);tip(add('head',spike(p,d,r,l,b),H))
             for i in range(17):   # swept-back crown
                 a=rad(-80+160*(i%6)/5+rnd.uniform(-9,9));e=[.93,.62,.25][i//6];zz=[-.10,-.62,-.92][i//6];p,n=at(math.sin(a)*.72,e,zz*math.cos(a)*1.0+.05,.95)
-                add('head',spike(p,n*.55+V((math.sin(a)*.3,.10,-.62)),.066,rnd.uniform(.14,.21),(0,-.035,-.01)),H)
+                tip(add('head',spike(p,n*.55+V((math.sin(a)*.3,.10,-.62)),.066,rnd.uniform(.14,.21),(0,-.035,-.01)),H))
         elif kind=='beanie':
             hl=lambda z,x:.42+.16*z
             for i in range(9):
-                a=rad(-78+156*i/8);p,n=at(math.sin(a),.50,math.cos(a),.985);add('head',spike(p,(math.sin(a)*.45+rnd.uniform(-.2,.2),-1,math.cos(a)*.35),.036,rnd.uniform(.065,.10),(rnd.uniform(-.02,.02),0,.0)),H)
+                a=rad(-78+156*i/8);p,n=at(math.sin(a),.50,math.cos(a),.985);tip(add('head',spike(p,(math.sin(a)*.45+rnd.uniform(-.2,.2),-1,math.cos(a)*.35),.036,rnd.uniform(.065,.10),(rnd.uniform(-.02,.02),0,.0)),H))
             add('head',s.shell(R*1.02,lambda z,x:-.08+.75*z+.15*x),H)
             v,f=s.shell(R*1.075,hl);v=[(x,y+max(0,y-.33)*.35,z-max(0,y-.33)*.25) for x,y,z in v];add('head',(v,f),M['scarf'])
             t=[];g=[]
@@ -171,7 +176,7 @@ class Hero:
                 for k in range(10):b=2*math.pi*k/10;q=rad(52);r=R*1.17+.015*math.cos(b);t.append((r*math.sin(q)*math.cos(a)*.97,R-.02+max(r*math.sin(q)*math.sin(a)*1.03,-.262)+.012,(R*1.17*math.cos(q)+.016*math.sin(b))*1.08))
             g=[(j*10+k,((j+1)%U)*10+k,((j+1)%U)*10+(k+1)%10,j*10+(k+1)%10) for j in range(U) for k in range(10)];add('head',(t,g),M['trim'])
             for x,y,d,r,l in[(-.42,.70,(-.35,-.8,.35),.046,.13),(-.14,.74,(-.25,-.8,.4),.050,.15),(.14,.74,(.30,-.75,.4),.050,.13),(.42,.68,(.45,-.8,.3),.046,.14)]:
-                p,n=at(x,y,.68,.99);add('head',spike(p,d,r,l,(0,-.01,0)),H)
+                p,n=at(x,y,.68,.99);tip(add('head',spike(p,d,r,l,(0,-.01,0)),H))
     def gest(s,l,r):
         for p in s.parts:
             if p[4]:on=p[4]==(l if p[1]=='hand.L' else r);p[0].hide_render=not on;p[3].hide_render=not on
@@ -179,26 +184,33 @@ class Hero:
         for p in s.parts:
             if len(p)>5:
                 o=p[0]
-                if any(o is e for e,_ in s.eyes):p[2]=p[5]@Matrix.Diagonal((1,max(.12,lid),1,1))
-                elif o in s.hi:o.hide_render=lid<.55
+                G=Matrix.Translation((s.gaze[0]*.012,s.gaze[1]*.010,0))
+                if any(o is e for e,_ in s.eyes):p[2]=p[5]@G@Matrix.Diagonal((1,max(.12,lid),1,1))
+                elif o in s.hi:o.hide_render=lid<.55;p[2]=p[5]@G
                 elif any(o is e for e,_ in s.brow):x=[x for e,x in s.brow if e is o][0];p[2]=p[5]@Matrix.Translation((0,-.012*(1-min(1,lid)),0))@Matrix.Rotation(x*rad(brow),4,'Z')
-                elif o is s.mouth:p[2]=p[5]@Matrix.Diagonal((.75 if mouth>1.5 else 1,mouth,1,1))
+                elif o in s.mo:
+                    w,q,te=s.talk;i=s.mo.index(o);o.hide_render=q<=0 or (i==3 and not te) or (i==2 and q<.018);w,q=w/.03,q/.03
+                    p[2]=p[5]@[Matrix.Diagonal((w+.17,q+.17,1,1)),Matrix.Diagonal((w,q,1,1)),Matrix.Translation((0,-q*.03*.55,0))@Matrix.Diagonal((w*.62,q*.40,1,1)),Matrix.Translation((0,q*.03*.62,0))@Matrix.Diagonal((w*.66,q*.26,1,1))][i]
+                elif o is s.mouth:o.hide_render=s.talk[1]>0;p[2]=p[5]@Matrix.Diagonal((.75 if mouth>1.5 else 1,mouth,1,1))
     def shoulder(s,P,x):
-        hr=rot(*P['hipR']);cr=rot(*P['chestR']);return P['pelvis']+hr@V((0,0,.155))+cr@V((x*SHX,.0,.245))
+        hr=rot(*P['hipR']);cr=rot(*P['chestR']);return P['pelvis']+hr@V((0,0,.155))+cr@V((x*SHX*s.G,.0,s.SY))
+    def lines(s,f):   # keep the ink the same width on screen in wide shots and close-ups
+        for p in s.parts:
+            if 'line' in p[0].modifiers:s.t0=getattr(s,'t0',{});m=p[0].modifiers['line'];m.thickness=s.t0.setdefault(p[0].name,m.thickness)*f
     def solve(s,P):
         B={};hr=rot(*P['hipR']);cr=rot(*P['chestR']);p=P['pelvis'];mid=p+hr@V((0,0,.155));cu=cr@V((0,0,1));nk=mid+cu*.315;sq=P.get('sq',1)
-        hd=nk+(cu*.6+V((0,0,.4))).normalized()*.085;HR=rot(*P['headR'])
+        hd=nk+(cu*.6+V((0,0,.4))).normalized()*s.NL;HR=rot(*P['headR'])
         B['hips']=M4(p,hr@B0);B['chest']=M4(mid,cr@B0)@Matrix.Diagonal((1/math.sqrt(sq),sq,1/math.sqrt(sq),1));B['neck']=along(nk,hd,cr@V((0,-1,0)));B['head']=M4(hd,HR@B0);s.headc=hd+HR@V((0,0,R-.02))
         s.reach={}
         for q,x in(('.L',1),('.R',-1)):
-            fr=cr@V((0,-1,0));sh=mid+cr@V((x*SHX,0,.245));el,wr,r=ik(sh,P['hand'+q],ARM,FORE,P['pole'+q]);s.reach['h'+q]=r
+            fr=cr@V((0,-1,0));sh=mid+cr@V((x*SHX*s.G,0,s.SY));el,wr,r=ik(sh,P['hand'+q],ARM,FORE,P['pole'+q]);s.reach['h'+q]=r
             B['arm'+q]=along(sh,el,fr);B['fore'+q]=along(el,wr,fr);hv=P.get('handD'+q,(wr-el).normalized());B['hand'+q]=along(wr,wr+hv,cr@V((x,0,0)) if q else fr)
             hf=hr@V((0,-1,0));hj=p+hr@V((x*.082,0,-.01));an,yaw,pit,toe=P['foot'+q];kn,an2,r=ik(hj,an,TH,SN,(rot(yaw)@V((x*.10,-1,.1)))*.6+hf*.4);s.reach['l'+q]=r
             B['thigh'+q]=along(hj,kn,hf);B['shin'+q]=along(kn,an2,hf);Rf=rot(yaw,pit);fd=Rf@V((0,-.944,-.328));B['foot'+q]=along(an2,an2+fd,Rf@V((0,-.328,.944)))
             ball=an2+Rf@V((0,-.105,-.090));Rt=rot(yaw,pit+toe);B['toe'+q]=M4(ball,Matrix((Rt@V((-1,0,0)),Rt@V((0,-1,0)),Rt@V((0,0,1)))).transposed())
         s.B=B
         for o in s.parts:
-            m=B[o[1]]@o[2];place(o[0],m)
+            m=s.W@B[o[1]]@o[2];place(o[0],m)
             if o[3]:place(o[3],PROJ@m)
 def hang(h,P,x,sw=0,el=12,out_=.0):   # hand from arm angles, measured in the chest frame (0 = straight down)
     sh=h.shoulder(P,x);cr=rot(P['chestR'][0]);a=rad(sw);b=rad(sw+el);d=lambda t:cr@V((x*out_,-math.sin(t),-math.cos(t))).normalized();return sh+d(a)*ARM+d(b)*FORE*.995,d(b)
