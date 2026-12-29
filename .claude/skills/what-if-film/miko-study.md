@@ -85,3 +85,4 @@ Fast line, short silence, consequence. Real facts (brain power, hours of practic
 ## Our hero (chosen by the user)
 Bare white ball head, long red headband with two streaming tails (`hair5.py` style `bareband`), x scar on the cheek, nick in one eyebrow. Outfit `wander` is a stand-in until the user picks one.
 Frame close-ups with env `OFF=.03 ZOOM=1.18` (bigger = wider) so the tails fit; the tails are stiff geometry and still need to be animated.
+The user likes him bald and asked for bold headwear: wband, wrope, wdurag, wwrap, wkasa, wbeanie, wcap, wgoggles (env `OFF=.09 ZOOM=1.34`).

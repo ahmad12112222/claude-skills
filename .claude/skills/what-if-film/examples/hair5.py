@@ -4,7 +4,7 @@ from mathutils import Vector as V
 from hero import *
 from hero_v3 import R,O,LN
 sn=math.sin;cs=math.cos;tau=math.tau
-STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut','ink','galaxy','smoke','kintsugi','halo','shards','duality','wings','whitelock','sidebraid','lowtail','halfup','sweepover','windswept','innerred','rattail','longstraight','longshag','longwarrior','longside','longwave','longbraids','longpony','longwind','inkarch','inkpair','inkred','inkfall','inkshort','inklong','inkgold','inkmix','snowup','snowdown','nightup','nightdown','redup','mixdown','bare','barecrack','bareband','barebrush','barepatch','baretear']
+STYLES=['tide','eclipse','crown','comet','split','storm','fin','feather','burst','locs','topknot','fringe','braids','curls','mane','undercut','ink','galaxy','smoke','kintsugi','halo','shards','duality','wings','whitelock','sidebraid','lowtail','halfup','sweepover','windswept','innerred','rattail','longstraight','longshag','longwarrior','longside','longwave','longbraids','longpony','longwind','inkarch','inkpair','inkred','inkfall','inkshort','inklong','inkgold','inkmix','snowup','snowdown','nightup','nightdown','redup','mixdown','bare','barecrack','bareband','barebrush','barepatch','baretear','wband','wrope','wdurag','wwrap','wkasa','wbeanie','wcap','wgoggles']
 full=lambda t:sn(math.pi*min(1,.30+.70*t))**.8      # fat at the root, clean point
 both=lambda t:sn(math.pi*t)**.75                       # pointed at both ends
 def lock(s,P,r,prof=full,fl=.55,dip=None,zig=2,sm=16,U=36,line=.9,m=None,face=None):
@@ -404,3 +404,76 @@ def style(s,k):
     if k=='baretear':    # red war paint: two strokes under one eye and one through the brow
         for a,e,l in((-33,-13,17),(-28,-23,13)):flatm([S(a-l,e+5,1),S(a-l*.3,e+1,1),S(a+l*.8,e-1,1)],.048,lambda t:min(1,.45+4*t)*(1-t**4)**.7+.02,red)
         flatm([S(-34,62,1),S(-29,46,1),S(-25,32,1)],.055,lambda t:min(1,.45+4*t)*(1-t**4)**.7+.02,red)
+    # ---- headwear for the bare head
+    def solid(v,f,m,line=1.1):
+        import bmesh;s.add('head',([tuple(O+R*V(p)) for p in v],f),m,line=LN*line);o=s.parts[-1][0];bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(o.data);bm.free();return o
+    def rev(prof,m,n=72,wob=lambda a,i:0,line=1.1,tilt=0,dz=0,a0=None):   # spin a closed outline (radius,height) round the head
+        k=len(prof);v=[];f=[]
+        for j in range(n):
+            a=tau*j/n
+            for i,(r,y) in enumerate(prof):
+                r2=r*(1+wob(a,i));p=V((r2*sn(a),y,r2*cs(a)));c_,s_=cs(rad(tilt)),sn(rad(tilt));v.append((p.x,p.y*c_-p.z*s_,p.y*s_+p.z*c_+dz))
+        for j in range(n):
+            for i in range(k):a=j*k+i;b=((j+1)%n)*k+i;f.append((a,b,b-i+(i+1)%k,a-i+(i+1)%k))
+        return solid(v,f,m,line)
+    def dome(e0,r0,th=.05,top=90,puff=0):   # closed cap outline from elevation e0 to the crown
+        E=[e0+(top-e0)*i/14 for i in range(15)];out=[((r0+th+puff*sn(rad(2*(e-e0)*90/(top-e0))))*cs(rad(e)),(r0+th+puff*sn(rad((e-e0)*90/(top-e0))))*sn(rad(e))) for e in E];inn=[(r0*cs(rad(e)),r0*sn(rad(e))) for e in E[::-1]];return [(max(.002,a),b) for a,b in out+inn]
+    def tails(c,m,Ts):
+        L([c+V((-.13,.05,.02)),c+V((0,0,-.06)),c+V((.13,-.05,.02))],.13,lambda t:.55+.45*sn(math.pi*t),.8,None,1,m=m)
+        for x,y,z,w,dip in Ts:L([c,c+V((x*.22,.14+y*.2,z*.35)),c+V((x*.48,.02+y*.5,z*.62)),c+V((x*.75,.10+y*.8,z*.85)),c+V((x,y,z))],w,lambda t:.50+.50*t,.16,dip,1,m=m,sm=12)
+    if k[0]=='w' and k in STYLES[STYLES.index('wband'):]:
+        s.inked=1;blk=mat(s.name+'w2','322D42','191624',None);straw=mat(s.name+'w3','F0C76A','B07A3C',None);bone=mat(s.name+'w4','F6F2E6','B9AECB',None);dred=mat(s.name+'w5','B02A44','6E1638',None);glass=mat(s.name+'w6','57E0DA','1F8FA8',None)
+        slope=lambda a:30+5*cs(rad(a))
+        if k=='wband':     # extra wide black band, red stripe, big ragged tails
+            for r,m,rr,ln in((.215,blk,1.004,1.1),(.070,red,1.050,.6)):L([S(a,slope(a)+5,rr) for a in range(-180,181,8)],r,lambda t:1,.20 if m is blk else .25,None,1,m=m,sm=4,line=ln)
+            tails(V(S(180,28,1.09)),blk,((-1.55,-.34,-1.0,.20,(red,.74)),(-1.35,.36,-.72,.17,(red,.74))))
+        if k=='wrope':     # thick twisted red and white rope, tasselled knot over one ear
+            for h,m in((0,red),(math.pi,bone)):
+                L([tuple(V(S(a,slope(a)+6.0*sn(rad(a*9)+h),1.055+.050*cs(rad(a*9)+h)))) for a in range(-180,181,5)],.092,lambda t:1,.95,None,1,m=m,sm=2,line=.8,U=16)
+            c=V(S(-66,32,1.16));L([c+V((-.02,.13,0)),c,c+V((.02,-.13,0))],.15,lambda t:.4+.6*sn(math.pi*t),.9,None,1,m=red)
+            for dx,l,m in((-.16,.66,red),(-.02,.84,bone)):L([c,c+V((dx-.06,-.22,.03)),c+V((dx-.08,-l*.7,.02)),c+V((dx-.10,-l,0))],.085,lambda t:.55 if t<.62 else .55+1.1*(t-.62)/.38,.8,None,1,m=m)
+        if k=='wdurag':    # red cloth tied over the whole crown, black pattern along the edge
+            s.add('head',s.shell(R*1.045,lambda z,x:.42+.10*z if z>-.1 else .41+.45*(z+.1),22,96),red,line=LN*1.1)
+            for i in range(14):
+                a=-180+i*360/14;e=math.degrees(math.asin(min(.9,.42+.10*max(-.1,cs(rad(a))))))+8;flat_=[S(a-5,e-2.5,1.052),S(a,e+6,1.052),S(a+5,e-2.5,1.052)];L(flat_,.026,lambda t:1,.2,None,1,line=0,m=bone,sm=6)
+            for a in(-150,-110,150,110):L([S(a,30,1.05),S(a*1.05,48,1.055),S(a*1.1,64,1.05)],.03,full,.3,None,1,line=0,m=dred)
+            tails(V(S(180,18,1.10)),red,((-1.35,-.42,-.92,.17,None),(-1.10,.16,-.80,.14,None)))
+        if k=='wwrap':     # fighter's bandages wound round and round, one loose end, a red mark
+            for i,(e,tl) in enumerate(((22,7),(33,-6),(45,8),(57,-7))):L([S(a,e+tl*cs(rad(a+i*50)),1.012+.012*(i%2)) for a in range(-180,181,8)],.125*(1-.05*i),lambda t:1,.20,None,1,m=bone,sm=4,line=.8)
+            c=V(S(-128,30,1.06));L([c,c+V((-.30,.14,-.10)),c+V((-.62,-.04,-.16)),c+V((-.96,.12,-.24)),c+V((-1.22,-.06,-.30))],.10,lambda t:.9,.18,None,1,m=bone)
+            for q in((S(-46,46,1.075),S(-34,37,1.075),S(-22,28,1.075)),(S(-22,47,1.075),S(-34,37,1.075),S(-46,27,1.075))):L(q,.038,lambda t:.5+.5*sn(math.pi*t),.25,None,1,line=0,m=red)
+        if k=='wkasa':     # wide woven straw hat, pushed back, red cord and torn brim
+            wb=lambda a,i:(.020*sn(3*a+1)+.03*(sn(11*a)>.86)*-1.6) if i in(0,1) else 0
+            rev([(1.72,.36),(1.72,.41),(1.25,.80),(.80,1.14),(.36,1.42),(.002,1.52),(.002,1.40),(.80,1.02),(1.20,.70)],straw,96,wb,1.2,tilt=-7,dz=-.05)
+            for rr,yy in((1.50,.595),(1.02,.985),(.58,1.29)):rev([(rr-.012,yy+.010),(rr+.012,yy-.010),(rr+.018,yy+.012),(rr-.006,yy+.030)],mat(s.name+'w7','B07A3C','7A4A2C',None),96,line=0,tilt=-7,dz=-.05)
+            rev([(.88,1.04),(1.00,.965),(1.025,1.01),(.90,1.095)],blk,96,line=.8,tilt=-7,dz=-.05)
+        if k=='wbeanie':   # chunky slouched beanie, ribbed cuff, big bobble
+            rev(dome(24,1.02,.07,puff=.10),red,96,lambda a,i:.010*sn(20*a) if i<12 else 0)
+            rev([(1.01,.22),(1.075,.20),(1.115,.32),(1.10,.50),(1.03,.55)],blk,192,lambda a,i:.013*(1 if sn(32*a)>0 else -1) if i in(1,2,3) else 0,line=1)
+            c=V((0,1.30,-.02));import random as rn;q=rn.Random(5);nb=22
+            for i in range(nb):
+                y_=1-2*(i+.5)/nb;a=i*2.39996;d=V((math.sqrt(1-y_*y_)*cs(a),y_,math.sqrt(1-y_*y_)*sn(a)))
+                L([c+d*.04,c+d*.17,c+d*(.25+q.random()*.03)],.105,lambda t:.9-.75*t*t,1,None,1,m=bone,line=.45,U=14)
+        if k=='wcap':      # cap on backwards: brim behind, strap gap in front, red button and brim
+            s.add('head',s.shell(R*1.06,lambda z,x:.42 if z>-.2 else .42-.12*(-z-.2),24,96),blk,line=LN*1.1)
+            n=24;v=[];f=[]
+            for i in range(n+1):
+                a=rad(180-62+124*i/n);w=(1-(abs(i/n-.5)*2)**2.6)
+                for rr,yy in((1.02,.40),(1.06+.72*w,.40-.20*w),(1.06+.72*w,.45-.20*w),(1.02,.47)):v.append((rr*sn(a),yy,rr*cs(a)))
+            for i in range(n):
+                for j in range(4):a=i*4+j;b=i*4+(j+1)%4;f.append((a,b,b+4,a+4))
+            f+=[(3,2,1,0),tuple(n*4+j for j in range(4))];solid(v,f,red)
+            for az in(0,60,120,180,240,300):L([S(az+30,26,1.064),S(az+30,55,1.066),S(az+30,86,1.066)],.012,lambda t:1,.4,None,1,line=0,m=mat(s.name+'w8','5A5470','3A3550',None))
+            sk=s.M['skin'];L([S(-24,25,1.07),S(-19,38,1.07),S(0,45,1.07),S(19,38,1.07),S(24,25,1.07)],.018,lambda t:1,.4,None,1,line=0,m=bone);L([S(a,30,1.075) for a in range(-22,23,4)],.060,lambda t:1,.25,None,1,m=red,sm=4,line=.7)
+            L([(0,1.03,0),(0,1.13,0)],.085,lambda t:1-.5*t,1,None,1,m=red)
+        if k=='wgoggles':  # goggles pushed up on the forehead, wide strap
+            L([S(a,slope(a)+6,1.004) for a in range(-180,181,8)],.115,lambda t:1,.22,None,1,m=blk,sm=4)
+            for sg in(-1,1):
+                c=V(S(sg*23,40,1.06));n_=c.normalized();ux=V((0,1,0)).cross(n_).normalized();uy=n_.cross(ux)
+                for r0,h0,h1,m,ln in((.330,-.04,.13,red,1.1),(.250,.0,.150,glass,.8)):
+                    N=40;v=[];f=[]
+                    for h in(h0,h1):v+=[tuple(c+n_*h+(ux*cs(tau*i/N)+uy*sn(tau*i/N)*.86)*r0*(1 if h==h0 else .94)) for i in range(N)]
+                    f=[(i,(i+1)%N,N+(i+1)%N,N+i) for i in range(N)]+[tuple(range(N)),tuple(range(N,2*N))];o=solid(v,f,m,ln);o.data.polygons.foreach_set('use_smooth',[False]*len(o.data.polygons))
+                for d,w,l in((-.07,.034,.15),(.03,.016,.11)):q=c+n_*.158+ux*d;L([q-(ux*.5+uy)*l*.8,q,q+(ux*.5+uy)*l*.8],w,lambda t:.4+.6*sn(math.pi*t),.2,None,1,line=0,m=bone,face=tuple(n_))
+            p,q=V(S(-7,41,1.13)),V(S(7,41,1.13));L([p,(p+q)*.5+V((0,.02,.03)),q],.055,lambda t:1,.8,None,1,m=blk)
+        s.inked=0
