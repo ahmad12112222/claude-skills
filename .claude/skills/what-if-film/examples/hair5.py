@@ -386,10 +386,14 @@ def style(s,k):
         F=lambda P,r:flatm([S(a,e,1.004) for a,e in P],r,lambda t:1.05-.85*t,M['hair'],3)
         F(((40,88),(-4,72),(-30,62),(-14,51),(-36,42),(-27,30),(-44,20),(-38,8),(-47,-4)),.060)
         F(((-14,51),(4,48),(2,40),(15,34)),.036);F(((-36,42),(-54,38),(-58,28)),.034);F(((-30,62),(-62,60),(-74,50)),.034);F(((-44,20),(-56,16),(-60,8)),.026);F(((40,88),(110,78),(125,66),(118,56)),.032)
-    if k=='bareband':    # long red headband, knotted behind
-        ring_=[S(a,30+5*cs(rad(a)),1.03) for a in range(-180,181,12)];L(ring_,.115,lambda t:1,.22,None,1,m=red,sm=4)
-        c=V(S(180,25,1.08));L([c+V((-.12,0,0)),c,c+V((.12,0,0))],.13,both,.8,None,1,m=red)
-        for x,y,z in((-1.05,-.30,-.40),(-1.25,.10,-.32)):L([c,c+V((x*.35,.10+y*.1,z*.5)),c+V((x*.7,y*.5-.02,z)),c+V((x,y,z*.8))],.12,lambda t:.55+.45*t,.20,None,1,m=red)
+    if k=='bareband':    # HIS SIGNATURE: long red headband, knotted behind, two tails that stream out
+        ring_=[S(a,30+5*cs(rad(a)),1.006) for a in range(-180,181,8)];s.inked=1
+        L(ring_,.118,lambda t:1,.20,None,1,m=red,sm=4,line=1.1)
+        for d,w in((.030,.030),(-.036,.024)):L([S(a,30+5*cs(rad(a))+d*57,1.034) for a in range(-52-int(d*200),-8 if d>0 else -20,6)],w*.5,lambda t:.15+sn(math.pi*t),.2,None,1,line=0,m=mat(s.name+'bf','B02A44','7A1840',None),sm=4)
+        c=V(S(180,25,1.07));L([c+V((-.13,.05,.02)),c+V((0,0,-.06)),c+V((.13,-.05,.02))],.12,lambda t:.55+.45*sn(math.pi*t),.8,None,1,m=red)
+        for x,y,z,w in((-1.46,-.24,-.98,.135),(-1.30,.30,-.70,.115)):
+            L([c,c+V((x*.22,.14+y*.2,z*.35)),c+V((x*.48,.02+y*.5,z*.62)),c+V((x*.75,.10+y*.8,z*.85)),c+V((x,y,z))],w,lambda t:.50+.50*t,.16,None,1,m=red,sm=12)
+        s.inked=0
     if k=='barebrush':   # one thick brush stroke swept over the crown and down past his eye
         flatm([S(168,42,1.005),S(172,66,1.005),S(-120,86,1.005),S(-54,66,1.005),S(-47,46,1.005),S(-45,24,1.005),S(-46,2,1.005),S(-48,-14,1.005)],.19,lambda t:min(1,.55+3*t)*(1 if t<.62 else max(.05,1-((t-.62)/.38)**1.3)),M['hair'])
         for a,e,r in((-63,34,.045),(-66,20,.028),(-30,58,.034)):flatm([S(a,e+r*60,1.005),S(a,e,1.005),S(a,e-r*60,1.005)],r,lambda t:math.sqrt(max(0,1-(2*t-1)**2)),M['hair'])
