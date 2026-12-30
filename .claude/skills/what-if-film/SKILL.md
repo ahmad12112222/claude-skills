@@ -50,7 +50,9 @@ Never accept "make it better". Get three things: **the second, what is wrong, wh
 
 All on-screen prompts, the hook breakdown and the mistakes list: [reference.md](reference.md)
 
-**Newest look:** `examples/hero_v4.py`, `cast_two.py`, `key_still.py` + `key_paint.py`.
+**Newest and best for a full-length film:** `examples/lie/` (read its README first).
+
+**Earlier look:** `examples/hero_v4.py`, `cast_two.py`, `key_still.py` + `key_paint.py`.
 
 **Always:** the hero is **Inky** (bald ball head, one hair bent by a heavy ink drop). Every script gets **new side characters** designed for it. Best starting point for action: `examples/intro_scene.py` + `intro_mix.py`.
 

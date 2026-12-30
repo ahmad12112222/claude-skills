@@ -265,8 +265,9 @@ def growrush(o,t,n,q,W,H,MM):
 @fx
 def gale(o,t,n,q,W,H,MM):
     u=W/1920
-    for i in range(6):
-        t0=i*.36-.3;o=dust(o,t,t0,(.1+.8*((i*.37)%1))*W,(.8+.12*(i%2))*H,1.0,W,8,3.0,.8,1.3,i,('FFE8D4','E0B4AC','9A6A92'))
+    for j,(yy,R,sp) in enumerate(((.99,120,.55),(1.05,170,.95))):   # one low bank of dust rolling along the ground
+        for i in range(26):
+            x=(((i*.6180)%1)*1.4+t*sp)%1.4-.2;o=M.puff(o,x*W,(yy+.03*math.sin(i*2.1+t*3))*H,R*(.75+.45*((i*.37)%1))*u*min(1,.3+t*2.5),1,W,i+j,('FFE8D4','E0B4AC','9A6A92'))
     r=np.random.default_rng(3)
     for i in range(26):
         x=((r.random()+t*r.uniform(.9,1.7))%1.3-.15)*W;y=(r.random()+.06*math.sin(t*5+i))*H;l=r.uniform(100,320)*u;o=line(o,(x-l,y+l*.05),(x,y),'FFFFFF',r.uniform(2,5)*u)
@@ -345,7 +346,7 @@ def fuse(o,t,n,q,W,H,MM):   # the truth runs along the shore
 def fallrush(o,t,n,q,W,H,MM):   # clouds and streaks go up past him
     u=W/1920;r=np.random.default_rng(6);sp=q.get('spd',1.)
     for i in range(6):
-        p=((t*(.75+.12*(i%3))*sp+i/6)%1);x=(.02+.96*((i*.41)%1))*W;x=x if abs(x/W-.5)>.27 else (.08 if i%2 else .92)*W;im=giants.cl(11+i%6);o=paste(o,im,x,(1.35-1.8*p)*H,(1.0+.5*(i%2))*W/1920)
+        p=((t*(.75+.12*(i%3))*sp+i/6)%1);x=(.02+.96*((i*.41)%1))*W;x=(.02+.05*(i%3) if i%2 else .98-.05*(i%3))*W;im=giants.cl(11+i%6);o=paste(o,im,x,(1.35-1.8*p)*H,(.86+.12*(i%3))*W/1920)
     for i in range(34):
         p=(r.random()+t*r.uniform(1.4,2.6)*sp)%1.3;x=r.random()*W;l=r.uniform(.10,.30)*H;y=(1.15-1.3*p)*H;o=line(o,(x,y),(x,y+l),'FFF4DC',r.uniform(2,6)*u)
     return o

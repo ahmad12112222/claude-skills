@@ -20,14 +20,23 @@ def spr(w,i,back=0):
         p=f'{"zb" if back else "zf"}_{w}_{i:04d}_c.png';p=next((d+p for d in('spr/',M.FG+'/') if os.path.exists(d+p)),None)
         im=cv2.imread(p,-1)[...,[2,1,0,3]].astype(np.float32)/255;return im
     return cached(k,mk)
-def person(o,w,i,x,y,h,back=0,al=1,tint=None,ta=0,flip=0,rot=0):   # feet at x,y; h = height of a grown-up in pixels
+HV=(0,.42,.20,.66,.82)
+def dressed(w,i,back,v):   # the same body in other colours, so nobody in a crowd wears the same thing twice; skin and dark hair stay
     im=spr(w,i,back)
-    if flip:im=cached((w,i,back,'f'),lambda:im[:,::-1].copy())
+    if not v:return im
+    def mk():
+        a=spr(w,0,back)[...,3];ys=np.where(a.max(1)>.5)[0];y0=int(ys[0]+.195*(ys[-1]-ys[0]));hsv=cv2.cvtColor(im[...,:3].copy(),cv2.COLOR_RGB2HSV);h,s_,v_=hsv[...,0]/360,hsv[...,1],hsv[...,2]
+        skin=((h<.105)|(h>.97))&(s_>.18)&(s_<(.71 if w=='AYO' else .80))|((w=='LEI')&((h<.15)|(h>.90))&(v_>.45));m=~skin&(v_>.16);xs=np.where(a[ys[0]:ys[0]+max(4,int(.05*(ys[-1]-ys[0])))].max(0)>.5)[0];cx=int(xs.mean());hw=int(.075*(ys[-1]-ys[0]));m[:y0,max(0,cx-hw):cx+hw]=False;m=m&~((w=='MILO')&(h>.08)&(h<.19));grey=m&(s_<.26)&(v_<.62);col=m&~grey&(s_>=.12)
+        h=np.where(col,(h+HV[v])%1,np.where(grey,(HV[v]+.12)%1,h));s2=np.where(grey,.42,s_);gn=col&(h>.22)&(h<.60)&(s_>.55);s2=np.where(gn,s_*.72,s2);v_=np.where(gn,v_*.86,v_);o=im.copy();o[...,:3]=cv2.cvtColor(np.dstack([h*360,s2,v_]).astype(np.float32),cv2.COLOR_HSV2RGB);return o
+    return cached((w,i,back,'v',v),mk)
+def person(o,w,i,x,y,h,back=0,al=1,tint=None,ta=0,flip=0,rot=0,v=0):   # feet at x,y; h = height of a grown-up in pixels
+    im=dressed(w,i,back,v)
+    if flip:im=im[:,::-1].copy()
     s=h/1.78*2.6/im.shape[0];return paste(o,im,x,y-(1.3-.10)*h/1.78,s,rot,al,tint,ta)
 CF={'look':2,'cheer':3,'shock':5,'whisper':6,'calm':7,'run':8,'laugh':9,'up':1,'stand':0}
 def crowd(o,t,rows,W,H,seed=1,dx=0,dy=0,sc=1):   # rows from far to near: y (feet), size, gap, mood(s), back, tint, amount
     for j,(y,h,gap,md,bk,tn,ta) in enumerate(rows):
-        r=np.random.default_rng(seed*10+j);n=int(1.5/gap)+3;par=.6+.4*j/max(1,len(rows)-1)
+        r=np.random.default_rng(seed*10+j);n=int(1.5/gap)+3;CT={};par=.6+.4*j/max(1,len(rows)-1)
         bag=[]
         for i in range(n):
             if len(bag)<3:bag=bag+[SPR[k] for k in r.permutation(len(SPR)) if SPR[k] not in bag[-3:]]
@@ -35,7 +44,7 @@ def crowd(o,t,rows,W,H,seed=1,dx=0,dy=0,sc=1):   # rows from far to near: y (fee
             if m=='cheer':b=-abs(math.sin(t*7+p))*.035*h;f=3 if math.sin(t*7+p)>0 else 4
             elif m=='run':b=-abs(math.sin(t*9+p))*.05*h;f=8 if math.sin(t*9+p)>0 else 10;x+=(-1 if fl else 1)*t*.16*(.7+.6*r.random());
             else:b=math.sin(t*1.7+p)*.004*h
-            X=((x-.5)*sc+.5+dx*par)*W;o=person(o,w,min(f,1) if bk else f,X,((yy+b-.5)*sc+.5+dy*par)*H,hh*H*sc,bk,1,tn,ta,fl and not bk)
+            CT[w]=CT.get(w,j*2+1)+1;X=((x-.5)*sc+.5+dx*par)*W;o=person(o,w,min(f,1) if bk else f,X,((yy+b-.5)*sc+.5+dy*par)*H,hh*H*sc,bk,1,tn,ta,fl and not bk,v=CT[w]%5)
     return o
 def gc(q,t):   # where the big camera is: x, z, width in his own units
     K=q['gc'];a=[kf([(k[0],k[1][i]) for k in K],t) for i in range(3)];return a
