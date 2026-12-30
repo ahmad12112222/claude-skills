@@ -6,7 +6,7 @@ __file__=I+'/film_scene.py'
 import filmshots as FS
 FS.SHOTS['n0']=dict(set='void',f0=0,dur=2.,n=24);sys.argv=['film.py',W_,H_,SPP_,'n0',OUT_,TH_,'[]'];src=open(I+'/film_scene.py').read()
 src=src.replace("HERE=os.path.dirname(os.path.abspath(__file__))",f"HERE='{I}'");src=src[:src.index("setup();N_=")];exec(src)
-W_,H_,SPP_,SHOT_,OUT_,TH_,FR=XARG;I=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));S.render.film_transparent=True;S.render.image_settings.color_mode='RGBA';W,H=int(W_),int(H_)
+W_,H_,SPP_,SHOT_,OUT_,TH_,FR=XARG;I=HERE;S.render.film_transparent=True;S.render.image_settings.color_mode='RGBA';W,H=int(W_),int(H_)
 def shin_():
     a=src.find('def shinemat');return
 _f=open(I+'/film_scene.py').read();exec(_f[_f.index("def shinemat()"):_f.index("SHN=shinemat()")])

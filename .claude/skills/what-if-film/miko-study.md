@@ -168,3 +168,18 @@ A 39 second film, 1920x1080, 30 pictures a second. Only Inky, his boots and the 
 - Look: one deep blue palette, orange only from the plane, red only on his scarf. Something passes close to the camera in every fast shot. Blur the world, never his face: draw him after the speed blur.
 - Shot order: up through the clouds, plane on the moon, boots, jump, tiny figure on the moon, over the shoulder, from far above, plane leaving, quiet close fall, city, fists, landing, blast from above, standing in the dust.
 - Check that his hair does not touch the top of the cut-out before the long render.
+
+## Training moves (`examples/train/`)
+
+A 28 second gym film of whole-body moves: scarf off, star jumps and a tuck jump, sit-ups, push-ups, a ball in one hand and a weight in the other, multitasking on one leg, one-handed push-ups, sunglasses on and off.
+- `train.py W H SPP SHOT OUT THREADS "frames|all"` draws Inky as cut-outs. `CAMS=1` writes each camera to `pl/`, `plate.py SHOT W H THREADS` draws the empty gym once per camera, `comp.py` joins them, `sound.py` then `cut.py CC OUT.mp4` finish it.
+- `plank()`, `situp()`, `loc()` give floor poses. `Bell`, `Ball`, `Shades` are props that follow the hands; `Shades` also sits on his face.
+- Floor shadows: move the corners of the mesh yourself (`shadow()`). Giving an object a sheared matrix silently loses the shear, and the shadow then flickers and does not match the body.
+
+## Lessons from the jump and training films
+
+- In the air he changes pose about every second: tumble, reach, kick, then straighten. One held pose looks like floating.
+- Look at the first, middle and last picture of every move before a long render: head, hair and feet inside the picture.
+- Compare two pictures with the same pose: anything that differs (shadow, cloth, light) will flicker.
+- Check what is in front of what in the first test pictures. Check that every spoken line can be heard over the effects.
+- Too much blur turns the background to mud. Keep one clear thing to look at.
