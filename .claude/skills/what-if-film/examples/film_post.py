@@ -10,9 +10,11 @@ def aff(b0,b1):
     return np.linalg.lstsq(np.array(A),np.array(B),rcond=None)[0]
 def load(n,i):return Image.open(f'{SRC}/{n}_{i:03d}.png').convert('RGB')
 def grid(n,i):return json.load(open(f'{SRC}/{n}_{i:03d}.json'))
+def warp(im,m):   # move the picture; uncovered edges keep the old pixels instead of black
+    k=Image.new('L',(W,H),255).transform((W,H),Image.AFFINE,m,Image.BICUBIC).point(lambda v:255 if v>254 else 0).filter(ImageFilter.MinFilter(3));return Image.composite(im.transform((W,H),Image.AFFINE,m,Image.BICUBIC),im,k)
 def shake(im,t,amp,seed=0):
     if amp<.3:return im
-    r=random.Random(int(t*24)*7+seed);dx,dy=r.uniform(-1,1)*amp,r.uniform(-1,1)*amp;z=1+2.2*amp/W;return im.transform((W,H),Image.AFFINE,(1/z,0,W/2-W/2/z+dx,0,1/z,H/2-H/2/z+dy),Image.BICUBIC)
+    r=random.Random(int(t*24)*7+seed);dx,dy=r.uniform(-1,1)*amp,r.uniform(-1,1)*amp;z=1+2.5*amp/H;return im.transform((W,H),Image.AFFINE,(1/z,0,W/2-W/2/z+dx,0,1/z,H/2-H/2/z+dy),Image.BICUBIC)
 def mix(im,c,a):return Image.blend(im,Image.new('RGB',(W,H),c),max(0,min(1,a)))
 def grey(im,a):return Image.blend(im,im.convert('L').convert('RGB'),max(0,min(1,a)))
 def impact(im):   # one drawn black and white picture
@@ -43,17 +45,17 @@ def frame(k):
         if v['f0']<=i12<v['f0']+v['n']:break
     i=i12-v['f0'];t=i/12+(k%2)/24;D=v['dur'];rt=lambda x:T(x)-v['f0']/12;im=load(n,i);cx=None
     if k%2 and i+1<v['n']:
-        a,b,c,d=aff(grid(n,i+1),grid(n,i));q=.5;im=im.transform((W,H),Image.AFFINE,(1+(a-1)*q,b*q,c*q,-b*q,1+(a-1)*q,d*q),Image.BICUBIC) if max(abs(c),abs(d))<200 else im
+        a,b,c,d=aff(grid(n,i+1),grid(n,i));q=.5;im=warp(im,(1+(a-1)*q,b*q,c*q,-b*q,1+(a-1)*q,d*q)) if max(abs(c),abs(d))<200 else im
     dec=lambda t0,a,r=6:a*math.exp(-(t-t0)*r) if t>=t0 else 0
     if n=='g1':
         tc=D-.42;j=round((t-tc)*24)
         if 0<=j<2:im=impact(im) if j==0 else mix(im,(255,250,236),.55)
-        elif 2<=j<8:im=ticks(im,W*.665,H*.43,(j-2)/6)
+        elif 2<=j<8:im=ticks(im,W*.735,H*.46,(j-2)/6,12,r0=.045,l=.05)
         im=shake(im,t,dec(tc,16))
     if n=='g3':im=shake(im,t,dec(1.6,5))
     if n=='g4':
         j=round((t-.42)*24)
-        if 0<=j<6:im=ticks(im,W*.645,H*.37,j/6,10,r0=.02,l=.045)
+        if 0<=j<6:im=ticks(im,W*.690,H*.46,j/6,10,r0=.035,l=.04)
         im=shake(im,t,dec(.42,5))
     if n=='l1':im=shake(im,t,dec(1.2,3,3)+dec(2.95,13,4))
     if n=='u1':im=mix(im,(232,250,255),.8-t*3)

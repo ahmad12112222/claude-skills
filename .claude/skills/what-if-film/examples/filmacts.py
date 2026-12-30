@@ -107,6 +107,7 @@ def bowl(x,y,z,n=1):
 def spoon(e_hand):pass
 def tab():table(-2.6,2.4,0,near_=0);table(-7.0,-.9,3.1);table(3.4,8.0,3.0)
 def steam():   # little curls that rise and shrink
+    return lambda *a,**k:None   # white puffs read as dots; the user dislikes dots
     m=flat('stm','FFF4E8');o=[]
     for i in range(10):v,f=sph(1,16,10);q=obj('stm',v,f,m);q.visible_shadow=False;o.append(q)
     def g(t,src,s=1):
@@ -180,7 +181,7 @@ def under_():
     B_=[o for o in C.objects if o.name.startswith(('bu','bs'))];Z0={o.name:o.matrix_world.copy() for o in B_}
     def g(t,sp=.7,on=1):
         for i,o in enumerate(B_):
-            z=o.data.vertices[0].co.z;zz=((z+t*sp*(1+.3*((i//2*7)%5)/5))%3.3);show(o,on and zz>.1);o.matrix_world=Matrix.Translation(V((.04*math.sin(t*3+i//2),0,zz-z)))@Z0[o.name]
+            z=o.data.vertices[0].co.z;zz=((z+t*sp*(1+.3*((i//2*7)%5)/5))%3.3);show(o,on and zz>.1);M=Matrix.Translation(V((.04*math.sin(t*3+i//2),0,zz-z)))@Z0[o.name];q=M@o.data.vertices[0].co;hc=h.W@h.B['head']@V((0,0,.25));near_=q.y<hc.y+.2 and abs(q.x-hc.x)<.44 and abs(q.z-hc.z)<.44;o.matrix_world=Matrix.Translation(V((0,1.3 if near_ else 0,0)))@M   # never in front of his face
     return g
 def flail(P,yaw,t,o,a=1,w=9):
     for q,s,ph in(('.L',1,0),('.R',-1,1.7)):x=math.sin(t*w+ph);y=math.cos(t*w*.8+ph);hand(P,q,yaw,V((s*(.40+.05*x),-.10+.16*y*a,1.05+.20*x*a)),(s*.5,-.2,.8),(s*1,.3,-.3),None,o)
