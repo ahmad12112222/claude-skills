@@ -189,7 +189,7 @@ class City:
         else:
             t=h+min(16,(h-z0)*.22);s.box(x-w,y-q,z0,x+w,y+q,h,W,F(P[2]),cell,[h,t,t,h]);g_=s.glowm(P[4]) if s.t!='day' else tr;e=.22;s.face([(x-w,y-q-e,h),(x+w,y-q-e,t),(x+w,y-q-e,t+.7),(x-w,y-q-e,h+.7)],g_);s.box(x-w-e,y-q-e,z0,x-w+.1,y-q+.1,h+.7,g_)
         if r.random()<.16 and kind not in('ring','deco','wedge') and s.t!='day':   # a tall lit sign on the front corner
-            tx,bg,fg=r.choice((('HOTEL','5A1E3A','FF8FA0'),('NOODLES','1E3A4A','7FF0E0'),('24H','3A2A1E','FFC95C'),('SAHN','2A2050','C8B4FF'),('CINEMA','4A1E22','FFD27A')));H=1.9*len(tx)*.9;sx=x+w-1.0;a,b=h-3-H,h-3;s.box(sx-.2,y-q-2.6,a,sx+.2,y-q,b,F('2A2C44'))
+            tx,bg,fg=r.choice((('HOTEL','5A1E3A','FF8FA0'),('NOODLES','1E3A4A','7FF0E0'),('24H','3A2A1E','FFC95C'),('GLOW','2A2050','C8B4FF'),('CINEMA','4A1E22','FFD27A')));H=1.9*len(tx)*.9;sx=x+w-1.0;a,b=h-3-H,h-3;s.box(sx-.2,y-q-2.6,a,sx+.2,y-q,b,F('2A2C44'))
             for o,sg in((-.24,1),(.24,-1)):s.face([(sx+o,y-q-(.1 if sg>0 else 2.5),a),(sx+o,y-q-(2.5 if sg>0 else .1),a),(sx+o,y-q-(2.5 if sg>0 else .1),b),(sx+o,y-q-(.1 if sg>0 else 2.5),b)],s.signm(tx,bg,fg),[(0,0),(1,0),(1,1),(0,1)])
         return kind
     def done(s,name='CITYB',ink=None):

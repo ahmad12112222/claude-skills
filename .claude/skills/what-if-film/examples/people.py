@@ -204,13 +204,13 @@ class Person(Side2):
                 for q in p[0].data.vertices:k=max(0,min(1,(.09-q.co.y)/.30));q.co.x*=1+.20*k;q.co.z*=1+.34*k
         for p in [p for p in s.parts if p[1]=='chest' and (len(p[0].data.vertices)==8 or p[0].data.materials[0]==M['trim'])]:
             bpy.data.objects.remove(p[0]);p[3] and bpy.data.objects.remove(p[3]);s.parts.remove(p)
-        hale=who=='HALE';zeph=who=='ZEPH';shirt=mat(name+'sh',*(('1E1B2B','0F0D18') if hale else ('26406A','152244') if zeph else ('2B3138','12161E')),None);lap=mat(name+'lp',*(('FFFFFF','B4ABD0') if hale else ('FFD75A','BE8040') if zeph else ('345048','18262E')),None)
+        hale=who=='HALE';zeph=who=='ZEPH';crane=who=='CRANE';shirt=mat(name+'sh',*(('F7F4FC','B4ABD0') if crane else ('1E1B2B','0F0D18') if hale else ('26406A','152244') if zeph else ('2B3138','12161E')),None);lap=mat(name+'lp',*(('F6C443','A8652E') if crane else ('FFFFFF','B4ABD0') if hale else ('FFD75A','BE8040') if zeph else ('345048','18262E')),None)
         xi=lambda t:.005+.052*t**1.15;y0=.010;y1=.325
         sheet(lambda t:(-xi(t)-.004,xi(t)+.004),y0-.002,y1,.0060,shirt,0)
         wd=lambda t:.058*min(1,t/.62)**.9 if t<.64 else .030+.012*(t-.64)
         for x in(1,-1):
             for a,b in((0,.60),(.625,.90)):sheet((lambda t,a=a,b=b,x=x:(lambda u:tuple(sorted((x*xi(u),x*(xi(u)+(wd(u) if u<.61 else .050-.030*(u-.62)/.38))))))(a+(b-a)*t)),y0+(y1-y0)*a,y0+(y1-y0)*b,.0110+(.002 if a else 0),lap,L)
-        seam=flat(name+'seam',C_['coat'][1]);ed=flat(name+'edge','2A2140' if hale else '4A2434' if zeph else '0B1218')
+        seam=flat(name+'seam',C_['coat'][1]);ed=flat(name+'edge','5A2A20' if crane else '2A2140' if hale else '4A2434' if zeph else '0B1218')
         for x in(1,-1):   # ink the lapel edge and its notch
             U_=lambda u:x*(xi(u)+(wd(u) if u<.61 else .050-.030*(u-.62)/.38));Y=lambda u:y0+(y1-y0)*u
             strip([(U_(.02+.58*i/16),Y(.02+.58*i/16),1,0) for i in range(17)],.0012,.0150,ed);strip([(U_(.625+.27*i/8),Y(.625+.27*i/8),1,0) for i in range(9)],.0012,.0165,ed)
@@ -222,6 +222,11 @@ class Person(Side2):
             rd=flat(name+'pen','C22C3E');strip([(.097,.100+.012*i,1,0) for i in range(4)],.0035,.0165,rd,L*.5);strip([(.110,.100+.009*i,1,0) for i in range(4)],.0030,.0165,flat(name+'pn2','2F6E8E'),L*.5)
             sheet(lambda t:(-.128,-.080),.045,.115,.0130,mat(name+'cd','F4F6FA','B4B8D4',None),L*.8);sheet(lambda t:(-.128,-.080),.103,.115,.0178,rd,0);sheet(lambda t:(-.122,-.106),.068,.097,.0180,flat(name+'ph','8FA6C0'),0,3,4)
             for y in(.092,.080,.068):strip([(-.100+.004*i,y,0,1) for i in range(5)],.0014,.0182,flat(name+'tx%d'%(y*1e3),'6A6488'))
+        elif crane:   # gold tie, buttons, a red square in the pocket
+            tie=mat(name+'ti','E23B4E','7E1A3E',None);sheet(lambda t:(-.030+.012*t,.030-.012*t),.060,.292,.0125,tie,L*.8,4,16);sheet(lambda t:(-.024,.024),.286,.318,.0165,tie,L*.8,3,4)
+            for y in(-.012,-.066):ad(sph(.0095,16,10,on(.018,y,.0140),(1,1,.45)),GO,L*.6)
+            for a,b in((.070,.0),(.086,.006),(.100,.0)):ad(([on(a,.112,.0190),on(a+.016,.112,.0190),on(a+.010,.138+b,.0200)],[(0,1,2)]),tie,L*.6)
+            strip([(x_,.110,0,1) for x_ in(.066,.080,.094,.108,.120)],.0014,.0170,seam)
         elif zeph:   # metal clasps, chest pocket with a barometer, satchel strap
             me=mat(name+'cl','C9CEDC','5E6488',None)
             for y in(-.015,-.075):sheet(lambda t:(-.034,.034),y-.0075,y+.0075,.0150,me,L*.8);sheet(lambda t:(-.007,.007),y-.011,y+.011,.0180,mat(name+'c2%d'%(y*1e3),'8A4A2E','4A2634',None),L*.6)
