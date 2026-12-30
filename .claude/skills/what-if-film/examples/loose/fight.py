@@ -375,10 +375,11 @@ def cp(T):   # Is that... locker boy?
     return Cam('n_brA',[b],C((0,(-.55,-1.4,1.40),(-.05,1.6,1.66),29,2),(1.9,(-.10,-.7,1.42),(-.05,1.6,1.76),33,0),(T,(.05,-.45,1.44),(-.05,1.6,1.78),34,-3)),post=post,seed=25,hk=1.1,blur=1.5)
 ORDER='c1 c2 c3 c4 c7 c8 c9 ca cb cc cd ce cf cg ch ci cj ck cl cm cn co'.split()
 if __name__=='__main__':
+    G.c.gc_mode='auto'   # let go of old buffers, or a long render eats all the memory
     for n in sys.argv[4:]:
         t0=time.time();T=DU[n];f=SH[n](T);N=round(T*FPS);m=0;hm=0
         for i in range(N):
-            if STEP>1 and i%STEP:
+            if (STEP>1 and i%STEP) or os.path.exists(f'{OUT}/{n}_{i:03d}.jpg'):
                 [a.at(i/FPS) for a in f.acts+[b for b in f.back if not callable(b)]];continue
             im=grade(f.frame(i/FPS));hm=max(hm,f.S.hole);cv2.imwrite(f'{OUT}/{n}_{i:03d}.jpg',(im[...,::-1]*255).clip(0,255).astype(np.uint8),[1,97]);m+=1
         print(n,m,'unseen',round(hm,3),round((time.time()-t0)/max(1,m),2),flush=True)

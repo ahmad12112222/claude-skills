@@ -20,3 +20,8 @@ From studying one 11-minute reference film (sampled frames, full transcript, cut
 **Look:** blue-violet everywhere, with red as the only strong colour. Flat white faces, long black hair with hard shine, thick ink lines, painted texture on walls. Warm orange only for safe rooms. Hero's face almost never changes, which makes the jokes land.
 
 **Free to use, as folklore or widely told legends (design our own versions):** slit-mouthed woman, Teke Teke, Hanako of the toilets, red paper or blue paper, faceless noppera-bo, long-necked rokurokubi, one-eyed umbrella, giant skeleton gashadokuro, spider woman, child house-spirit zashiki-warashi, eyes in the paper screens, the 100-candle ghost story game.
+
+## Our own cast (not copies)
+The user rejected look-alikes: "i want my own take on them, design them uniquely". Rule: **each legend has turned into the thing it haunts**, and none of them has the usual long black hair and white face. All (except the giant) wear a strip of the stone statue's red bib, because the statue sent them.
+Seamstress (zip mouth full of pins), Last Train (headlamp face, rails for a spine), Number Three (cracked mirror face, water hair), Lost Property (yellow umbrella), Quiet Giant (telegraph-pole antlers, lanterns in his ribs), Lamplighter (torn paper-lantern head), Mrs Nosy (long neck, curlers), Granny Knit (knitting-needle legs, wool-ball body), Red or Blue (two half men), Hand-Me-Down (broken doll), Manhole (iron cover for a shell), Night Watchman (eyes everywhere), the Mayor (takes his face off).
+Code: `legends.py` (tubes, cloth, bony hands, painter), `legends2.py` (the cast), `poster.py`, `legscene.py`.
