@@ -15,6 +15,7 @@ CAST.update(
   face=F('B06A50','74403F','D08C6A','3A181C',nw=1.36,browk=.0100,arch=.2,brow=('E8702C','F2A04A'),eye=(.0148,.0066),iris=('7A2410','E8702C','FFD25A'),beard=('B8441E','E8702C','F6A24A'),lips=('8A4C48','5E2F34','AE6C62'),lines=1,scar=[(.052,.112),(.046,.090),(.054,.066)],scarc='E8B09A'),tint='8C6E9C'),
  HUSH=dict(k=1.28,g=.76,hs=1.10,nl=.080,fw=.94,hair='hijab',hc=('2C4A3E','16282E'),out='coat',neck='scarf',nc=('9AD64A','4A7E46'),coat=('2A3A38','151F28'),trim=('9AD64A','4A7E46'),pant=('1E2628','10151C'),shoe=('151A1E','0C0F14'),
   face=F('C9CDB8','8A8F92','E2E6CE','26302E',tilt=.30,eye=(.0176,.0066),browk=.0040,arch=.2,brow=('26302E','3C4A46'),white='E8F6B8',iris=('1E4A1E','5EB02E','C8F27A'),lips=('6A7468','4A544E','8A9488')),tint='98A0A8',prop='mask'))
+import people
 import cast as _c1,cast_two as _c2
 PZ=_c2.PZ;PZ.update(SAMI='calm',HALE='hip',KILN='heavy',HUSH='claw')
 def noshade(k):
@@ -22,7 +23,7 @@ def noshade(k):
         if p[3] and p[3].name in C.objects:C.objects.unlink(p[3])
 A_E=[]
 def side(who,pos,yaw,scale=1,lw=1,face=None,pz=None,fix=None):
-    e=Side2('N'+who,who);k=CAST[who]['k']*scale
+    e=people.Person('N'+who,who);k=CAST[who]['k']*scale
     if pz:PZ[who]=pz
     if who=='KILN':
         dk=mat('kdk','4A424C','241E2C',None);hot=flat('hot','FFB03A');hot2=flat('hot2','FFE27A');L=LN
@@ -58,8 +59,16 @@ if SHOT=='cast':
     plane(0,mat('fl','5A568E','2C2A5C',None));wall(16,flat('bw','2B2C5E'))
     for i in range(9):ns(box('pn',(-18+i*4.2,15.6,0),(-15.2+i*4.2,15.8,9.5),flat('pp','343874' if i%2 else '3B3F80')))
     disc=mat('ds','8A84C8','4A4588',None);v=[(5.4*math.cos(a),1.7*math.sin(a),.02) for a in[math.tau*i/80 for i in range(80)]];obj('ds',v,[tuple(range(80))],disc)
-    side('KILN',(-3.15,.35,0),22,face={});side('HALE',(-1.55,.25,0),14);inkyset('stand',10,'calm',lw=1.0,px=-.10,wind=(1.2,.3,-.35),sw_=((2,0),(4,0)));side('SAMI',(1.25,-.10,0),-14,face=dict(mood=1,by=.002,vis='E'));side('HUSH',(2.95,.25,0),-20)
+    side('KILN',(-3.15,.35,0),22,face={});side('HALE',(-1.55,.25,0),14);inkyset('stand',10,'calm',lw=1.0,px=-.10,wind=(1.2,.3,-.35),sw_=((2,0),(4,0)));side('SAMI',(1.25,-.10,0),-14,face=dict(mood=1.2,by=.6,vis='E'));side('HUSH',(2.95,.25,0),-20)
     camat((-.1,-13,1.40),(-.1,0,1.17),7.9);M.update(foc=.6,hz=('3A3C7A','4A4688'));near=13
+if SHOT[:2]=='p_':
+    w_=SHOT[2:];BG=dict(KILN=('4A1F2C','6E2C30','F08A3C'),HALE=('16404C','1E5A66','BFFCEC'),SAMI=('B8604A','E08A56','FFE0A0'),HUSH=('1E3430','2C4C42','C8F28A'))[w_]
+    wall(9,flat('bw',BG[0]))
+    for i in range(7):ns(obj('dg',[(-9+i*2.6,8.8,-2),(-7.9+i*2.6,8.8,-2),(-5.4+i*2.6,8.8,8),(-6.5+i*2.6,8.8,8)],[(0,1,2,3)],flat('d%d'%i,BG[1])))
+    yw=dict(KILN=20,HALE=24,SAMI=-20,HUSH=22)[w_]
+    def fx(P,yaw):P['headR']=(yaw+dict(KILN=-4,HALE=-6,SAMI=8,HUSH=-6)[w_],dict(KILN=4,HALE=-2,SAMI=-2,HUSH=6)[w_],dict(KILN=0,HALE=-3,SAMI=5,HUSH=0)[w_])
+    e=side(w_,(0,0,0),yw,lw=.60,face=dict(SAMI=dict(mood=1.2,vis='E',by=.6),HALE=dict(lid=.86,mood=.35)).get(w_,{}),fix=fx);c=e.W@(e.B['head'].translation);zz=.125*e.C['hs'];wd=dict(KILN=.86,HALE=.62,SAMI=.56,HUSH=.68)[w_]
+    camat(c+V((0,-4.2,zz)),c+V((0,0,zz-dict(KILN=.12,HALE=.09,SAMI=.055,HUSH=.08)[w_])),wd);M.update(foc=.9,dust=.35,shaft=1,shaftc=BG[2],hz=(BG[1],BG[0]),fog=BG[1]);near=4.2
 if SHOT=='fire':
     def arm(P,yaw):f=rot(yaw);P['hand.R']=f@V((-.10,-.50,.92));P['handD.R']=f@V((.10,-1,-.02)).normalized();P['pole.R']=f@V((-1,.2,-.2));P['chestR']=(yaw+16,8,0);P['headR']=(yaw-10,4,0)
     k_=side('KILN',(-3.0,.2,0),74,lw=1.0,fix=arm);inkyset('stand',-40,'deadpan',lw=.9,px=1.15,wind=(3.4,.4,.7),drop='FF8A2E',sw_=((-10,0),(-16,0)))
@@ -119,7 +128,7 @@ if SHOT=='sunset':
     v=[(-40+46*math.cos(a),540,34+46*math.sin(a)) for a in[math.tau*i/70 for i in range(70)]];ns(obj('su',v,[tuple(range(70))],flat('su','FFF3C0')))
     box('lg',(-6,-.35,-.6),(8,.55,.0),TRIM,.02)
     inkyset('sit',24,'smile',lw=.8,px=.42,py=.0,wind=(1.6,.2,.1),sw_=((4,0),(8,0)))
-    P=pose('sit',-14,0,0);e=Side2('NS','SAMI');gg=P.pop('g');e.gest(*gg);k=CAST['SAMI']['k'];P['headR']=(26,-6,6);e.W=Matrix.Translation(V((-.52,.02,0)))@Matrix.Diagonal((k,k,k,1));e.solve(P);e.face_(dict(gx=.5,mood=1,by=.003,lid=1.08,vis='E'));e.lines(.8);noshade(e)
+    P=pose('sit',-14,0,0);e=people.Person('NS','SAMI');gg=P.pop('g');e.gest(*gg);k=CAST['SAMI']['k'];P['headR']=(26,-6,6);e.W=Matrix.Translation(V((-.52,.02,0)))@Matrix.Diagonal((k,k,k,1));e.solve(P);e.face_(dict(gx=.5,mood=1.2,by=.6,vis='E'));e.lines(.8);noshade(e)
     camat((.1,-5.6,.50),(-.03,0,.62),3.3,0);M.update(foc=.7,hz=('F0905E','A85A7E'),shaftc='FFE2A0',fog='F0A070',dust=.7);near=5.6
 if SHOT=='cry':
     inkyset('stand',-26,'crying',lw=.60,wind=(.8,.2,-.4),sw_=((3,0),(10,0)));c=h.headc.copy();camat(c+V((-.3,-4,.05)),c+V((-.02,0,.10)),1.42,-2);M.update(foc=1,rain=80,dust=.6,shaft=0);near=4

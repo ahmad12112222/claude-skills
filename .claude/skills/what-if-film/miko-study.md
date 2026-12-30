@@ -125,3 +125,6 @@ Measured from the two films the user sent (30 fps). Gravity 18:54, 742 shots, me
 - Carry the attacker through the cut: he is a small light in the sky of the next shot and grows until he hits.
 - Nothing cut off at the top: check hair, feet and head at the first and last frame of every shot.
 - The user asks before renders: show stills first, and render a video only when asked.
+
+## Human side characters: the head rules (user rejected the first cast as "rectangular and very long")
+Use `examples/people.py` (`Person(name, WHO)`), not the old heads in cast.py. Head width about 0.68 of its height, widest above the ears, narrowing through a jaw corner to a chin; the jaw line climbs from chin to ear. Flat clean skin with no grain, one hard shadow across the face, crisp lids, one ink line down the shaded side of the nose. Hair is thick tapered locks with a few shine marks, never a cap or strings. Clothes need cut and objects (lapels, badge, vials). Close-ups: `look_frames.py` shots p_KILN, p_HALE, p_SAMI, p_HUSH. Awaiting the user's keep-or-change decision.
