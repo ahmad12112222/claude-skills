@@ -28,3 +28,12 @@ Paths at the top of `rig.py`, `setb.py` and `sound3.py` point at a scratch folde
 - String lights go behind a giant's face, not across it.
 - Measure before sending (`chk.py`, `shk.py`): still frames 0 to 3%, camera jitter near 2 px. Shake above about 5 px only on a hit.
 - Running arms pump at the hip, elbows back. Hands near the face look like a dance.
+
+## Side characters (`folk.py`, the cast to use)
+- `PEOPLE` holds one entry each: build, head shape, skin, hair, eyes, clothes. Add a new entry per script, never reuse a face.
+- `facetex` paints the face each frame. Left and right brow and lid move apart (`bya`, `baa`, `lida`). `HFACES` has 17 moods.
+- Skin is flat and clean, with one hard shadow. Head sculpt stays smooth: no eye sockets, or the face goes muddy.
+- Big eyes, visible whites, coloured iris, thick top lash. Shock shrinks the iris, suspicion half shuts the lid and looks sideways.
+- Outlines inside the head are pushed back (`push`), or the nose gets a black blob. Glasses throw no shadow (`nosh`).
+- Collars and neckbands are clean sheets laid on the chest (`collar`, `neckband`). Cutting them from the sculpt gives ragged edges.
+- In a group, everyone reacts at a different moment with a different mood (`folkfilm.py` f1). `folksheet.py x|l` makes the sheets.

@@ -45,6 +45,7 @@ class Actor:
         if s.b['body'][-1].face or any(p.face for p in s.b['body']):
             for p in s.b['body']:
                 if p.face in('crane','quill'):s.ch[p.face]=chest(p.face,s.b['H'],0)
+                elif p.face and p.face!='inky':s.ch[p.face]=chestpaint(p.face,s.b['H'],s.b.get('cq',{}))
     def key(s,t):
         c={};sp=1.
         for q in s.K:

@@ -36,7 +36,7 @@ class GL:
                 kk=(id(P.f),bool(q.get('mir')));0 if kk in s.ib else s.ib.__setitem__(kk,(c.buffer((P.f[:,::-1] if kk[1] else P.f).astype('i4').tobytes()),P.f))
                 B.append((q,vb,s.ib[kk][0]))
         s.sf.use();s.sf.clear(depth=1.);c.enable(moderngl.DEPTH_TEST);c.disable(moderngl.CULL_FACE);u(s.o,'M',SM);s.o['w']=0;s.o['zb']=0;s.o['px']=(1,1);s.o['c']=(0,0,0,1)
-        for q,vb,ib in B:c.vertex_array(s.o,[(vb,'3f 3f 12x','v','n')],ib).render()
+        for q,vb,ib in B:0 if getattr(q['part'],'nosh',0) else c.vertex_array(s.o,[(vb,'3f 3f 12x','v','n')],ib).render()
         s.sha=None
         if shadow:   # their shadow on the ground
             Sh=np.eye(4);Sh[0,2]=-L[0]/L[2];Sh[1,2]=-L[1]/L[2];Sh[2,2]=0;Sh[2,3]=.01;s.fm.use();s.fm.clear(0,0,0,0,depth=1.);u(s.o,'M',M@Sh);s.o['c']=(1,1,1,1)
@@ -52,7 +52,7 @@ class GL:
             c.vertex_array(p,[(vb,'3f 3f 3f','v','n','r')],ib).render()
         c.enable(moderngl.CULL_FACE);c.front_face='ccw' ;c.cull_face='back' if flip else 'front';u(s.o,'M',M);s.o['px']=px;s.o['c']=(*c4('17112A'),1);s.o['zb']=.00002
         for q,vb,ib in B:
-            z=max(.3,np.linalg.norm(q['v'][::50].mean(0)-E));w=np.clip(lens/36*s.h*.0066/z**.75,1.3*ss,9*ss)*(q['part'].line*1.75 if q['part'].line>=1.5 else q['part'].line*1.35)*lw*q.get('k',1.)**.4;s.o['w']=float(w);c.vertex_array(s.o,[(vb,'3f 3f 12x','v','n')],ib).render()
+            z=max(.3,np.linalg.norm(q['v'][::50].mean(0)-E));w=np.clip(lens/36*s.h*.0066/z**.75,1.3*ss,9*ss)*(q['part'].line*1.75 if q['part'].line>=1.5 else q['part'].line*1.35)*lw*q.get('k',1.)**.4;s.o['zb']=.00002+getattr(q['part'],'push',0.)*q.get('k',1.)*.1/z**2;s.o['w']=float(w);c.vertex_array(s.o,[(vb,'3f 3f 12x','v','n')],ib).render()
         c.disable(moderngl.CULL_FACE);u(s.l,'M',M);s.l['px']=px;s.l['c']=(*c4('17112A'),1);R=[]
         for q,vb,ib in B:
             z=max(.3,np.linalg.norm(q['v'][::50].mean(0)-E));w=np.clip(lens/36*s.h*.0040/z**.75,.8*ss,5*ss)*lw*.62*q['part'].line

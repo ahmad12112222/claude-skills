@@ -12,8 +12,8 @@ class Body:
     def hand(s,kind):return handpart(kind,s.b['hk'],s.b['hs'],s.b['line'])
     def pose(s,p,g=('relax','relax'),face=None,scale=1.,extra=None,sway=(0.,0.)):
         b=s.b;q=dict(P3);q.update(p);leg=b['Lt']+b['Ls'];hipz=leg+.090*b['fk'];R0=rz(q['turn']);root=A(q['x'],q['y'],q['z']);T={};hips=A(q['hx'],q['hy'],hipz-.012+q['hz']);Rh=rz(q['hturn'])@ry(q['lean']*.35)@rx(q['bend']*.30);Rc=rz(q['hturn']*.2+q['tw'])@ry(q['lean'])@rx(q['bend']);H=b['H']*q['sq'];w=1/math.sqrt(q['sq'])
-        Sc=np.diag([w,w,q['sq']]).astype(np.float32);mid=hips+Rh@A(0,0,H*.38);T['hips']=(Rh@Sc,hips);nk=mid+Rc@A(0,0,H*.62);T['chest']=(Rc@Sc,mid-Rc@A(0,0,H*.38));Rd=rz(q['tw']*.4+q['ht'])@ry(q['lean']*.35+q['hr'])@rx(q['bend']*.35+q['hp']);hd=nk+Rc@A(0,0,b['neck']);hs=1+(q['sq']-1)*.5
-        T['head']=(Rd@np.diag([1/math.sqrt(hs),1/math.sqrt(hs),hs]).astype(np.float32),hd);T['headn']=(Rd,hd-Rd@A(0,0,b['H']+b['neck']));T['skirt']=(rz(q['hturn'])@ry(sway[0])@rx(sway[1]),hips);out=[]
+        Sc=np.diag([w,w,q['sq']]).astype(np.float32);mid=hips+Rh@A(0,0,H*.38);T['hips']=(Rh@Sc,hips);nk=mid+Rc@A(0,0,H*.62);T['chest']=(Rc@Sc,mid-Rc@A(0,0,H*.38));Rd=rz(q['tw']*.4+q['ht'])@ry(q['lean']*.35+q['hr'])@rx(q['bend']*.35+q['hp']);hd=nk+Rc@A(0,0,b['neck']);hs=1+(q['sq']-1)*.5;hk_=b.get('hdk',1.)
+        T['head']=(Rd@np.diag([hk_/math.sqrt(hs),hk_/math.sqrt(hs),hs*hk_]).astype(np.float32),hd);T['headn']=(Rd,hd-Rd@A(0,0,b['H']+b['neck']));T['skirt']=(rz(q['hturn'])@ry(sway[0])@rx(sway[1]),hips);out=[]
         def add(part,M,mir=False,**k):
             v=0;n=0;L=[];X=[]
             for i,bn in enumerate(part.bones):
