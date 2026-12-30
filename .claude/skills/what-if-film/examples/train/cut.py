@@ -43,7 +43,7 @@ def frame(CC,n):
     (a,b),(fx,fy)=CAM[k];z=a+(b-a)*ez(i/(q-1));dy=0
     if k=='jumps':
         for l,m in LAND:
-            if m>=1 and t>=l:dy+=9*m*math.exp(-(t-l)*13)*math.cos((t-l)*42)
+            if m>=1 and t>=l:dy+=8*m*math.exp(-(t-l)*11)*math.sin((t-l)*24+.35)
         z*=1.012
     H,W=im.shape[:2];M=np.float32([[z,0,fx*W*(1-z)],[0,z,fy*H*(1-z)+dy]]);return cv2.warpAffine(im,M,(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
 if __name__=='__main__':
