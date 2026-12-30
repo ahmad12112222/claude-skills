@@ -11,7 +11,7 @@ R_=random.Random(5)
 from intro_timing import *
 CUT=(D2,S2,S4,S5,S6,S7,S8,END)
 # ---------------------------------------------------------------- the city and the roof
-CITY=bpy.data.objects.new('city',None);C.objects.link(CITY);FAR=[];SP0=V((-150,-108,70));DD=V((.70,.42,-.58)).normalized();SPD=1.6;D2D=V((-.66,-.60,-.45)).normalized()
+CITY=bpy.data.objects.new('city',None);C.objects.link(CITY);FAR=[];SP0=V((150,108,70));DD=V((-.70,-.42,-.58)).normalized();SPD=1.6;D2D=V((-.66,-.60,-.45)).normalized()
 def far(o):o.visible_shadow=False;o.parent=CITY;FAR.append(o.name);return o
 def box(n,a,b,m,line=0):
     (x0,y0,z0),(x1,y1,z1)=a,b;v=[(x,y,z) for x in(x0,x1) for y in(y0,y1) for z in(z0,z1)];return obj(n,v,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],m,line,False)
@@ -93,7 +93,12 @@ def hammer(name):   # demolition robot made for this scene: one huge fist, chimn
         lo([(.10,.0),(.10,.045),(.40,.045),(.40,.056),(.45,.056),(.45,.036),(.42,.0)],dk,'chest',(x*.135,0,-.205),20);lo([(.32,.0465),(.35,.0465)],ye,'chest',(x*.135,0,-.205),20,0)
     for q in('.L','.R'):lo([(-.005,.0),(-.005,.125),(.05,.128),(.075,.105),(.09,.05)],ye,'arm'+q,ln=L*1.4);lo([(.030,.1285),(.048,.1290)],bk,'arm'+q,ln=0)
     return e
-h,sc=mk('Inky','inkarch','wander');en=hammer('Bot')
+h,sc=mk('Inky','inkarch','wander')
+import cast as _c1,cast_two as _c2
+_tx=[(m,m.texture) for m in(_c1,_c2) if hasattr(m,'texture')]
+for m,_ in _tx:m.texture=lambda q,*a,**k:q      # smooth painted metal, no grain or dirt
+en=hammer('Bot')
+for m,f in _tx:m.texture=f
 [setattr(o,'hide_render',True) for o in C.objects if o.type=='MESH' and o.material_slots and o.material_slots[0].material==SHADOW]
 def group(k):return {p[0].name for p in k.parts}
 for k_ in(h,en):
@@ -192,7 +197,7 @@ def lines(f):
 sm=lambda a,b,x:(lambda u:u*u*(3-2*u))(max(0,min(1,(x-a)/(b-a))))
 def camat(p,g,w,ro=0):p,g=V(p),V(g);look(p,g,36*(g-p).length/w,ro);return w
 def spring(q,A,w,k):return A*math.exp(-q/k)*math.sin(q*w)
-DIR=V((.80,.10,-.59)).normalized()
+DIR=V((.29,-.86,-.35)).normalized()
 def shot(t):
     """places everything for frame t (may be fractional); returns dict for the mixer"""
     CITY.location=(0,0,0);[setattr(o,'hide_render',False) for o in ROOFO];s=dict(streak=[],ring=[],focus=0,line=1);show(en,True);show(h,True);hs=False
@@ -201,15 +206,15 @@ def shot(t):
     if t<S2:   # 1 the dive: once round it from behind, then straight into its face
         d=DD if t<D2 else D2D;p=V((0,0,0));CITY.location=-(SP0+d*(t*SPD) if t<D2 else SP0+DD*92+V((0,0,42))+d*((t-D2)*SPD));[setattr(o,'hide_render',True) for o in ROOFO];side=d.cross(V((0,0,1))).normalized();up=side.cross(d);k=en.k
         if t<D2:
-            e=sm(0,34,t);enemy_fly(p,d,roll=-28+50*e,wob=3*math.sin(t*.9));c=p-d*1.0*k;a=rad(-150+120*e);dist=7.0-2.9*sm(4,40,t);cp=c+(d*math.cos(a)*-1+side*math.sin(a)*-.9+up*(.75-.80*e))*dist
-            w=camat(cp,c+d*(.1+.5*e),4.9-1.5*sm(8,40,t),-14+22*e+1.2*math.sin(t*1.7))
+            e=sm(0,44,t);enemy_fly(p,d,roll=24-30*e,wob=3*math.sin(t*.9));c=p-d*1.15*k;a=rad(-84-58*e);dist=8.4-1.6*e;cp=c+(d*math.cos(a)*-1+side*math.sin(a)*-1+up*(.24+.34*e))*dist
+            w=camat(cp,c+d*(.10+.25*e),6.0-1.1*e,-6+10*e+.8*math.sin(t*1.7))
         else:
             q=t-D2;e=q/42;enemy_fly(p,d,roll=-10-14*e,wob=2.5*math.sin(t*.9));sh=.012*(1+2*e);c=p-d*.55*k;e2=e**2.4;cp=c+d*(4.6-1.5*e2)+side*(-2.3+.9*e)+up*(1.30-.20*e);w=camat(cp+up*sh*math.sin(t*2.7)+side*sh*math.sin(t*3.9),c+side*.02+d*.55*k*e2+up*.42*e2,3.5-1.75*e2,-10+16*e)
         s.update(line=w/2.7,depth=130,who='en');show(h,False);debris(-1,False);puffs(-1,1);ft=((en.W@en.B['foot.L']).translation+(en.W@en.B['foot.R']).translation)/2;s['trail']=[ft-d*(i*.5)+side*.04*math.sin(i*.8+t) for i in range(28)];return s
     if t<HIT+2:   # 2 a small figure on a big roof
-        q=max(0,HIT-t);p=TARGET-DIR*(q*1.15) if t<HIT else TARGET;enemy_fly(p,DIR,roll=-20);show(en,q<9);sw((3*math.sin(t*.5),0),(8*math.sin(t*.5-.8),0));inky(t,V((1.0,.4,-.3)),hy=-60)
-        e=sm(S2-20,HIT+4,t);w=camat((-5.8+.9*e,-13+2.5*e,3.0-.5*e),(1.7-1.7*e,0,1.75-.45*e),11.5-6.6*e,5-3*e);s.update(line=w/3.2,depth=26,who='h');debris(-1,False);puffs(-1,1)
-        if q<9:s['trail']=[p-DIR*(2.55+i*.6) for i in range(22)]
+        q=max(0,HIT-t);p=TARGET-DIR*(q*1.15) if t<HIT else TARGET;enemy_fly(p,DIR,roll=-20);show(en,True);sw((3*math.sin(t*.5),0),(8*math.sin(t*.5-.8),0));inky(t,V((1.0,.4,-.3)),hy=-60)
+        e=sm(S2+4,HIT+2,t);w=camat((2.6-2.7*e,-13.4+3.4*e,1.15+.75*e),(-1.9+1.75*e,0,3.30-2.0*e**2.2),13.2-7.0*e**1.3,3-3*e);s.update(line=w/3.4,depth=26,who='h');debris(-1,False);puffs(-1,1)
+        if 1:s['trail']=[p-DIR*(2.55+i*.6) for i in range(22)]
         if t>=HIT:s['impact']=t-HIT
         return s
     q=t-S4
@@ -233,7 +238,7 @@ def shot(t):
         q=t-S6;enemy_punch();show(en,False);inky(t,V((.8,.3,-.3)));w=camat((-.55-.10*q/24,-3.1,.40),(.05,0,.235),1.5-.12*q/24,-2);s.update(line=.66,depth=22,who='h',foc=1,dust=1);debris(60+q,True);puffs(52+q*.6,.55,clear=.55)
         return s
     if t<S8:   # 6 calm
-        q=t-S7;sw((spring(q+4,11,.36,26),0),(spring(q+2,40,.40,28),spring(q,12,.31,24)));bl=q in(15,16,17);inky(t,V((.9,.2,-.2)),yaw=-34,hy=-30+5*sm(28,38,q),mood='sleepblink' if bl else 'calm');show(en,False);c=h.headc;w=camat(c+V((-.35+.12*q/50,-4,.10)),c+V((-.02,0,.055)),1.50-.24*sm(0,50,q)-.08*q/50,-1.5)
+        q=t-S7;sw((spring(q+4,11,.36,26),0),(spring(q+2,40,.40,28),spring(q,12,.31,24)));bl=q in(15,16,17);inky(t,V((.9,.2,-.2)),yaw=-34,hy=-30+5*sm(28,38,q),mood='sleepblink' if bl else 'calm');show(en,False);c=h.headc;w=camat(c+V((-.35+.12*q/50,-4,.10)),c+V((-.02,0,.055+.055*sm(0,50,q))),1.52-.12*sm(0,50,q)-.04*q/50,-1.5)
         s.update(line=.60,depth=30,who='h',foc=1,dust=.6);debris(80+q,True);puffs(60+q*.35,.6,clear=1.0);return s
     q=t-S8;enemy_look(q);show(h,False);c=en.B['chest'].translation*1;c=en.W@V((0,0,1.12));e=sm(0,80,q);w=camat(c+V((-.2+.5*e,-5.2,-.30+.25*e)),c+V((-.02,0,.02+.17*e)),2.50-.95*e-.1*q/52,3-5*e);s.update(line=.98-.30*e,depth=34,who='en',foc=1,dust=.5);debris(90,True);puffs(-1,1)
     HR=[p for p in en.parts if p[1]=='hand.R'];br=q>=11
@@ -252,13 +257,20 @@ MO=dict(calm='calm',sleepblink='peace');h.set=lambda ex,**k:_set(MO.get(ex,ex),*
 # ---------------------------------------------------------------- passes
 VL=S.view_layers[0]
 def nodes(n,f):m=bpy.data.materials.new(n);m.use_nodes=True;t=m.node_tree;t.nodes.clear();o=t.nodes.new('ShaderNodeOutputMaterial');t.links.new(f(t),o.inputs[0]);return m
+RIMD=V((.80,.50,.10)).normalized()
 def cl(t):a=t.nodes.new('ShaderNodeBsdfDiffuse');a.inputs[0].default_value=(1,1,1,1);return a.outputs[0]
+def fc(t):   # facing the sun (G), facing the rim light (B)
+    N=t.nodes.new;L=t.links.new;g=N('ShaderNodeNewGeometry');c=N('ShaderNodeCombineColor')
+    for i,d in((1,SUN),(2,RIMD)):q=N('ShaderNodeVectorMath');q.operation='DOT_PRODUCT';L(g.outputs['Normal'],q.inputs[0]);q.inputs[1].default_value=d;x=N('ShaderNodeMath');x.operation='MAXIMUM';x.inputs[1].default_value=0;L(q.outputs['Value'],x.inputs[0]);L(x.outputs[0],c.inputs[i])
+    e=N('ShaderNodeEmission');L(c.outputs[0],e.inputs[0]);return e.outputs[0]
 def dp(t):
     a=t.nodes.new('ShaderNodeCameraData');b=t.nodes.new('ShaderNodeMath');b.operation='DIVIDE';b.inputs[1].default_value=100;i=t.nodes.new('ShaderNodeObjectInfo');sp=t.nodes.new('ShaderNodeSeparateColor');c=t.nodes.new('ShaderNodeCombineColor');e=t.nodes.new('ShaderNodeEmission');L=t.links.new
     L(a.outputs[1],b.inputs[0]);L(b.outputs[0],c.inputs[0]);L(i.outputs['Color'],sp.inputs[0]);L(sp.outputs[0],c.inputs[1]);L(c.outputs[0],e.inputs[0]);return e.outputs[0]
-clay,dep=nodes('clay',cl),nodes('dep',dp);S.world=bpy.data.worlds.new('w');S.world.color=(0,0,0)
+face_=nodes('face_',fc);clay,dep=nodes('clay',cl),nodes('dep',dp)
+for m in bpy.data.materials:m.cycles.emission_sampling='NONE'   # painted surfaces are not lamps
+S.world=bpy.data.worlds.new('w');S.world.color=(0,0,0)
 def sun(d,col,sh):l=bpy.data.lights.new('s','SUN');l.energy=math.pi;l.angle=0;l.color=col;l.use_shadow=sh;o=bpy.data.objects.new('s',l);C.objects.link(o);o.rotation_euler=(-V(d)).to_track_quat('-Z','Y').to_euler()
-sun(SUN,(1,0,0),True);sun(SUN,(0,1,0),False);sun(V((.80,.50,.10)).normalized(),(0,0,1),False)
+sun(SUN,(1,0,0),True)
 S.cycles.pixel_filter_type='BLACKMAN_HARRIS';S.cycles.filter_width=1.2
 IS=S.render.image_settings;PID=os.getpid()
 def exr(tag,spp):
@@ -288,6 +300,6 @@ if __name__=='__main__':
         if 'impact' in s:meta['impact']=s['impact'];meta['hit']=proj(TARGET);meta['gx']=[proj(TARGET*0+V((math.cos(a),math.sin(a),0))*3+V((0,0,.0))) for a in[math.tau*i/60 for i in range(60)]];meta['g0']=proj((0,0,0))
         k=h if s['who']=='h' else en;hc=proj(h.headc if k is h else en.W@en.B['head'].translation);meta['c']=hc;meta['near']=hc[2]
         IS.file_format='PNG';IS.color_mode='RGB';IS.color_depth='8';S.view_settings.view_transform='Standard';S.cycles.samples=SPP;VL.material_override=None;S.render.filepath=f'{out}/tmp_{PID}_f.png';bpy.ops.render.render(write_still=True);F_=np.asarray(Image.open(S.render.filepath).convert('RGB'))
-        tk();VL.material_override=dep;D=exr('d',3);tk();md=[m for o in C.objects if not o.hide_render for m in o.modifiers if m.name=='line'];[setattr(m,'show_render',False) for m in md];[setattr(g[0],'data',SP.MB[g[8]]) for g in pf];VL.material_override=clay;L_=exr('l',2);[setattr(m,'show_render',True) for m in md];[setattr(g[0],'data',SP.ME[g[8]]) for g in pf];VL.material_override=None
+        tk();VL.material_override=dep;D=exr('d',3);tk();md=[m for o in C.objects if not o.hide_render for m in o.modifiers if m.name=='line'];[setattr(m,'show_render',False) for m in md];[setattr(g[0],'data',SP.MB[g[8]]) for g in pf];VL.material_override=clay;L_=exr('l',3);VL.material_override=face_;L_[...,1:]=exr('n',2)[...,1:];[setattr(m,'show_render',True) for m in md];[setattr(g[0],'data',SP.ME[g[8]]) for g in pf];VL.material_override=None
         np.savez(f'{out}/{t:04d}.npz',flat=F_,d=D[...,:2],l=L_,meta=np.array(meta,dtype=object));tk();print('T',t,T_,round(time.time()-t0,1),flush=True)
         if os.environ.get('PAINT'):import intro_mix as mix;f_=f'{out}/{t:04d}.npz';mix.paint(f_,f'{os.environ["PAINT"]}/{t:04d}.png');os.remove(f_)

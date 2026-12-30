@@ -46,9 +46,9 @@ def paint(f,dst):
     if 'impact' in m:m['flat']=c;Image.fromarray((np.clip(impact(m,D,H,W,u),0,1)*255+.5).astype('u1')).save(dst);return
     A=st(D[...,1],.2,.25);z=np.where(z<.01,400,z);near=m['near'];Y,X=np.mgrid[0:H,0:W].astype(np.float32);lum=c@np.array([.3,.59,.11],np.float32);ink=1-st(lum,.10,.07)
     town=z>46;br=st(c.max(-1),.74,.12)*town*((c.max(-1)-c.min(-1))>.12);lit=st(lm[...,0],.05,.05);nl=st(lm[...,1],.05,.05);sg_=1.6*u+.5;cast=st(1-gf(lm[...,0],sg_)/np.maximum(gf(lm[...,1],sg_),.02),.46,.14)*st(lm[...,1],.16,.10)*(~town);cast=gf(cast,.45);rim=st(lm[...,2],.50,.05)*(~town)
-    o=c*(1+(rgb('FFF0D8')-1)*n_(.45*lit))*(1+.09*n_(lit*(~town)));o=o*(1+(np.array([.50,.47,.80],np.float32)-1)*n_(cast*.90))
+    o=c*(1+(rgb('FFF0D8')-1)*n_(.45*lit))*(1+.09*n_(lit*(~town)));bot=st(D[...,1],.2,.2)*(1-st(D[...,1],.62,.2));o=o*(1+(np.array([.50,.47,.80],np.float32)*(1-n_(bot))+np.array([.66,.46,.56],np.float32)*n_(bot)-1)*n_(cast*.90))
     tx=lambda a,b:np.asarray(Image.fromarray((r.random((H//a+2,W//b+2))*255).astype('u1')).resize((W,H),Image.BICUBIC)).astype(np.float32)/255
-    k=max(1,int(1/u*.0+1));o*=n_(1+((tx(int(60*u)+1,int(140*u)+1)-.5)*.13+(tx(int(10*u)+2,int(55*u)+2)-.5)*.07)*(1-A*.55)*(~town))
+    k=max(1,int(1/u*.0+1));o*=n_(1+((tx(int(60*u)+1,int(140*u)+1)-.5)*.13+(tx(int(10*u)+2,int(55*u)+2)-.5)*.07)*(1-A*.92)*(~town))
     o=o+rgb('FFB066')*n_(.62*rim*(1-ink)*np.where(A>.5,1,.35))*(1-o)*np.clip(n_(lum)*1.6+.2,0,1)
     fg=np.clip((z-40)/260,0,1);gy=n_(np.clip(Y/H,0,1));hz=rgb('3E6E88')*(1-gy)+rgb('6A5A84')*gy;w=n_(np.where(z<390,fg**.6*.62*(1-.65*br),0));o=o*(1-w)+hz*w
     L=o*n_(br);o=o+L*.25

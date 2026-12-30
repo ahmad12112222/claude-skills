@@ -118,3 +118,10 @@ Measured from the two films the user sent (30 fps). Gravity 18:54, 742 shots, me
 **Info on screen:** chalk drawings over the picture for facts, simple gauges and countdowns, LIVE news frame. Not built by us yet.
 
 **Our version:** `examples/intro_scene.py` (scene and shots), `intro_mix.py` (paint: key, violet shadows, moving-background blur, trails, rings, rain, impact frame), `intro_timing.py` (cuts, set from the voice), `intro_sound.py`, `smash_parts.py` (rocks, slabs, dust). Run a tiny pass first, then `PAINT=pngdir python3 intro_scene.py 1920 1080 4 "range(0,396,4)" TMP 1` in 4 parallel parts; it skips frames already done. About 20 to 50 s a frame per core at 1080p. Characters must stay near the origin (move the city instead) or shadows get speckled. Make the voice first and cut to its word times.
+
+**Fixed after the user's review, keep it this way**
+- No dots or dirt on metal: one real sun for the shadow pass, facing light worked out in its own emission-only pass, `texture` switched off for robots.
+- Never repeat a shot to fill time. Never send a clip with missing shots.
+- Carry the attacker through the cut: he is a small light in the sky of the next shot and grows until he hits.
+- Nothing cut off at the top: check hair, feet and head at the first and last frame of every shot.
+- The user asks before renders: show stills first, and render a video only when asked.
