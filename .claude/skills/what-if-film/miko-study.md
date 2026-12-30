@@ -145,3 +145,7 @@ Shots in `look_frames.py`: `sc_front` (Kingswell High), `sc_gym`, `sc_canteen`, 
 - Hair comes from `style=` in the cast entry: crop, puffs, bob, quiff, hijab, buzz, pony, locs, cap, chef. Use these for new people, but change colours, face and build.
 - Children: bigger head for the body (`hs` x1.25), shorter lower face, wider cheeks, small nose, soft eye sockets.
 - Rooms: two wall colours, patterned floor, windows with a view, things people use (scoreboard, bunting, menu, trays with real food), sun patches, and a small story in every frame.
+
+## Why the hero looks bright and shiny
+
+His white is a pale lilac grey (about DEDBEB), not pure white. The shine comes from: a bright rim just inside the ink line on the lit side, a second lighter shadow tone hugging the far edge, a glow line outside the outline, a glossy tube highlight on the hair, and darker saturated scenery behind. `ink_shine.py` adds this to Inky (levels 1 clean glow, 2 glossy, 3 full shine) from the extra `x` pass in `film_scene.py` (run it with KEEP=1). White light only: the user disliked a yellow bounce, and dislikes stray dots.

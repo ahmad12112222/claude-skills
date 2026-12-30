@@ -132,6 +132,23 @@ HID=[o for o in C.objects if o.type=='MESH' and o.material_slots and o.material_
 frames_=range(N_) if FR=='all' else eval(FR);act(0,0);bpy.context.view_layer.update();GR=grid(near)
 import json
 import intro_mix as mixa
+def shinemat():   # camera-side normal of Inky only: red = right, green = up, blue = 1 head, .66 hair, .33 body and clothes
+    m=bpy.data.materials.new('shn');m.use_nodes=True;n=m.node_tree.nodes;n.clear();L=m.node_tree.links.new;N=n.new
+    g=N('ShaderNodeNewGeometry');v=N('ShaderNodeVectorTransform');v.vector_type='NORMAL';v.convert_from='WORLD';v.convert_to='CAMERA';L(g.outputs['Normal'],v.inputs[0]);sp=N('ShaderNodeSeparateXYZ');L(v.outputs[0],sp.inputs[0]);i=N('ShaderNodeObjectInfo');c=N('ShaderNodeCombineColor')
+    def ma(op,a,b):
+        q=N('ShaderNodeMath');q.operation=op
+        for k,x in enumerate((a,b)):
+            if isinstance(x,(int,float)):q.inputs[k].default_value=x
+            else:L(x,q.inputs[k])
+        return q.outputs[0]
+    on=ma('GREATER_THAN',i.outputs['Object Index'],.5)
+    for k in(0,1):L(ma('MULTIPLY',ma('ADD',ma('MULTIPLY',sp.outputs[k],.5),.5),on),c.inputs[k])
+    L(ma('DIVIDE',i.outputs['Object Index'],3.0),c.inputs[2]);e=N('ShaderNodeEmission');o=N('ShaderNodeOutputMaterial');L(c.outputs[0],e.inputs[0]);L(e.outputs[0],o.inputs[0]);return m
+SHN=shinemat()
+if h is not None:
+    hs_=set(id(q[0][0]) for q in hair)
+    for p in h.parts:p[0].pass_index=2 if id(p[0]) in hs_ else 1
+    k_=max((p for p in h.parts if id(p[0]) not in hs_ and p[0].data.materials and p[0].data.materials[0]==getattr(h,'FM',0)),key=lambda p:len(p[0].data.vertices),default=None);k_ and setattr(k_[0],'pass_index',3)
 for i in frames_:
     dst=f'{out}/{NAME}_{i:03d}.png'
     if os.path.exists(dst):continue
@@ -142,7 +159,7 @@ for i in frames_:
     IS.file_format='PNG';IS.color_mode='RGB';IS.color_depth='8';S.view_settings.view_transform='Standard';S.cycles.samples=SPP;VL.material_override=None;S.render.filepath=f'{out}/tmp_{PID}_f.png';bpy.ops.render.render(write_still=True);F_=np.asarray(Image.open(S.render.filepath).convert('RGB'))
     VL.material_override=dep;D=exr('d',2);md=[m for o in C.objects if not o.hide_render for m in o.modifiers if m.name=='line' and m.show_render]
     for m in md:m.show_render=False
-    VL.material_override=clay;L_=exr('l',2);VL.material_override=face_;L_[...,1:]=exr('n',2)[...,1:];VL.material_override=None
+    VL.material_override=clay;L_=exr('l',2);VL.material_override=face_;L_[...,1:]=exr('n',2)[...,1:];VL.material_override=SHN;X_=exr('x',2);VL.material_override=None
     for m in md:m.show_render=True
-    f_=f'{out}/tmp_{PID}.npz';np.savez(f_,flat=F_,d=D[...,:2],l=L_,meta=np.array(meta,dtype=object));mixa.paint(f_,dst+f'.{PID}.png');os.replace(dst+f'.{PID}.png',dst);print('F',NAME,i,round(time.time()-t0,1),flush=True)
+    f_=f'{out}/tmp_{PID}.npz';np.savez(f_,flat=F_,d=D[...,:2],l=L_,x=X_,meta=np.array(meta,dtype=object));os.environ.get('KEEP') and np.savez(dst[:-4]+'_raw.npz',flat=F_,d=D[...,:2],l=L_,x=X_,meta=np.array(meta,dtype=object));mixa.paint(f_,dst+f'.{PID}.png');os.replace(dst+f'.{PID}.png',dst);print('F',NAME,i,round(time.time()-t0,1),flush=True)
 print('DONE',NAME)
