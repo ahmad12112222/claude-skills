@@ -20,3 +20,12 @@ Code: `examples/loose/world.py` (any set drawn live in 3D: shapes, sky, lamps, f
 - `hunters.py`: hats and hand props are extra parts added to a person, so any cast member can become a policeman, a chef or a grandmother.
 - `chase.py`: `chaser()` runs a person along a heading, `gang()` fills an alley, `Brolly` is a living umbrella, `beams()` draws torch light.
 - Run three renders at once, not four: each needs about 3 GB of memory.
+
+## Mood before colour (the user asked why everything was always colourful and always one set)
+
+- Never stay in one place for a whole sequence. A chase should cross many places: give each its own geometry, light and two or three colours.
+- Bright neon everywhere is not the default. Pick the palette from the feeling: grey rain for lonely, sick green for watched, white for exposed,
+  amber and black for danger, chalk and ink for the whole city against him, one deep blue for escape.
+- Save strong colour for what matters. In the urban legends film people are drained (`G.mute`) and only the legends, Inky and the statue's red
+  bib keep their colour (`vivid`), so the yellow umbrella landing is the first real colour in the film.
+- `worlds_moods.py` has eight examples; `w.pal = drained(...)` recolours a finished set. `chasefinal.py` whips the camera sideways between places.

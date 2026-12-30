@@ -1,9 +1,12 @@
 """First rescue: nobody, one billion yen, the whole street, a dead end, and an umbrella.   chase.py OUT SCALE STEP shots"""
 import fight as FT
-from fight import *;from hunters import *;import worlds_chase;from legends2 import Kasa,put,raw
+from fight import *;from hunters import *;import worlds_moods;from legends2 import Kasa,put,raw
 import gc,ctypes;TRIM=ctypes.CDLL('libc.so.6').malloc_trim
 SH.clear();G=film3.G;from rig import FACES as FACES_
 DU=dict(m1=3.9,m2=3.1,m3=1.8,m4=2.5,m5=1.5,m6=1.7,m7=3.2,m8=1.3,m9=1.9,ma=1.4,mb=1.6,mc=1.0,md=3.9,me=3.2,mf=1.3,mg=1.45,mh=.95,mi=1.3,mj=2.1,mk=1.7,ml=2.6,mm=2.7)
+SETS={'m1': 'kawa', 'm2': 'densha', 'm3': 'densha', 'm4': 'chika', 'm5': 'parking', 'm6': 'ichi', 'm7': 'kosaten', 'm8': 'roji', 'm9': 'roji', 'ma': 'roji', 'mb': 'roji', 'mc': 'roji', 'md': 'roji', 'me': 'roji', 'mf': 'roji', 'mg': 'roji', 'mh': 'roji', 'mi': 'roji', 'mj': 'yane', 'mk': 'yane', 'ml': 'yane', 'mm': 'kosaten'}
+MUTE=dict(kawa=.30,densha=.42,chika=.42,parking=.62,ichi=.72,kosaten=.26,roji=.26,yane=1.)
+WET=dict(kawa=(150,.30),kosaten=(110,.22),roji=(70,.16))
 PAL.append(('FFC82E','B8741E'))
 def talk(k,a,b):
     x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','vo4/%s.mp3'%k,'-ac','1','-ar','16000','-f','f32le','-'],capture_output=True).stdout,np.float32);n=len(x)//160;r=np.sqrt((x[:n*160].reshape(n,160)**2).mean(1));r=np.convolve(r,np.ones(3)/3,'same');r/=np.percentile(r[r>.01],92)
@@ -15,6 +18,7 @@ def talk(k,a,b):
 OUTFIT=dict(sh=('34304E','16122A'),tr=('5A6A9A','2E3660'))
 def hero(K,F,G_=((0,*R2),),k=1.02,**o):   # black tee, one shoe
     a=Actor('inky',K,F,G_,stage=1,k=k,**OUTFIT,**o)
+    at0=a.at;a.at=lambda t,dt=1/30:[dict(q,vivid=1) for q in at0(t,dt)]
     if 'footl' not in a.b:
         fk=a.b['fk'];so=Part(lambda p:U(.03,elp(p/fk,(0,.012,-.045),(.046,.056,.040)),elp(p/fk,(0,-.085,-.055),(.048,.082,.030)),cone(p/fk,(0,.010,-.03),(0,.010,.10),.043,.047))*fk,(-.08*fk,-.19*fk,-.10*fk),(.08*fk,.09*fk,.13*fk),.0050,['foot'],('F2604A','A02A48'),1.1);bd=Part(lambda p:np.maximum(cone(p/fk,(0,.010,-.03),(0,.010,.11),.046,.051),np.abs(p[:,2]/fk-.078)-.014)*fk,(-.08*fk,-.08*fk,.05*fk),(.08*fk,.09*fk,.11*fk),.0045,['foot'],('FFF2D8','B8A0B8'),.7);a.b['footl']=[so,bd]
     return a
@@ -36,8 +40,16 @@ class Brolly:   # the umbrella, alive.  pos(t) -> dict(x,y,z,turn,lean,pitch,k,s
             if i==10:
                 e=np.clip((.60-v[:,2])/.28,0,1.3)+np.clip((-v[:,1]-.19)/.2,0,1)*.4;v[:,0]+=e*(.10*math.sin(u*1.7)+q['wag']);v[:,2]+=e*e*q['blow'];v[:,1]-=e*.05*math.sin(u*2.1)+(m>.9)*e*.05;v[:,2]-=.03*m
             if i==11 or bt:v[:,0]+=.05*math.sin(u)*np.clip(.5-v[:,2],0,.4)*q.get('sway',0)
-            v=v*np.array([wx,wx,sq],np.float32);N=d['n'];out.append(dict(d,v=((v*k)@R.T+o).astype(np.float32),n=N@R.T,k=k,lines=[(((l*[wx,wx,sq])*k)@R.T+o,nn@R.T,w) for l,nn,w in d['lines']]))
+            v=v*np.array([wx,wx,sq],np.float32);N=d['n'];out.append(dict(d,vivid=1,v=((v*k)@R.T+o).astype(np.float32),n=N@R.T,k=k,lines=[(((l*[wx,wx,sq])*k)@R.T+o,nn@R.T,w) for l,nn,w in d['lines']]))
         return out
+def rain(im,n,t,k,al):   # fine streaks, near ones longer
+    if n[:2] not in SETS or SETS[n[:2]] not in WET:return im
+    r=np.random.default_rng(int(t*30+.5)*7+3);m,al=WET[SETS[n[:2]]]
+    def f(c):
+        for i in range(m):z=r.uniform(.35,1.)**1.5;x,y=r.uniform(-100,2000),r.uniform(-120,1080);L=150*z+30;c.drawLine(x,y,x-L*.16,y+L,strk('E4EBF6',1.0+1.5*z,al*(.5+z*.6)))
+    return over(im,f)
+def grade(im,n='m1'):   # every place keeps its own mood
+    im=np.clip(im,0,1)**.86;l=im.mean(-1,keepdims=True);k=dict(yane=1.10,parking=1.04).get(SETS.get(n),1.0);im=np.clip(l+(im-l)*k,0,1);b=cv2.GaussianBlur(im.astype(np.float32),(0,0),1.3*max(SC,.5));return np.clip(im+(im-b)*.55,0,1)
 def pj(s,p):
     q=s.M@np.array([p[0],p[1],p[2],1.]);return None if q[3]<.25 else (V((q[0]/q[3]+1)*960,(1-q[1]/q[3])*540),q[3])
 def hid(s,b,p):   # somebody is standing in front of that light
@@ -84,15 +96,15 @@ def chaser(n,x,y,v,seed,turn=0,run=True,face=None,weave=.22,ph=None,**o):   # ru
     def air(p,t):
         w=weave*math.sin(t*3.1+seed*1.3);return dict(p,x=x+dx*v*t+dy*w,y=y+dy*v*t-dx*w,turn=turn+5*math.cos(t*3.1+seed*1.3))
     return Hunter(n,[(0,D(turn=turn,hp=-6,lx=-.30,rx=.30,ly=-.2,ry=-.2,lz=.3,rz=.3))],[(0,f),(.6+.13*(seed%5),['shout','angry','greedy','laugh'][seed%4]),(1.3,f)],((0,'fist','fist') if n not in('sumo',) else (0,'claw','claw'),),seed=30+seed,walk=(lambda t:D(ph=ph+t*rate,step=.46 if n!='gran' else .30,run=1.)) if run else None,air=air,hold=h,up=up,lively=1.4,**o)
-LITE=lambda A_,cl='FFE2A0',r=3.2,d=2.2:(lambda t:[(*(p+v*d),r,cl) for p,v in tips(A_)][:9])
+LITE=lambda A_,cl='F4E6C4',r=3.2,d=2.2:(lambda t:[(*(p+v*d),r,cl) for p,v in tips(A_)][:9])
 fin=lambda im,t,s,k=.34:vig(hot(im,k=.8),k)
 @shot
 def m1(T):   # nobody looks at him
     W_=[('cop',2.9,8.4,0,1.25),('suit',-1.35,9.4,0,1.5),('nurse',1.5,-1.0,180,1.35),('girl',-2.5,.6,180,1.5),('chef',-3.4,12.,0,1.2),('tourist',3.6,2.6,180,1.2),('idol',.85,11.4,0,1.6),('builder',-.9,15,0,1.25),('sumo',4.2,14,0,1.1),('rider',2.2,17,0,1.5),('gran',-4.3,7.2,0,.9)];B_=[]
     for i,(n,x,y,tn,v) in enumerate(W_):
-        dy=-math.cos(math.radians(tn));B_.append(Hunter(n,[(0,D(turn=tn,hp=10 if i%2 else 0))],[(0,'calm' if i%3 else 'tired')],((0,'relax','relax'),),seed=20+i,walk=lambda t,i=i,v=v:D(ph=i*.31+t*v*1.05,step=.40,run=0),air=(lambda p,t,x=x,y=y,dy=dy,v=v:dict(p,x=x,y=y+dy*v*t)),up=D(r=(.16,-.36,.36)) if n in('suit','girl','idol','rider') else None,hold=(('r','phone'),) if n in('suit','girl','idol','rider') else (),wob=.12))
+        dy=-math.cos(math.radians(tn));B_.append(Hunter(n,[(0,D(turn=tn,hp=10 if i%2 else 0))],[(0,'calm' if i%3 else 'tired')],((0,'relax','relax'),),seed=20+i,walk=lambda t,i=i,v=v:D(ph=i*.31+t*v*1.05,step=.40,run=0),air=(lambda p,t,x=x,y=y,dy=dy,v=v:dict(p,x=x,y=y+dy*v*t)),up=D(r=(.20,-.20,.36)),hold=(('r','brl%d'%(i%4)),),wob=.10))
     a=hero([(0,D(turn=4,hp=9,bend=6,hr=4,shr=.02)),(1.7,D(ht=26,hp=-8),1.2),(2.5,D(ht=-22,hp=-4),1.2),(3.2,D(ht=0,hp=12))],[(0,'sad'),(1.7,'worry'),(3.0,'sad')],seed=1,walk=lambda t:D(ph=.1+t*1.15,step=.27,run=0),air=lambda p,t:dict(p,x=.15,y=5.4-.80*t,hz=p['hz']-.05*max(0,math.sin((.1+t*1.15)*6.283)),lean=p['lean']+6*math.sin((.1+t*1.15)*6.283)))
-    return LCam('W_gai',[a]+B_,C((0,(-1.9,-2.9,5.2),(.2,7,3.4),22,-3),(1.4,(-1.1,-2.4,1.9),(.15,5.4,1.75),25,-1),(T,(.05,-.9,.92),(.15,3.0,1.30),29,2)),post=fin,seed=1,hk=.8,rim=.24,blur=1.3,near=9.)
+    return LCam('W_kawa',[a]+B_,C((0,(-1.9,-2.9,5.2),(.2,7,3.4),22,-3),(1.4,(-1.1,-2.4,1.9),(.15,5.4,1.75),25,-1),(T,(.05,-.9,.92),(.15,3.0,1.30),29,2)),post=fin,seed=1,hk=.8,rim=.24,blur=1.3,near=9.)
 @shot
 def m2(T):   # every phone at once
     N=['girl','cabbie','nurse','suit','chef','idol','cop','builder'];X=[-1.75,-1.05,-.42,.24,.98,1.62,-.75,.62];Y=[6.0,6.25,5.9,6.2,6.05,5.85,7.2,7.3];B_=[]
@@ -103,12 +115,13 @@ def m2(T):   # every phone at once
         for a in B_:
             if hasattr(a,'tip') and t>.12:p,_=a.tip['r'];o.append((p[0],p[1]-.05,p[2]+.10,.95,'9AF0FF'))
         return o
-    return LCam('W_gai',B_,C((0,(-1.6,3.6,1.42),(-1.2,6.4,1.44),36,3),(1.6,(.10,3.5,1.40),(.10,6.4,1.46),34,0),(T,(.25,3.1,1.18),(.0,6.4,1.50),31,-3)),lights=lt,tk=1.1,key=lambda t:((-.2,4.3,.75),(0,6.2,1.45),52,9,tuple(np.array((.20,.40,.50))*S01((t-.12)/.12))),post=fin,seed=2,hk=.9,rim=.2,blur=2.2,near=5.)
+    return LCam('W_densha',B_,C((0,(-1.6,3.6,1.42),(-1.2,6.4,1.44),36,3),(1.6,(.10,3.5,1.40),(.10,6.4,1.46),34,0),(T,(.25,3.1,1.18),(.0,6.4,1.50),31,-3)),lights=lt,tk=1.1,key=lambda t:((-.2,4.3,.75),(0,6.2,1.45),52,9,tuple(np.array((.20,.40,.50))*S01((t-.12)/.12))),post=fin,seed=2,hk=.9,rim=.2,blur=2.2,near=5.)
 @shot
 def m3(T):   # um... hi?
     a=hero([(0,D(turn=0,ht=-34,hp=2,lx=-.24,rx=.24)),(.22,D(ht=30,sq=1.03),2.),(.55,D(ht=0,hp=-2,hr=-5,shr=.05,sq=.97,rx=.30,ry=-.28,rz=.42),2.),(1.0,D(rx=.36,rz=.50,hr=6),2.),(1.2,D(rx=.26,rz=.52,hr=3),2.),(1.4,D(rx=.36,rz=.50,hr=7,sq=.94,shr=.07),2.)],[(0,'worry'),(.5,'shock'),(.85,'smile'),(1.35,'worry')],((0,'relax','relax'),(.5,'relax','open')),talk=[(.10,talk('inky',.16,1.80))],seed=3,air=P(.15,4.))
     B_=[Hunter(n,[(0,D(turn=180,hp=-3))],[(0,'greedy')],((0,'fist','fist'),),seed=60+i,air=P(x,1.35-.1*(i%2))) for i,(n,x) in enumerate((('suit',-1.25),('cop',1.42)))]
-    return LCam('W_gai',[a]+B_,C((0,(.55,1.0,1.32),(.15,4.,1.36),36,3),(T,(.16,1.75,1.24),(.15,4.,1.38),36,-2)),post=fin,seed=3,hk=.9,rim=.26,blur=2.,near=4.4)
+    B_+=[Hunter(n,[(0,D(turn=0,hp=-2)),(.55+.05*i,D(sq=1.04,bend=5,ht=(-1)**i*10),2.4),(1.0+.05*i,D(sq=1.,bend=9),1.6)],[(0,'greedy'),(.7,['laugh','greedy','smirk','stern'][i%4])],((0,'fist','fist'),),seed=90+i,air=P(x,y)) for i,(n,x,y) in enumerate((('chef',-1.35,5.9),('nurse',1.35,6.0),('cabbie',-.75,7.0),('girl',.95,7.2),('builder',-1.7,8.0),('idol',1.75,8.2),('sumo',.15,8.9)))]
+    return LCam('W_densha',[a]+B_,C((0,(.55,1.0,1.32),(.15,4.,1.36),36,3),(T,(.16,1.75,1.24),(.15,4.,1.38),36,-2)),post=fin,seed=3,hk=.9,rim=.26,blur=2.,near=4.4)
 @shot
 def m4(T):   # the whole street
     V0=6.4;L=[('cop',-1.0,3.4),('chef',1.25,3.9),('sumo',.15,5.4),('nurse',-2.3,4.6),('suit',2.5,5.0),('girl',-.75,6.6),('tourist',3.3,6.9),('builder',-3.2,6.9),('idol',1.45,7.4),('cabbie',-1.75,8.4),('rider',2.6,9.2),('cop2',.45,9.3),('kit',-3.5,10.2),('omari',-.6,11.2),('lulu',3.4,11.8),('biglen',1.2,12.4)]
@@ -116,7 +129,7 @@ def m4(T):   # the whole street
     B_=[chaser(n,x,38.9+y,V0+.42+.12*math.sin(i*2.1),i) for i,(n,x,y) in enumerate(L)]
     def cam(t):y=40-V0*t;return np.array([.9-1.1*t,y-3.0+.35*math.sin(t*2),.62+.5*S01(t/T)]),np.array([.1,y+2.2,1.42]),25.+1.*t,4-5*t
     def post(im,t,s):im=beams(im,s,tips(B_),k=.8);im=over(im,lambda c:feet(c,s,t,[a]+B_[:5]));return fin(im,t,s)
-    return LCam('W_gai',[a]+B_,cam,lights=LITE(B_),key=lambda t:((-1.,40-V0*t+5.0,2.2),(0,40-V0*t-3,.4),26,16,(1.,.86,.55)),post=post,seed=4,hk=1.7,rim=.26,blur=1.2,near=11.)
+    return LCam('W_chika',[a]+B_,cam,lights=LITE(B_),key=lambda t:((-1.,40-V0*t+5.0,2.2),(0,40-V0*t-3,.4),26,16,(.30,.32,.34)),post=post,seed=4,hk=1.7,rim=.26,blur=1.2,near=11.)
 @shot
 def m5(T):   # taxi
     V0=6.6;hit=.62
@@ -133,19 +146,19 @@ def m5(T):   # taxi
         im=beams(im,s,tips(B_),k=.7)
         def f(c):feet(c,s,t,[a]+B_[:3]);[splash(c,s,(cs(t)+.5+1.0*q,cy-.9,.05),t-.18-.05*q,2.4,12,q,.5) for q in range(3)]
         return fin(over(im,f),t,s)
-    return LCam('W_gai',[a]+B_,jolt(lambda t:(np.array([-4.3+.5*t,30-V0*t*.93-1.7,.95]),np.array([1.0,30-V0*t-.1+.5*t,1.12]),23.,-3+4*t),[(hit,.10)]),props=props,lights=lambda t:LITE(B_)(t)+[(cs(t)+3.4,cy,.5,2.2,'FFF0C0')],post=post,seed=5,hk=1.4,rim=.24,blur=1.5,near=8.)
+    return LCam('W_parking',[a]+B_,jolt(lambda t:(np.array([-4.3+.5*t,30-V0*t*.93-1.7,.95]),np.array([1.0,30-V0*t-.1+.5*t,1.12]),23.,-3+4*t),[(hit,.10)]),props=props,lights=lambda t:LITE(B_)(t)+[(cs(t)+3.4,cy,.5,2.2,'FFF0C0')],post=post,seed=5,hk=1.4,rim=.24,blur=1.5,near=8.)
 @shot
 def m6(T):   # grandma
     V0=6.6;gx=lambda t:-1.6+1.25*S01((t-.35)/.8);gy=lambda t:26.6-V0*t-2.9*S01(t/1.0)
     g=Hunter('gran',[(0,D(bend=14,hp=-10,lx=-.12,ly=-.36,lz=.24))],[(0,'angry'),(.35,'shout'),(1.25,'smirk')],((0,'fist','fist'),),seed=6,walk=lambda t:D(ph=t*3.7,step=.30,run=1.),air=lambda p,t:dict(p,x=gx(t),y=gy(t),turn=12*math.cos(t*2.6),lx=-.40,ly=-.14,lz=.26),hold=(('r','pan'),),up=D(r=(.34,-.12,.50)),talk=[(.42,talk('gran',2.56,3.63))],lively=1.6)
-    B_=[chaser('cop',-.15,24.4,V0,1),chaser('cabbie',1.5,24.9,V0,2),chaser('suit',.75,26.2,V0,4),chaser('sumo',-.8,28.3,V0,3),chaser('nurse',2.4,27.4,V0,5),chaser('tourist',1.6,29.2,V0,7),chaser('rider',-2.6,29.4,V0,8)]
+    B_=[chaser('cop',-.15,24.4,V0,1),chaser('cabbie',1.5,24.9,V0,2),chaser('suit',.75,26.2,V0,4),chaser('sumo',-.8,28.3,V0,3),chaser('nurse',1.95,27.4,V0,5),chaser('tourist',1.6,29.2,V0,7),chaser('rider',-1.7,29.4,V0,8)]
     B_[0].K=B_[0].K+[(.62,D(lean=24,tw=30,ht=-40),2.6),(1.2,D(lean=4,tw=0,ht=-20),2.)];B_[0].F=[(0,'shout'),(.55,'shock'),(1.2,'sus')]
     def props(t):r=math.radians(g.p['turn']);return [trolley(gx(t)-.44+.3*math.sin(r),gy(t)-.34,g.p['turn'],-t*2400,z=.05*abs(math.sin(t*17)),tilt=-6+5*math.sin(t*17))]
     def post(im,t,s):
         im=beams(im,s,tips(B_),k=.7)
         def f(c):feet(c,s,t,[g]+B_[:3]);[splash(c,s,(gx(t-.03*q)+(-1)**q*.2,gy(t-.03*q)-.7,.03),.05+.03*q,.7,6,int(t*30)+q) for q in range(4)]
         return fin(over(im,f),t,s)
-    return LCam('W_gai',[g]+B_,lambda t:(np.array([1.1-1.3*S01(t/T),26.6-V0*t-5.2,.50]),np.array([-.45+.1*t,26.6-V0*t-1.6,.98]),24+2*t,-5+7*t/T),props=props,lights=LITE(B_),post=post,seed=6,hk=1.7,rim=.26,blur=1.4,near=8.)
+    return LCam('W_ichi',[g]+B_,lambda t:(np.array([1.1-1.3*S01(t/T),26.6-V0*t-5.2,.50]),np.array([-.45+.1*t,26.6-V0*t-1.6,.98]),24+2*t,-5+7*t/T),props=props,lights=LITE(B_),post=post,seed=6,hk=1.7,rim=.26,blur=1.4,near=8.)
 @shot
 def m7(T):   # from above
     V0=5.2;L=[('cop',-.8,3.2),('chef',.9,3.6),('sumo',0,5.),('nurse',-1.9,4.6),('suit',1.9,5.2),('builder',-2.6,6.6),('cabbie',1.0,7.2),('rider',2.8,7.6),('cop2',-.9,8.4),('kit',.4,9.6)];M_=[('biglen',-1.5,1.),('girl',.4,.2),('tourist',1.9,1.4),('idol',-.4,-1.6),('nico',1.2,-2.4),('omari',-2.2,-2.),('lulu',2.6,-3.)]
@@ -156,7 +169,7 @@ def m7(T):   # from above
     def lt(t):return [(q.p['x']+1.4*math.sin(math.radians(q.p['turn'])),q.p['y']-1.4*math.cos(math.radians(q.p['turn'])),.9,2.5,'FFDF90' if i%3 else 'FFB870') for i,q in enumerate(ap[:15])]
     def post(im,t,s):return fin(beams(im,s,tips(B_),reach=5,half=11,k=.9),t,s,.4)
     def cam(t):q=ip(dict(P3),t);u=S01(t/T);y=q['y'];return np.array([3.2-4.6*u,y+6.6-3.2*u,10.6-1.6*u]),np.array([.25*q['x']+.2,y+1.0-1.6*u,.4]),23.+2*u,-11+22*u
-    return LCam('W_gai',[a]+B_,cam,key=lambda t:((-2.6,ip(D(),t)['y']+3,19),(ip(D(),t)['x'],ip(D(),t)['y'],0),6.5,60,(.9,.8,.6)),lights=lt,tk=2.2,post=post,seed=7,hk=1.2,rim=.3)
+    return LCam('W_kosaten',[a]+B_,cam,key=lambda t:((-2.6,ip(D(),t)['y']+3,19),(ip(D(),t)['x'],ip(D(),t)['y'],0),6.5,60,(.9,.8,.6)),lights=lt,tk=2.2,post=post,seed=7,hk=1.2,rim=.3)
 @shot
 def m8(T):   # dead end
     def ip(p,t):u=t/.72;x=8.9+8.3*(min(u,1)**.85 if u<1 else 1)+.55*E3_((t-.72)/.4);return dict(p,x=x,y=16.25-.3*S01(t/.7),turn=90)
@@ -166,7 +179,7 @@ def m8(T):   # dead end
             if t<.7:feet(c,s,t,[a],1.2)
             [splash(c,s,(17.3+.12*q,15.95+(-1)**q*.15,.03),t-.70-.05*q,1.7,11,q) for q in range(6)]
         return fin(over(im,f),t,s)
-    return LCam('W_gai',[a],jolt(C((0,(19.75,15.6,.60),(14,16.0,1.1),20,6),(.7,(19.8,15.55,.72),(16.4,15.95,1.14),21,2),(T,(19.7,15.5,.95),(17.5,15.95,1.34),24,-5)),[(.76,.05)]),key=lambda t:((4,16.3,2.6),(18,15.9,1.),16,24,(1.,.76,.50)),post=post,seed=8,hk=1.2,rim=.28,blur=1.8,near=7.)
+    return LCam('W_roji',[a],jolt(C((0,(19.75,15.6,.60),(14,16.0,1.1),20,6),(.7,(19.8,15.55,.72),(16.4,15.95,1.14),21,2),(T,(19.7,15.5,.95),(17.5,15.95,1.34),24,-5)),[(.76,.05)]),key=lambda t:((4,16.3,2.6),(18,15.9,1.),16,24,(1.,.76,.50)),post=post,seed=8,hk=1.2,rim=.28,blur=1.8,near=7.)
 CR=[('cop',12.4,15.4,'stern'),('sumo',11.8,16.4,'stern'),('chef',11.5,17.0,'smirk'),('nurse',10.2,14.75,'angry'),('cabbie',9.6,15.7,'greedy'),('builder',9.3,17.1,'smirk'),('suit',9.0,14.8,'greedy'),('tourist',8.6,16.3,'laugh'),('girl',10.9,14.6,'smirk'),('rider',8.0,15.4,'stern')]
 def gang(t0=None,x0=0.,F=None,N=10,v=1.0,K=None):   # they fill the alley and come on slowly
     o=[]
@@ -178,19 +191,19 @@ def gang(t0=None,x0=0.,F=None,N=10,v=1.0,K=None):   # they fill the alley and co
 def m9(T):   # they fill the way out
     a=hero([(0,D(turn=-90,sq=.98,lx=-.28,rx=.28,ly=-.22,ry=-.22,lz=.38,rz=.38,shr=.05)),(.9,D(bend=-8,hx=0,hp=-4,sq=1.03),1.6)],[(0,'scared')],((0,'open','open'),),seed=9,air=P(16.6,15.15))
     B_=gang(1,-1.2,v=1.15)
-    return LCam('W_gai',[a]+B_,C((0,(18.9,16.65,.80),(11,15.75,1.28),30,-4),(T,(17.9,16.6,.95),(11,15.75,1.30),36,3)),key=lambda t:((3.2,16.0,3.4),(16,15.9,.5),21,30,(1.25,.98,.62)),lights=LITE(B_,r=2.4),post=lambda im,t,s:fin(beams(im,s,tips(B_),k=1.15),t,s,.5),seed=9,hk=.9,rim=.34)
+    return LCam('W_roji',[a]+B_,C((0,(18.9,16.65,.80),(11,15.75,1.28),30,-4),(T,(17.9,16.6,.95),(11,15.75,1.30),36,3)),key=lambda t:((3.2,16.0,3.4),(16,15.9,.5),21,30,(1.25,.98,.62)),lights=LITE(B_,r=2.4),post=lambda im,t,s:fin(beams(im,s,tips(B_),k=1.15),t,s,.5),seed=9,hk=.9,rim=.34)
 @shot
 def ma(T):   # he's mine
     B_=gang(None,-1.8,v=0.,N=8,K=lambda i:[(.12,D(lean=(-1)**i*9,ht=[40,-30,-40,40][i%4],tw=(-1)**i*14),2.2)],F=lambda i,f:[(0,f),(.18+.03*i,'sus')])
     g=Hunter('gran',[(0,D(turn=78,bend=4,hp=-10,lx=-.16,ly=-.34,lz=.24)),(.34,D(sq=1.06,hp=-14),2.6),(.55,D(sq=1.,bend=9,hr=6),2.)],[(0,'angry'),(.16,'stern'),(1.0,'smirk')],((0,'fist','fist'),),seed=16,hold=(('r','pan'),),up=D(r=(.36,-.22,.62)),wob=.6,talk=[(.18,talk('gran',.16,1.12))],air=lambda p,t:dict(p,x=11.4+1.7*E3_(t/.32),y=15.95))
-    return LCam('W_gai',[g]+B_,C((0,(16.0,15.3,.42),(12.6,15.95,.98),31,5),(T,(15.2,15.45,.50),(13.0,15.95,1.02),37,-3)),props=lambda t:[trolley(11.4+1.7*E3_(t/.32)+.34,15.42,96,-t*500*(t<.35),tilt=-3)],key=lambda t:((5.4,16.6,3.6),(14.5,15.8,.6),20,24,(1.2,.92,.58)),lights=lambda t:LITE(B_,r=2.2)(t)+[(15.4,15.0,1.3,3.6,'FFC27A')],post=lambda im,t,s:fin(beams(im,s,tips(B_),k=.8),t,s,.45),seed=10,hk=.9,rim=.30,blur=1.6,near=4.6)
+    return LCam('W_roji',[g]+B_,C((0,(16.0,15.3,.42),(12.6,15.95,.98),31,5),(T,(15.2,15.45,.50),(13.0,15.95,1.02),37,-3)),props=lambda t:[trolley(11.4+1.7*E3_(t/.32)+.34,15.42,96,-t*500*(t<.35),tilt=-3)],key=lambda t:((5.4,16.6,3.6),(14.5,15.8,.6),20,24,(1.2,.92,.58)),lights=lambda t:LITE(B_,r=2.2)(t)+[(15.4,15.0,1.3,3.6,'FFC27A')],post=lambda im,t,s:fin(beams(im,s,tips(B_),k=.8),t,s,.45),seed=10,hk=.9,rim=.30,blur=1.6,near=4.6)
 Kx,Ky=18.5,15.2
 @shot
 def mb(T):   # something yellow
     a=hero([(0,D(turn=-90,bend=-6,sq=.96,hz=-.05,lx=-.40,rx=.40,ly=.02,ry=.02,lz=.16,rz=.16,shr=.06,hp=6,ht=-14)),(.5,D(hp=14,sq=.90,hz=-.12,lx=-.20,rx=.20,ly=-.30,ry=-.30,lz=.62,rz=.62,ht=0),2.),(1.05,D(hp=-24,lz=.44,rz=.44,sq=1.),2.)],[(0,'scared'),(.42,face('shock',eh=-1.) if 0 else D(name='scared',eh=-1.)),(1.1,'shock')],((0,'open','open'),),seed=11,air=P(20.0,16.5))
     B_=gang(None,1.2,v=.8,N=5)
     br=Brolly(lambda t:D(x=Kx,y=Ky,z=max(0,16*(1-((t-.75)/.85)**1.7)) if t>.75 else 30,op=.30,turn=t*500,sq=1.18,mo=.2,lid=1.))
-    return LCam('W_gai',[a]+B_,C((0,(15.4,15.5,1.0),(20.4,16.05,1.25),25,3),(1.0,(15.8,15.4,.80),(20.3,16.0,1.35),25,0),(T,(15.9,15.4,.62),(19.8,15.9,1.95),23,-4)),props=lambda t:[br(t)],key=lambda t:((8.4,15.9,1.35),(21,15.9,1.75),22,24,(.62,.46,.28)),post=lambda im,t,s:fin(im,t,s,.5),seed=11,hk=.9,rim=.30)
+    return LCam('W_roji',[a]+B_,C((0,(15.4,15.5,1.0),(20.4,16.05,1.25),25,3),(1.0,(15.8,15.4,.80),(20.3,16.0,1.35),25,0),(T,(15.9,15.4,.62),(19.8,15.9,1.95),23,-4)),props=lambda t:[br(t)],key=lambda t:((8.4,15.9,1.35),(21,15.9,1.75),22,24,(.62,.46,.28)),post=lambda im,t,s:fin(im,t,s,.5),seed=11,hk=.9,rim=.30)
 @shot
 def mc(T):   # it lands
     a=hero([(0,D(turn=-90,hp=-10,bend=-4,lx=-.24,rx=.24,ly=-.30,ry=-.30,lz=.56,rz=.56)),(.14,D(sq=1.10,bend=-18,hz=.02,lx=-.5,rx=.5,lz=.60,rz=.60,ly=-.1,ry=-.1),3.),(.5,D(sq=.98,bend=-4),2.)],[(0,'shock')],((0,'open','open'),),seed=12,air=lambda p,t:dict(p,x=20.0+.10*E3_((t-.12)/.2),y=16.5,z=.16*max(0,math.sin((t-.12)*9)) if .12<t<.47 else 0))
@@ -202,25 +215,25 @@ def mc(T):   # it lands
         im=smoke(im,s,ruin((Kx,Ky,.1),h,4,.40,3,.6,.35),t,('E6E4FF','B4ACE6','7E70C0'))
         def f(c):ringw(c,s,(Kx,Ky),t-h-.05,3.6,'EAF4FF',.45);[splash(c,s,(Kx+.32*math.cos(i*1.05),Ky+.32*math.sin(i*1.05),.03),t-h-.03-.012*i,2.6,12,i,.52) for i in range(6)];burst(c,q,t-h-.05,150,18,T=.2)
         return fin(over(im,f),t,s)
-    return LCam('W_gai',[a],jolt(C((0,(15.9,16.0,.55),(19.4,15.85,1.25),23,-4),(T,(16.3,16.0,.80),(19.3,15.85,1.08),27,3)),[(h,.24)]),props=lambda t:[br(t)],key=lambda t:((8.4,15.9,1.35),(21,15.9,1.75),22,24,(.62,.46,.28)),post=post,seed=12,hk=1.,rim=.30)
+    return LCam('W_roji',[a],jolt(C((0,(15.9,16.0,.55),(19.4,15.85,1.25),23,-4),(T,(16.3,16.0,.80),(19.3,15.85,1.08),27,3)),[(h,.24)]),props=lambda t:[br(t)],key=lambda t:((8.4,15.9,1.35),(21,15.9,1.75),22,24,(.62,.46,.28)),post=post,seed=12,hk=1.,rim=.30)
 @shot
 def md(T):   # nineteen eighty-seven
     a=hero([(0,D(turn=-90,hp=2,lx=-.24,rx=.24,ly=-.22,ry=-.22,lz=.24,rz=.24,hx=0)),(.9,D(hx=-.42,hr=-14,ht=10),1.4),(2.5,D(hx=.40,hr=14,ht=-10),1.6)],[(0,'shock'),(1.0,'sus' if 'sus' in FACES_ else 'worry'),(1.7,'shock'),(2.7,'worry')],((0,'open','open'),),seed=13,air=P(20.0,16.35))
     def pos(t):
         hop=lambda a:.24*math.sin(math.pi*(t-a)/.22) if a<t<a+.22 else 0;z=hop(.42)+hop(1.05)+hop(1.42)+hop(2.72)+hop(3.3);sq=1+.10*math.sin(t*9)*math.exp(-(t%1.0)*2)+(.14 if z>.05 else -.06*(z==0 and t>.4));return D(x=Kx-.25,y=Ky,z=z,turn=-90+16*math.sin(t*2.6),lean=8*math.sin(t*4.1),pitch=-9+3*math.sin(t*5),sq=sq,lid=1-S01((t-.12)/.10) if t<1.9 else (.45 if 2.0<t<2.5 else 0.),ex=[0,-.9,.9,0][int(t*1.6)%4],mo=.3,wag=.15*math.sin(t*3),op=1.+.10*math.sin(t*8))
     br=Brolly(pos,[(.30,talk('kasa',.16,2.12)),(2.28,talk('kasa',2.72,4.36))])
-    return LCam('W_gai',[a],C((0,(16.0,15.75,.92),(18.7,15.55,1.02),31,-3),(.4,(16.3,15.5,.82),(18.7,15.55,1.06),32,3),(2.2,(16.35,15.75,.95),(18.7,15.55,1.05),31,-2),(T,(16.35,15.35,.75),(18.7,15.55,1.08),33,4)),props=lambda t:[br(t)],key=lambda t:((9.4,16.6,2.3),(20,15.7,.9),20,22,(.62,.46,.28)),post=lambda im,t,s:fin(im,t,s,.42),seed=13,hk=1.,rim=.28,blur=1.4,near=3.)
+    return LCam('W_roji',[a],C((0,(16.0,15.75,.92),(18.7,15.55,1.02),31,-3),(.4,(16.3,15.5,.82),(18.7,15.55,1.06),32,3),(2.2,(16.35,15.75,.95),(18.7,15.55,1.05),31,-2),(T,(16.35,15.35,.75),(18.7,15.55,1.08),33,4)),props=lambda t:[br(t)],key=lambda t:((9.4,16.6,2.3),(20,15.7,.9),20,22,(.62,.46,.28)),post=lambda im,t,s:fin(im,t,s,.42),seed=13,hk=1.,rim=.28,blur=1.4,near=3.)
 @shot
 def me(T):   # you used the good tape
     a=hero([(0,D(turn=-96,hp=-2,lx=-.22,rx=.22,ly=-.05,ry=-.05,lz=.10,rz=.10,shr=.04)),(1.1,D(bend=-6,hr=8),1.4),(1.9,D(bend=2,hr=-6,lz=.12,rz=.12),1.2)],[(0,'shock'),(1.6,'worry'),(2.4,'smile')],((0,'open','open'),),seed=14,air=P(19.55,15.55))
     B_=gang(None,1.6,v=0.,N=8,F=lambda i,f:[(0,'shock'),(1.2,'sus')])
     def pos(t):u=E3_((t-.02)/.28);l=S01((t-1.0)/.35)-.6*S01((t-2.3)/.5);return D(x=18.35+.22*l,y=15.75-.05*l,z=.20*math.sin(math.pi*min(1,t/.28)),turn=-90+(202)*u,lean=5*math.sin(t*3.4),pitch=-9+6*l,sq=1+.05*math.sin(t*7),lid=.0 if t<1.35 else .35,ex=.2,mo=.25,wag=.12*math.sin(t*4),op=1.+.05*math.sin(t*6))
     br=Brolly(pos,[(.25,talk('kasa',4.88,5.92)),(1.35,talk('kasa',6.32,8.24))])
-    return LCam('W_gai',[a]+B_,C((0,(20.42,16.80,1.42),(18.3,15.55,.98),24,3),(1.2,(20.38,16.78,1.34),(18.4,15.5,1.0),25,0),(T,(20.3,16.72,1.25),(18.6,15.45,1.04),28,-3)),props=lambda t:[br(t)],key=lambda t:((9.4,16.6,2.6),(20,15.9,.8),20,22,(.62,.46,.28)),lights=lambda t:LITE(B_,r=2.2)(t)+[(20.4,15.0,1.7,2.2,'FFD8A0')],post=lambda im,t,s:fin(beams(im,s,tips(B_),k=.5),t,s,.42),seed=14,hk=.9,rim=.28,blur=1.6,near=3.6)
+    return LCam('W_roji',[a]+B_,C((0,(20.42,16.80,1.42),(18.3,15.55,.98),24,3),(1.2,(20.38,16.78,1.34),(18.4,15.5,1.0),25,0),(T,(20.3,16.72,1.25),(18.6,15.45,1.04),28,-3)),props=lambda t:[br(t)],key=lambda t:((9.4,16.6,2.6),(20,15.9,.8),20,22,(.62,.46,.28)),lights=lambda t:LITE(B_,r=2.2)(t)+[(20.4,15.0,1.7,2.2,'FFD8A0')],post=lambda im,t,s:fin(beams(im,s,tips(B_),k=.5),t,s,.42),seed=14,hk=.9,rim=.28,blur=1.6,near=3.6)
 @shot
 def mf(T):   # you can talk?!
     a=hero([(0,D(turn=-90,hp=0,lx=-.24,rx=.24,ly=-.2,ry=-.2,lz=.2,rz=.2)),(.16,D(sq=1.10,hp=-8,lx=-.42,rx=.36,lz=.55,rz=.40,ry=-.50,ly=-.1,bend=-10),3.),(.75,D(bend=10,rz=.36,ry=-.56,hp=-2,sq=1.02),2.6)],[(0,'smile'),(.08,'shock')],((0,'relax','relax'),(.12,'open','point')),talk=[(.08,talk('inky',3.20,4.36))],seed=15,air=lambda p,t:dict(p,x=20.0,y=16.4,z=.10*max(0,math.sin((t-.14)*12)) if .14<t<.40 else 0))
-    return LCam('W_gai',[a],C((0,(17.8,15.9,1.25),(20,16.35,1.30),33,-3),(.2,(18.1,15.95,1.22),(20,16.35,1.36),34,2),(T,(18.2,16.1,1.20),(20,16.35,1.36),35,4)),key=lambda t:((9.4,16.6,2.3),(20,15.7,1.1),18,22,(.62,.46,.28)),post=lambda im,t,s:fin(im,t,s),seed=15,hk=1.2,rim=.28,blur=1.5,near=2.6)
+    return LCam('W_roji',[a],C((0,(17.8,15.9,1.25),(20,16.35,1.30),33,-3),(.2,(18.1,15.95,1.22),(20,16.35,1.36),34,2),(T,(18.2,16.1,1.20),(20,16.35,1.36),35,4)),key=lambda t:((9.4,16.6,2.3),(20,15.7,1.1),18,22,(.62,.46,.28)),post=lambda im,t,s:fin(im,t,s),seed=15,hk=1.2,rim=.28,blur=1.5,near=2.6)
 @shot
 def mg(T):   # BLAAAH
     B_=gang(None,.4,v=0.,N=0,K=lambda i:[(.34,D(bend=-16,sq=1.06,hp=-8),2.6)],F=lambda i,f:[(0,'sus'),(.3,'shock')])
@@ -234,12 +247,12 @@ def mg(T):   # BLAAAH
                 for i in range(46):an=i/46*6.283+r.uniform(-.05,.05);d=V(math.cos(an),math.sin(an)*.8);w=r.uniform(8,34);c.drawPath(taper([q+d*r.uniform(780,980),q+d*2100],[1,w]),fillp('17112A' if i%3 else 'FFE24A'))
         return fin(over(im,f),t,s,.5)
     br_c=lambda t:(pos(t)['x'],15.75,pos(t)['z']+.9)
-    return LCam('W_gai',B_,jolt(C((0,(12.4,16.05,1.15),(17.6,15.75,1.0),22,3),(.35,(12.0,16.0,1.35),(15.5,15.75,1.25),22,-3),(T,(12.15,15.95,1.30),(14.6,15.75,1.45),23,4)),[(.30,.10),(.6,.05),(.9,.05)]),props=lambda t:[br(t)],key=lambda t:((10.4,15.2,.5),(16,15.8,1.6),32,18,(1.1,.86,.6)),post=post,seed=16,hk=1.6,rim=.30,blur=1.6,near=6.)
+    return LCam('W_roji',B_,jolt(C((0,(12.4,16.05,1.15),(17.6,15.75,1.0),22,3),(.35,(12.0,16.0,1.35),(15.5,15.75,1.25),22,-3),(T,(12.15,15.95,1.30),(14.6,15.75,1.45),23,4)),[(.30,.10),(.6,.05),(.9,.05)]),props=lambda t:[br(t)],key=lambda t:((10.4,15.2,.5),(16,15.8,1.6),32,18,(1.1,.86,.6)),post=post,seed=16,hk=1.6,rim=.30,blur=1.6,near=6.)
 @shot
 def mh(T):   # they scream back
     B_=gang(None,.4,v=0.,N=9,K=lambda i:[(.02+.02*i,D(bend=-20,sq=1.12,hp=-10,tw=(-1)**i*12,shr=.06,lx=-.5,lz=.6,ly=-.1),3.2)],F=lambda i,f:[(0,'shock'),(.5,'scared' if i%2 else 'shock')])
     for i,q in enumerate(B_):q0=q.air;q.up={k:(v[0]*1.6,-.12,.74) for k,v in q.up.items()};q.wob=2.4;q.air=(lambda q0,i:(lambda p,t:(lambda z:dict(z,z=.34*max(0,math.sin((t-.03*i)*8.5)) if t<.40+.03*i else 0,x=z['x']-1.1*E3_((t-.25)/.7)))(q0(p,t))))(q0,i);q.B0=1
-    return LCam('W_gai',B_,jolt(C((0,(15.4,15.8,1.0),(11,15.8,1.25),29,-5),(T,(14.7,16.0,1.15),(10.4,15.8,1.25),31,5)),[(.05,.12),(.4,.06)]),key=lambda t:((15.6,15.4,.6),(10,15.9,1.6),34,16,(.55,.46,.28)),lights=LITE(B_,r=2.2),post=lambda im,t,s:fin(beams(im,s,tips(B_),k=.7),t,s,.45),seed=17,hk=1.6,rim=.26)
+    return LCam('W_roji',B_,jolt(C((0,(15.4,15.8,1.0),(11,15.8,1.25),29,-5),(T,(14.7,16.0,1.15),(10.4,15.8,1.25),31,5)),[(.05,.12),(.4,.06)]),key=lambda t:((15.6,15.4,.6),(10,15.9,1.6),34,16,(.55,.46,.28)),lights=LITE(B_,r=2.2),post=lambda im,t,s:fin(beams(im,s,tips(B_),k=.7),t,s,.45),seed=17,hk=1.6,rim=.26)
 def hang(px,py,pz,sw=1.,seed=0,K=None,F=None,turn=0,**o):   # Inky dangling from the umbrella's leg by one hand
     a=hero(K or [(0,D(turn=turn,lx=-.55,ly=-.1,lz=.55,rx=.34,ry=-.12,rz=.90,lax=-.16,rax=.10,lay=.25,ray=-.25,laz=.05,raz=.16,lap=-30,rap=-40,lean=-14,hr=10))],F or [(0,'shock')],((0,'open','fist'),),seed=seed,air=lambda p,t:dict(p,x=px(t),y=py(t),z=pz(t),lay=.05+.40*math.sin(t*13),ray=.05-.40*math.sin(t*13),lx=-.56+.12*math.sin(t*15),lz=.50+.2*math.cos(t*15),lean=p['lean']+14*sw*math.sin(t*5.2),bend=p['bend']+8*math.sin(t*6.1)),lively=2.,wind=o.pop('wind',(0,0,-.6)),**o);return a
 def over_hand(a,f):   # the umbrella sits wherever that hand is
@@ -252,13 +265,13 @@ def mi(T):   # hold on
     def pos(t):
         if t<.20:u=t/.20;q=ov(t);return dict(q,x=16.8+(q['x']-16.8)*u,y=15.7+(q['y']-15.7)*u,z=.0+q['z']*u+.9*math.sin(math.pi*u))
         return ov(t)
-    br=Brolly(pos,[(.10,talk('kasa',12.12,12.85))])
+    br=Brolly(pos,[(-.10,talk('kasa',12.12,12.85))])
     def cam(t):q=z(t)*.93 if t>t0+.05 else 0;return np.array([16.3-.2*t,16.3,.62]),np.array([19.9,15.85,1.45+q]),21.,-4+4*t
     def post(im,t,s):
         im=smoke(im,s,ruin((19.8,15.8,.1),t0,6,.6,5,.7,.5),t,('E6E4FF','B4ACE6','7E70C0'))
         def g(c):ringw(c,s,(19.8,15.8),t-t0,3.4,'EAF4FF',.4);[splash(c,s,(19.8+.3*math.cos(i),15.8+.3*math.sin(i),.03),t-t0-.01*i,2.4,11,i,.5) for i in range(6)]
         return fin(over(im,g),t,s)
-    return LCam('W_gai',[a],jolt(cam,[(t0,.12)]),props=lambda t:[br(t)],key=lambda t:((9.4,16.6,2.3),(20,15.7,1.4),24,22,(.62,.46,.28)),post=post,seed=18,hk=1.2,rim=.30)
+    return LCam('W_roji',[a],jolt(cam,[(t0,.12)]),props=lambda t:[br(t)],key=lambda t:((9.4,16.6,2.3),(20,15.7,1.4),24,22,(.62,.46,.28)),post=post,seed=18,hk=1.2,rim=.30)
 def wash(o,t,hit=9.,n=6,seed=0,dx=1.15):   # a line of washing, flapping
     out=[];C_L=['F6F2FF','FF8AB0','8AD0F0','FFD86A','A8E8B0','F6F2FF']
     return out
@@ -267,7 +280,7 @@ def mj(T):   # it can fly
     px=lambda t:17.6-5.5*S01((t-.7)/1.5)+1.3*math.sin(t*4.2);py=lambda t:17+6*S01((t-.5)/1.6);pz=lambda t:19+16*E3_(t/.95)+1.6*math.sin(t*3.3)
     a=hang(px,py,pz,seed=19,turn=10,F=[(0,'shock'),(1.0,'scared'),(1.5,'shock')],talk=[(1.0,talk('inky',5.60,6.72))]);br=Brolly(over_hand(a,lambda t:D(turn=6+40*math.sin(t*3),lean=20*math.sin(t*4.2+1),pitch=-6,sq=1.08+.06*math.sin(t*12),op=1.1+.08*math.sin(t*18),mo=.9,wag=.5*math.sin(t*9),blow=-.1)))
     def cam(t):return np.array([13.5-3.5*t,11.6+1.4*t,31.5+4*E3_(t/1.2)]),np.array([px(t)*.85+2,py(t)+1.,pz(t)*.92+3.0]),25.,8*math.sin(t*2.2)
-    return LCam('W_gai',[a],cam,props=lambda t:[br(t)],post=lambda im,t,s:vig(hot(im,k=.7),.25),seed=19,hk=1.4,rim=.34)
+    return LCam('W_yane',[a],cam,props=lambda t:[br(t)],post=lambda im,t,s:vig(hot(im,k=.7),.25),seed=19,hk=1.4,rim=.34)
 @shot
 def mk(T):   # through somebody's advert
     hit=.62;py=lambda t:62-19*t;px=lambda t:-2+.9*math.sin(t*5);pz=lambda t:31+.8*math.sin(t*6);sy=py(hit)
@@ -296,7 +309,7 @@ def mk(T):   # through somebody's advert
         if t<hit:o.append([sheet_(sy)])
         else:o.append([torn_(sy)])
         return o
-    return LCam('W_gai',[a],jolt(cam,[(hit,.20)]),props=props,post=post,seed=20,hk=1.6,rim=.32)
+    return LCam('W_yane',[a],jolt(cam,[(hit,.20)]),props=props,post=post,seed=20,hk=1.6,rim=.32)
 _SH={}
 def _wall(hole):
     import worlds_chase as WC;n,m=60,40;x=np.linspace(-7.5,7.5,n);z=np.linspace(26.2,36.8,m);X,Z=np.meshgrid(x,z);v=np.stack([X,np.zeros_like(X),Z],-1).reshape(-1,3).astype(np.float32);i,j=np.meshgrid(np.arange(m-1),np.arange(n-1),indexing='ij');i,j=i.ravel(),j.ravel();f=np.r_[np.c_[i*n+j,i*n+j+1,(i+1)*n+j+1],np.c_[i*n+j,(i+1)*n+j+1,(i+1)*n+j]]
@@ -318,13 +331,13 @@ def ml(T):   # it can't steer
             P_=[pj(s,pt(max(0,t-q))+uz*2.2)[0] for q in np.linspace(.12,1.5,46) if t-q>0]
             for i in range(0,len(P_)-1,2):c.drawPath(taper([P_[i],P_[i+1]],[5*(1-i/46),5*(1-i/46)]),fillp('FFFFFF',.8*(1-i/46)))
         return vig(over(hot(im,k=.7),f),.35)
-    return LCam('W_gai',[a],lambda t:(e,e+d*50+ux*0,46+1.5*t,1.5*math.sin(t*2)),props=lambda t:[br(t)],post=post,seed=21,hk=.4,rim=.30)
+    return LCam('W_yane',[a],lambda t:(e,e+d*50+ux*0,46+1.5*t,1.5*math.sin(t*2)),props=lambda t:[br(t)],post=post,seed=21,hk=.4,rim=.30)
 @shot
 def mm(T):   # found you
     g=Hunter('gran',[(0,D(turn=6,hp=-30,ht=-16,lx=-.18,ly=-.30,lz=.18)),(.45,D(ht=14),1.1),(.95,D(ht=0,hp=-22,lx=-.07,ly=-.30,lz=.68),2.2),(1.35,D(hp=-4,sq=1.04),2.4),(1.85,D(bend=6,hr=7,lx=-.18,lz=.22),2.)],[(0,'sus'),(.6,'stern'),(1.3,'sus'),(1.75,'smirk')],((0,'fist','fist'),),seed=22,hold=(('r','pan'),),up=D(r=(.34,-.12,.34)),wob=.5,talk=[(.62,talk('gran',4.75,6.27))],air=P(-.1,10.5),lively=1.2)
     X=[('cop',-1.35,12.0),('sumo',1.55,12.6),('nurse',-2.35,13.0),('chef',2.7,11.9),('cabbie',.75,13.6),('girl',-.75,13.8),('builder',-3.2,12.0),('tourist',-1.7,15),('idol',2.1,14.6),('rider',.1,15.6)];B_=[]
     for i,(n,x,y) in enumerate(X):B_.append(Hunter(n,[(0,D(turn=-x*6,hp=-26,ht=-14)),(.5,D(ht=14),1.2),(1.1+.05*i,D(ht=(-1)**i*10,hp=-20),1.2)],[(0,'shock'),(1.0+.08*i,['shock','sus','scared'][i%3])],((0,'fist','fist'),),seed=80+i,hold=HO.get(n,()),up={k:(v[0]*1.5,-.30,.20) for k,v in UPS.get(n,{q:(.26 if q=='r' else -.26,0,0) for q,_ in HO.get(n,())}).items()},wob=.4,air=P(x,y)))
-    return LCam('W_gai',[g]+B_,C((0,(-.9,6.4,.55),(0,11.2,1.35),25,-3),(1.0,(-.35,7.4,.72),(-.05,10.9,1.12),29,0),(T,(-.12,8.3,.86),(-.08,10.5,1.00),35,2)),props=lambda t:[trolley(-.62,10.05,24,0,tilt=0)],lights=LITE(B_,r=2.2),post=lambda im,t,s:fin(beams(im,s,tips(B_),k=.8),t,s),seed=22,hk=.7,rim=.26,blur=1.8,near=4.6)
+    return LCam('W_kosaten',[g]+B_,C((0,(-.9,6.2,.55),(0,11.2,2.35),22,-3),(1.1,(-.35,7.0,.66),(-.05,10.9,1.55),26,0),(T,(-.12,8.1,.80),(-.08,10.5,1.10),33,2)),props=lambda t:[trolley(-.62,10.05,24,0,tilt=0)],lights=LITE(B_,r=2.2),post=lambda im,t,s:fin(beams(im,s,tips(B_),k=.8),t,s),seed=22,hk=.7,rim=.26,blur=1.8,near=4.6)
 def quiet(a,t):   # move the springs on without drawing
     if a.ink or a.t is None:a.at(t);return
     while a.t<t-1e-6:a._go(1/30)
@@ -334,12 +347,12 @@ if __name__=='__main__':
     for n in sys.argv[4:]:
         t0=time.time();T=DU[n]
         try:
-            f=SH[n](T);N=round(T*FPS);m=0
+            G.mute=MUTE[SETS[n]];f=SH[n](T);N=round(T*FPS);m=0
             for i in range(N):
                 if (STEP>1 and i%STEP) or os.path.exists(f'{OUT}/{n}_{i:03d}.jpg'):
                     for a in f.acts:quiet(a,i/FPS)
                     continue
-                im=grade(f.frame(i/FPS));(gc.collect(),TRIM(0)) if m%12==0 else None;cv2.imwrite(f'{OUT}/{n}_{i:03d}.jpg',(im[...,::-1]*255).clip(0,255).astype(np.uint8),[1,97]);m+=1
+                im=grade(rain(f.frame(i/FPS),n,i/FPS,1,1),n);(gc.collect(),TRIM(0)) if m%12==0 else None;cv2.imwrite(f'{OUT}/{n}_{i:03d}.jpg',(im[...,::-1]*255).clip(0,255).astype(np.uint8),[1,97]);m+=1
             print(n,m,round((time.time()-t0)/max(1,m),2),flush=True)
         except Exception as e:
             import traceback;print(n,'ERR',traceback.format_exc()[-700:],flush=True)
