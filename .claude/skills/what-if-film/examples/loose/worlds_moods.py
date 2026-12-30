@@ -18,12 +18,11 @@ def sil(n,w_,h_,col,lit,seed,dens=.12,glow=0.):   # a far-off block of flats, a 
 def block(t,x0,x1,y,z,cl='FFFFFF',g=0.):quad(T_(t,cl,g),[(x0,y,0),(x1,y,0),(x1,y,z),(x0,y,z)],[(0,0),(round((x1-x0)/3)/4,0),(round((x1-x0)/3)/4,round(z/3)/5),(0,round(z/3)/5)])
 def vblock(t,x,y0,y1,z,cl='FFFFFF',g=0.):quad(T_(t,cl,g),[(x,y0,0),(x,y1,0),(x,y1,z),(x,y0,z)],[(0,0),(round(abs(y1-y0)/3)/4,0),(round(abs(y1-y0)/3)/4,round(z/3)/5),(0,round(z/3)/5)])
 poster=lambda:tex('want2',120,160,lambda c:(rr(c,3,3,114,154,'EDE8DC',0,5),words(c,'お尋ね者',60,18,22,'3A3A44'),c.drawCircle(60,78,32,fillp('FFFFFF')),c.drawCircle(60,78,32,strk(INKC,5)),[c.drawPath(ell(60+s*12,76,4,7),fillp(INKC)) for s in(-1,1)],c.drawPath(spline([(52,48),(46,34),(62,28),(74,38)],False),strk(INKC,5)),c.drawPath(ell(76,44,6,8),fillp(INKC)),words(c,'10億円',60,136,26,INKC)))
-def mayor():   # the mayor smiles at everybody
+def mayor():   # the mayor smiles at everybody: his own portrait, painted by mayorpic.py
     def f(c):
-        c.drawRect(skia.Rect.MakeWH(400,560),fillp('D9DDE6'));c.drawPath(poly([(0,560),(400,330),(400,560)]),fillp('B9BFCC'));c.drawPath(spline([(60,560),(80,440),(150,400),(250,400),(320,440),(340,560)]),fillp('343A48'));c.drawPath(poly([(170,398),(230,398),(214,470),(186,470)]),fillp('F4F4F8'));c.drawPath(poly([(192,410),(208,410),(214,500),(200,520),(186,500)]),fillp('B8283C'))
-        c.drawPath(spline([(118,220),(126,320),(160,384),(200,400),(240,384),(274,320),(282,220),(260,130),(200,104),(140,130)]),fillp('E9DDD2'));c.drawPath(spline([(210,400),(240,384),(274,320),(282,220),(262,140),(256,250),(236,340)]),fillp('C2B2AE'));c.drawPath(spline([(112,230),(110,150),(150,90),(220,76),(280,110),(292,230),(276,180),(250,140),(180,140),(130,170)]),fillp('E8EAF0'))
-        for s in(-1,1):c.drawPath(spline([(200+s*66,226),(200+s*46,212),(200+s*24,226)],False),strk(INKC,8));c.drawPath(spline([(200+s*74,190),(200+s*48,176),(200+s*24,186)],False),strk('A8AAB6',11))
-        c.drawPath(spline([(192,250),(186,282),(204,288)],False),strk('8A7A7C',6));m=spline([(142,312),(200,330),(258,312),(236,356),(200,366),(164,356)]);c.drawPath(m,fillp('FFFFFF'));c.drawPath(m,strk(INKC,6));[c.drawLine(158+i*14,320,160+i*13,356,strk('A8AAB6',2.5)) for i in range(7)];c.drawRect(skia.Rect.MakeLTRB(0,484,400,560),fillp('1C2230'));words(c,'安心の街',200,522,52,'FFFFFF');c.drawRect(skia.Rect.MakeWH(400,560),strk('1C2230',14))
+        c.drawRect(skia.Rect.MakeWH(400,560),fillp('E6E2DC'));[c.drawPath(poly([(200,250),(200+700*math.cos(a),250+700*math.sin(a)),(200+700*math.cos(a+.13),250+700*math.sin(a+.13))]),fillp('F3C9A4')) for a in np.arange(0,6.28,.2618)]
+        im=cv2.cvtColor(cv2.imread('tex/mayorface.png',-1),cv2.COLOR_BGRA2RGBA);c.save();c.clipRect(skia.Rect.MakeLTRB(0,0,400,492));c.drawImageRect(skia.Image.fromarray(im.copy(order='C'),colorType=skia.kRGBA_8888_ColorType),skia.Rect.MakeLTRB(130,90,730,828),skia.Rect.MakeLTRB(0,8,400,500),skia.SamplingOptions(skia.FilterMode.kLinear,skia.MipmapMode.kLinear),skia.Paint(AntiAlias=True));c.restore()
+        c.drawRect(skia.Rect.MakeLTRB(0,484,400,560),fillp('1C2230'));words(c,'安心の街',200,522,52,'FFFFFF');c.drawRect(skia.Rect.MakeWH(400,560),strk('1C2230',14))
     return tex('mayor',400,560,f)
 @world
 def kawa(w):   # RIVERSIDE, RAIN.  Slate and lead.  One lamp

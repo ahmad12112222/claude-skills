@@ -5,6 +5,8 @@ P3=dict(x=0.,y=0.,z=0.,turn=0.,hx=0.,hy=0.,hz=0.,hturn=0.,lean=0.,bend=0.,tw=0.,
 def ik3(S,T,a,b,pole):
     d=T-S;L=np.linalg.norm(d)+1e-9;k=max(1.,L/((a+b)*.997));a,b=a*k,b*k;L=min(L,(a+b)*.9999);u=d/np.linalg.norm(d);x=(a*a-b*b+L*L)/(2*L);h=math.sqrt(max(0,a*a-x*x));p=pole-u*(pole@u);p/=np.linalg.norm(p)+1e-9;return S+u*x+p*h,p,k
 def frame(d,p):d=d/(np.linalg.norm(d)+1e-9);p=p-d*(p@d);p/=np.linalg.norm(p)+1e-9;return np.stack([d,p,np.cross(d,p)],1)   # columns: along, bend side (+y), rest
+def grip_(R0,F2,u):   # hand whose knuckle line lies along the world direction u
+    z=np.asarray(R0).T@np.asarray(u,float);z=z/np.linalg.norm(z);x=F2[:,0]-z*(F2[:,0]@z);x/=np.linalg.norm(x);return np.stack([x,np.cross(z,x),z],1).astype(np.float32)
 class Body:
     def __init__(s,b):
         s.b=b;s.mir={}
@@ -30,7 +32,7 @@ class Body:
         for i,(n,sx) in enumerate((('l',-1),('r',1))):
             sh=mid+Rc@A(sx*b['sw']*.93*w,.004,H*.875-H*.38+q['shr']);h=A(q[n+'x'],q[n+'y'],q[n+'z']+hipz)+A(q['hx'],q['hy'],0);pol=Rc@A(sx*(.55+q[n+'e']),.75,-.55);E,pp,k=ik3(sh,h,b['Lu'],b['Ll'],pol);d1,d2=E-sh,h-E;s.__dict__.setdefault('arms',{})[n]=[(R0@z)*scale+root for z in(sh,E,h)];F1=frame(d1,pp);F2=frame(d2,pp);St=np.diag([k,1/math.sqrt(k),1/math.sqrt(k)]).astype(np.float32);M=dict(T,ua=(F1@St,sh),fa=(F2@St,E-F2@St@A(b['Lu'],0,0)));mir=np.linalg.det(F1)*sx<0;mir=(sx<0)
             for part in b['arm'][i]:add(part,M,mir=False)
-            Hf=F2@rx(sx*(72+q[n+'t']))@rz(-q[n+'f']);HM=Hf@np.diag([1,1,1. if sx>0 else -1]).astype(np.float32);add(s.hand(g[i]),dict(hand=(HM,h)));S[n]=(h,Hf);out[-1]['mir']=sx<0
+            Hf=F2@rx(sx*(72+q[n+'t']))@rz(-q[n+'f']);Hf=grip_(R0,F2,q[n+'G']) if q.get(n+'G') is not None else Hf;HM=Hf@np.diag([1,1,1. if sx>0 else -1]).astype(np.float32);add(s.hand(g[i]),dict(hand=(HM,h)));S[n]=(h,Hf);out[-1]['mir']=sx<0
             hj=hips+Rh@A(sx*b['hw']*.54*w,0,.012);fo=A(q[n+'ax'],q[n+'ay'],q[n+'az']);Rf=rz(q[n+'aw'])@rx(-q[n+'ap']);an=fo+A(0,0,.0)+Rf@A(0,0,.085*b['fk']);kn,pp,k=ik3(hj,an,b['Lt'],b['Ls'],Rf@A(sx*.10,-1,.0));F1=frame(kn-hj,-pp);F2=frame(an-kn,-pp);St=np.diag([k,1,1]).astype(np.float32);M=dict(T,th=(F1@St,hj),sh=(F2@St,kn-F2@St@A(b['Lt'],0,0)),foot=(Rf,an))
             for part in b['leg'][i]:add(part,M)
             for part in(b['footl'] if i==0 and 'footl' in b else b['foot']):add(part,M)

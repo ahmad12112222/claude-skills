@@ -16,12 +16,46 @@ def talk(k,a,b):
         e=r[i];return None if e<.10 else 'M' if e<.24 else 'AEOEAAOE'[int(t*10.5)%8]
     return g
 OUTFIT=dict(sh=('34304E','16122A'),tr=('5A6A9A','2E3660'))
+def sock(fk,sk):   # the foot that lost its shoe: a white sports sock, two red stripes, one toe out of the end
+    f=lambda p:U(.03,elp(p/fk,(0,.018,-.045),(.042,.054,.042)),elp(p/fk,(0,-.085,-.056),(.045,.088,.029)),cone(p/fk,(0,.012,-.03),(0,.012,.045),.040,.043))*fk
+    P=lambda g,lo,hi,st,c,ln:Part(g,tuple(np.array(lo)*fk),tuple(np.array(hi)*fk),st,['foot'],c,ln);bd=lambda z:(lambda p:np.maximum(f(p)-.0035,np.abs(p[:,2]/fk-z)*fk-.0075))
+    return [P(lambda p:np.maximum(f(p),-(p[:,2]/fk+.084)*fk),(-.08,-.20,-.10),(.08,.10,.14),.0050,('F6F3FC','A9A0C8'),1.2)]+[P(bd(z),(-.08,-.08,z-.03),(.08,.10,z+.03),.0045,('E2483E','8E2440'),.6) for z in(.004,.027)]+[P(lambda p:elp(p/fk,(.012,-.176,-.060),(.021,.024,.019))*fk,(-.03,-.22,-.10),(.05,-.13,-.02),.0035,sk,1.0)]
 def hero(K,F,G_=((0,*R2),),k=1.02,**o):   # black tee, one shoe
     a=Actor('inky',K,F,G_,stage=1,k=k,**OUTFIT,**o)
     at0=a.at;a.at=lambda t,dt=1/30:[dict(q,vivid=1) for q in at0(t,dt)]
-    if 'footl' not in a.b:
-        fk=a.b['fk'];so=Part(lambda p:U(.03,elp(p/fk,(0,.012,-.045),(.046,.056,.040)),elp(p/fk,(0,-.085,-.055),(.048,.082,.030)),cone(p/fk,(0,.010,-.03),(0,.010,.10),.043,.047))*fk,(-.08*fk,-.19*fk,-.10*fk),(.08*fk,.09*fk,.13*fk),.0050,['foot'],('F2604A','A02A48'),1.1);bd=Part(lambda p:np.maximum(cone(p/fk,(0,.010,-.03),(0,.010,.11),.046,.051),np.abs(p[:,2]/fk-.078)-.014)*fk,(-.08*fk,-.08*fk,.05*fk),(.08*fk,.09*fk,.11*fk),.0045,['foot'],('FFF2D8','B8A0B8'),.7);a.b['footl']=[so,bd]
+    if 'footl' not in a.b:a.b['footl']=sock(a.b['fk'],a.b['sk'])
     return a
+_TX=None
+def cab_(x,y,h=0.,turn=0,pitch=0,roll=0,sp=0):   # a proper city taxi: roof light, checks, mirrors, plates, a driver who has seen you
+    global _TX
+    if _TX is None:
+        mx=lambda a,b,k:-smin(-a,-b,k);cb=lambda p,g:mx(mx(bx(p,(0,.30,1.10),(.66+g,1.20+g,.38+g),.20),(p[:,1]+.80)*-.70+(p[:,2]-.95)*.71-g,.10),(p[:,1]-1.38)*.84+(p[:,2]-.95)*.54-g,.10)
+        def bd(p,g=0.):
+            o=smin(U(.10,bx(p,(0,.05,.56),(.84,2.12,.24),.20),bx(p,(0,-1.25,.72),(.70,.95,.17),.16),bx(p,(0,1.45,.72),(.72,.75,.18),.16)),cb(p,0),.10)
+            for w in(-1.30,1.32):o=-smin(-o,np.maximum(np.hypot(p[:,1]-w,p[:,2]-.34)-.42,.55-np.abs(p[:,0])),.02)
+            return o-g
+        P=lambda f,lo,hi,st,c,ln:Part(f,lo,hi,st,['x'],c,ln);S_=(-.98,-2.35,.2);E_=(.98,2.35,1.6);sg=lambda f:(lambda p:np.minimum(f(p*A(1,1,1)),f(p*A(-1,1,1))))
+        def chk(p):   # two rows of squares along the doors
+            z=p[:,2];q=.105;r=np.floor((z-.575)/.075);c=np.floor(p[:,1]/q+r);d=np.abs((p[:,1]/q+r)%1-.5)*q-.5*q+.002;on=(c%2==0);return np.maximum(np.maximum(bd(p,.012),np.maximum(np.abs(z-.650)-.075,np.maximum(np.abs(p[:,1]-.02)-.80,.6-np.abs(p[:,0])))),np.where(on,d,.02))
+        kk=('2A2440','120E22');ch=('E8E6F6','8C88B4')
+        _TX=[(P(chk,(-.98,-.95,.50),(.98,.95,.80),.012,kk,.0),None),(P(lambda p:np.maximum(np.maximum(bd(p,.010),np.abs(p[:,2]-.375)-.045),.5-np.abs(p[:,0])),S_,E_,.018,kk,.6),None),
+        (P(lambda p:bx(p,(0,.10,1.515),(.30,.10,.022),.012),(-.36,-.04,1.46),(.36,.24,1.56),.010,kk,.8),None),(P(lambda p:bx(p,(0,.10,1.60),(.255,.075,.075),.028),(-.32,-.02,1.50),(.32,.22,1.72),.009,('FFF7D0','FFD866'),1.1),'sign'),
+        (P(lambda p:bx(p,(0,.177,1.60),(.245,.004,.066),.003),(-.27,.16,1.51),(.27,.19,1.69),.006,('FFF7D0','FFD866'),.0),'back'),
+        (P(sg(lambda p:np.minimum(elp(p,(.90,-.74,1.0),(.075,.050,.060)),cone(p,(.66,-.70,.95),(.88,-.73,.98),.018,.016))),(-1.02,-.85,.90),(1.02,-.64,1.09),.010,('FFC82E','B8741E'),.9),None),
+        (P(sg(lambda p:np.minimum(bx(p,(.852,-.02,.80),(.016,.075,.013),.006),bx(p,(.845,.90,.80),(.016,.075,.013),.006))),(-.90,-.14,.75),(.90,1.02,.85),.007,ch,.5),None),
+        (P(lambda p:np.minimum(bx(p,(0,-2.325,.42),(.21,.012,.062),.006),bx(p,(0,2.355,.42),(.21,.012,.062),.006)),(-.26,-2.36,.34),(.26,2.39,.50),.010,('F4FAF0','A9BBB0'),.8),'plate'),
+        (P(lambda p:np.maximum(np.maximum(cb(p,.019),np.minimum(np.abs((p[:,1]+.95)*1.0-(p[:,0]*.35+.30)*1.)-.05,np.abs((p[:,1]+.95)-(p[:,0]*.35+.46))-.018)*.0-1.),np.maximum(np.abs(np.abs(p[:,0]*.8+(p[:,2]-1.17)*.9-.06)-.055)-.030,np.maximum(np.abs(p[:,2]-1.17)-.135,p[:,1]+.42))),(-.72,-1.02,.98),(.72,-.35,1.36),.010,('CFE4FF','9CC0F0'),.0),None),
+        (P(sg(lambda p:np.maximum(cb(p,.017),np.maximum(np.maximum(np.abs(p[:,1]*.75-(p[:,2]-1.17)*.9-.20)-.045,np.abs(p[:,2]-1.17)-.12),.5-p[:,0]))),(-.72,-.2,1.0),(.72,.7,1.34),.010,('CFE4FF','9CC0F0'),.0),None),
+        (P(lambda p:np.maximum(np.hypot((p[:,0]-.27)/.085,(p[:,2]-1.10)/.100)*.085-.085,np.maximum(cb(p,.018),p[:,1]+.45)),(.14,-1.0,.96),(.40,-.45,1.24),.009,('F2C8A8','BE8672'),.9),None),(P(lambda p:np.maximum(np.minimum(np.hypot((p[:,0]-.27)/.110,(p[:,2]-1.195)/.045)*.045-.045,np.minimum(np.hypot((p[:,0]-.27)/.085,(p[:,2]-1.155)/.016)*.016-.016,np.minimum(np.hypot(p[:,0]-.240,(p[:,2]-1.105)*.7)-.011,np.hypot(p[:,0]-.300,(p[:,2]-1.105)*.7)-.011))),np.maximum(cb(p,.023),p[:,1]+.42)),(.12,-1.0,1.04),(.42,-.40,1.27),.008,('2E3A6A','161C40'),.9),None),
+        (P(lambda p:np.maximum(np.maximum(np.abs(p[:,0]+.30)-.10,np.abs(p[:,2]-1.075)-.034),np.maximum(cb(p,.021),p[:,1]+.42)),(-.44,-1.0,1.01),(-.16,-.45,1.14),.009,('FF5A4A','D8323A'),.8),None)]
+        S=skia.Surface(520,190);c=S.getCanvas();c.clear(skia.Color(0,0,0,0));f=skia.Font(skia.Typeface('DejaVu Sans',skia.FontStyle.Bold()),118);w=f.measureText('TAXI');c.drawString('TAXI',260-w/2,137,f,fillp('1E1838'));_TX.append(S.toarray(colorType=skia.kRGBA_8888_ColorType).copy())
+        S=skia.Surface(430,140);c=S.getCanvas();c.clear(skia.Color(0,0,0,0));f=skia.Font(skia.Typeface('DejaVu Sans',skia.FontStyle.Bold()),84);w=f.measureText('19-87');c.drawString('19-87',215-w/2,102,f,fillp('1E5A46'));_TX.append(S.toarray(colorType=skia.kRGBA_8888_ColorType).copy())
+    out=auto(x,y,h,turn,pitch,roll,TAXI_,sp);R=(rz(turn)@ry(roll)@rx(pitch)).astype(np.float32);m=np.array([0,0,.8],np.float32);o=np.array([x,y,h+.8],np.float32)
+    for p,k in _TX[:-2]:
+        fc={'sign':(_TX[-2],(-.255,1.525,1.675,.06)),'back':(_TX[-2][:,::-1].copy(),(-.255,1.525,1.675,9.)),'plate':(_TX[-1],(-.21,.358,.482,0.))}.get(k);d=put(p,np.eye(3),np.zeros(3),1.,face=fc) if fc else put(p,np.eye(3),np.zeros(3),1.)
+        out.append(dict(d,v=((d['v']-m)@R.T+o).astype(np.float32),n=(d['n']@R.T).astype(np.float32),lines=[]))
+    return out
+TAXI_=[i for i,q in enumerate(PAL) if q[0]=='FFC82E'][0]
 class Brolly:   # the umbrella, alive.  pos(t) -> dict(x,y,z,turn,lean,pitch,k,sq,op,mo,ex,lid)
     def __init__(s,pos,talk=(),seed=0):s.pos=pos;s.talk=talk;s.v=None;Kasa(0,0,0);s.pz=None
     def __call__(s,t):
@@ -141,7 +175,7 @@ def m5(T):   # taxi
     B_=[chaser(n,x,30+y,V0+.1,i+3) for i,(n,x,y) in enumerate((('cop',2.4,2.9),('girl',.7,3.7),('chef',1.9,4.8),('sumo',.6,6.2),('nurse',2.7,6.4),('idol',1.5,7.6),('kit',.2,8.6)))]
     cy=30-V0*(hit+.25)
     def cs(t):u=E3_(t/.62);return -5.8+6.6*u
-    def props(t):return [auto(cs(t),cy,0,turn=90-10*S01(t/.6),roll=0,pitch=-3*math.exp(-abs(t-.55)*8),c=len(PAL)-1,sp=t*900)]
+    def props(t):return [cab_(cs(t),cy,0,turn=90-10*S01(t/.6),roll=0,pitch=-3*math.exp(-abs(t-.55)*8),sp=t*900)]
     def post(im,t,s):
         im=beams(im,s,tips(B_),k=.7)
         def f(c):feet(c,s,t,[a]+B_[:3]) if t<.26 else None;[splash(c,s,(cs(t)+.5+1.0*q,cy-.9,.05),t-.18-.05*q,2.4,12,q,.5) for q in range(3)]
@@ -218,7 +252,7 @@ def mc(T):   # it lands
     return LCam('W_roji',[a],jolt(C((0,(15.9,16.0,.55),(19.4,15.85,1.25),23,-4),(T,(16.3,16.0,.80),(19.3,15.85,1.08),27,3)),[(h,.24)]),props=lambda t:[br(t)],key=lambda t:((8.4,15.9,1.35),(21,15.9,1.75),22,24,(.62,.46,.28)),post=post,seed=12,hk=1.,rim=.30)
 @shot
 def md(T):   # nineteen eighty-seven
-    a=hero([(0,D(turn=-90,hp=2,lx=-.24,rx=.24,ly=-.22,ry=-.22,lz=.24,rz=.24,hx=0)),(.9,D(hx=-.42,hr=-14,ht=10),1.4),(2.5,D(hx=.40,hr=14,ht=-10),1.6)],[(0,'shock'),(1.0,'sus' if 'sus' in FACES_ else 'worry'),(1.7,'shock'),(2.7,'worry')],((0,'open','open'),),seed=13,air=P(20.0,16.35))
+    a=hero([(0,D(turn=-90,hp=2,lx=-.24,rx=.24,ly=-.22,ry=-.22,lz=.24,rz=.24,hx=0,law=-14,raw=14)),(.45,D(bend=-9,hp=-6,shr=.10,sq=1.03),2.4),(.95,D(bend=-6,hr=-8,ht=9,tw=-8,lz=.30,rz=.16),1.5),(1.75,D(bend=-10,hr=0,ht=0,tw=0,shr=.13,lz=.34,rz=.34),2.2),(2.5,D(bend=-3,hr=8,ht=-9,tw=8,shr=.05,lz=.14,rz=.28),1.6),(3.3,D(bend=5,hr=0,ht=0,hp=6),1.4)],[(0,'shock'),(1.0,'sus' if 'sus' in FACES_ else 'worry'),(1.7,'shock'),(2.7,'worry')],((0,'open','open'),),seed=13,air=P(20.0,16.35))
     def pos(t):
         hop=lambda a:.24*math.sin(math.pi*(t-a)/.22) if a<t<a+.22 else 0;z=hop(.42)+hop(1.05)+hop(1.42)+hop(2.72)+hop(3.3);sq=1+.10*math.sin(t*9)*math.exp(-(t%1.0)*2)+(.14 if z>.05 else -.06*(z==0 and t>.4));return D(x=Kx-.25,y=Ky,z=z,turn=-90+16*math.sin(t*2.6),lean=8*math.sin(t*4.1),pitch=-9+3*math.sin(t*5),sq=sq,lid=1-S01((t-.12)/.10) if t<1.9 else (.45 if 2.0<t<2.5 else 0.),ex=[0,-.9,.9,0][int(t*1.6)%4],mo=.3,wag=.15*math.sin(t*3),op=1.+.10*math.sin(t*8))
     br=Brolly(pos,[(.30,talk('kasa',.16,2.12)),(2.28,talk('kasa',2.72,4.36))])

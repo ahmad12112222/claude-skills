@@ -67,4 +67,17 @@ VO1=[(A('o1',.35),'nar1',.40,2.72),(A('o2',.12),'nar1',3.62,6.52),(A('o3',.35),'
 (A('y1',.35),'nar3',0,1.08),(A('y1',1.75),'nar3',1.98,3.80),(A('y2',.25),'nar3',4.92,6.48),(A('y3',.32),'nar3',9.18,10.62),(A('y4',.15),'mayor2',.16,1.85),(A('y5',.12),'inky2',.40,1.12),(A('y6',.12),'mayor2',3.36,4.86),(A('r0',.25),'nar3',11.56,15.0),(A('r1',.2),'nar3',15.96,18.24),(A('r1',2.6),'nar3',18.62,20.12),(A('r2',.10),'nar3',20.62,21.96),(A('r2',1.75),'nar3',22.54,24.0),(A('r3',.85),'mayor2',6.06,8.36),(A('r3',3.25),'mayor2',8.81,10.44),(A('r4',.10),'inky2',2.10,3.44),(A('r5',.25),'nar3',25.10,26.92),(A('r6',.25),'nar3',27.42,28.88)]
 '''
 i=cs.index("VO=[");cs=cs[:i]+NEW+cs[i:].replace("\nvo=np.zeros(N)","\nVO=VO1+VO\n_C={}\ndef snug(t,f_,a,b):   # widen each cut until it really starts and ends in silence\n    if f_ not in _C:_C[f_]=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'vo4/{f_}.mp3','-ac','1','-ar','16000','-f','f32le','-'],capture_output=True).stdout,np.float32)\n    x=_C[f_];q=lambda s:float(np.sqrt((x[max(0,int(s*16000)):int(s*16000)+240]**2).mean()+1e-12));a0,b0=a,b\n    while a>.01 and a0-a<.34 and (q(a)>.004 or q(a-.03)>.004):a-=.01\n    while b-b0<.34 and b<len(x)/16000-.02 and (q(b)>.006 or q(b+.03)>.006):b+=.01\n    a=max(0,a-.015);print(f_,round(a0,2),'->',round(a,2),'|',round(b0,2),'->',round(b+.01,2));return (max(0.,t-(a0-a)),f_,a,b+.01)\nVO=[snug(*q) if q[1] in('nar1','nar2','nar3','mayor2','inky2','slit','nar','gran') else q for q in VO]\n_e=-9\nfor t,f_,a_,b_ in sorted(VO):\n    if t<_e-.02:print('OVERLAP',f_,a_,round(_e-t,2))\n    _e=t+b_-a_\nvo=np.zeros(N)",1)
+a="a*=.135/np.sqrt((a[np.abs(a)>.02]**2).mean());p=int(t*sr)";assert cs.count(a)==1
+cs=cs.replace(a,"a=level(a) if f_=='nar1' and 13.3<s_<13.8 else a;a*=.135/np.sqrt((a[np.abs(a)>.02]**2).mean());p=int(t*sr)")
+a="vo=np.zeros(N);W={}";assert cs.count(a)==1
+cs=cs.replace(a,"""def level(a):   # ride the fader: the end of the line is as loud as the start
+    w=int(.11*sr);e=np.sqrt(np.convolve(a*a,np.ones(w)/w,'same'))+1e-6;pk=np.percentile(e,92);g=np.clip(pk/e,1,7.5)**.86;g=np.where(e<pk*.035,np.minimum(g,2.),g);k=int(.05*sr);g=np.convolve(g,np.ones(k)/k,'same');return a*g
+vo=np.zeros(N);W={}""")
+a="duck=1/(1+e*24)";assert cs.count(a)==1
+cs=cs.replace(a,"""duck=1/(1+e*24)
+if 1:   # from the take-off to the billboard the music holds steady under the voices
+    ta,tb=A('mi',.62),E_('mm');u=np.arange(N)/sr;m_=np.clip((u-ta)/.25,0,1)*np.clip((tb+.4-u)/.4,0,1);soft=np.convolve(np.pad(1/(1+e*3.2),(6615,6615),'edge'),np.ones(13230)/13230,'same')[6615:-6615][:N];duck=duck*(1-m_)+soft*m_
+    for i,(x,q) in enumerate(zip(np.arange(A('mj'),E_('mm')-.2,1.36),([45,52,57,64],[41,48,57,60],[48,55,60,64],[43,50,59,62])*3)):[add((np.sin(2*np.pi*n(f)*B(1.7)+.6*np.sin(2*np.pi*n(f)*B(1.7)))+.4*np.sin(2*np.pi*n(f)*1.004*2*B(1.7)))*np.minimum(1,B(1.7)*5)*np.minimum(1,(1.7-B(1.7))*3),x,.030 if x<A('mm')-.1 else .020,mu) for f in q]
+    air(A('mj'),E_('mm'),.05,150,1500)
+    wv=mu[int(ta*sr):int(tb*sr)];w_=int(.45*sr);en=np.sqrt(np.convolve(wv*wv,np.ones(w_)/w_,'same'))+1e-6;tg=np.percentile(en,70);mu[int(ta*sr):int(tb*sr)]=wv*np.clip(tg/en,.7,2.6)**.8*(1+.95*np.clip((np.arange(len(wv))/sr)/.4,0,1)*np.clip((len(wv)/sr-np.arange(len(wv))/sr-2.2)/.8,.25,1))""")
 exec(compile(cs,'partsound','exec'))

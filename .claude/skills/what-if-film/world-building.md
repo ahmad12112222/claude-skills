@@ -42,3 +42,16 @@ A street or skyline made of one box repeated reads as dead. `worlds_town.py` has
 ## Moon and flying
 - Use the cratered moon from the jump film (`moon_sky.py`, saved as `tex/moon.npy`), with a blue glow and a thin ring.
 - Someone hanging from something is a pendulum: `flyphys.py`. Body and legs swing late, flaps kick, the camera follows with a small lag.
+
+## Checks the user's first review asked for (do these before sending)
+- Anything held goes through the closed fist, never the wrist: `inhand()` in `part1.py` turns the hand so the stick lies along the knuckle line (`rG` in `pose3.py`). Keep the stick beside the head from the camera's side, never across the face.
+- Putting something down: the hand travels with it, it stands where it was let go, and only then does the hand leave.
+- Seated or crouching: soles flat on the ground, both feet pointing the same way (`FLAT`). Look at every pair of feet at full size.
+- An arm that reaches across must not come back through its owner's own body. Bring it back on its own side.
+- A crowd looks at the person it is there for: `watch(people, where)`.
+- Posters, banners and billboards of a character are painted from that character (`mayorpic.py`), never a generic face.
+- Look behind the hero in every reverse shot. The street has to carry on to something (arch, town hall, skyline).
+- A leaning body keeps its hips over its feet. Sliding only the hips sideways looks broken.
+- One shoe missing: the other foot is a clear white sock with stripes and a toe through it, or it reads as a wrong shoe.
+- Voices: check each line's level from start to end, not only its average; lift lines that die away (`level()`). Music dips under a voice, it never drops out.
+- Bodies are cached in `bodies/`. Delete the character's file after changing how they are built.

@@ -117,8 +117,8 @@ def trunk(b,cols,line,grow=.010,hem=-.10,fold=.005,lines=(),neck=.0,face=None):
     def w(p):
         z=p[:,2]/H;a=np.clip((z-.18)/.42,0,1);a=a*a*(3-2*a);return np.stack([1-a,a],-1).astype(np.float32)
     x=sw+.10+b['belly']*.3;return Part(f,(-x,-.26-b['belly'],hem-.02),(x,.24,H*1.15),.0058,['hips','chest'],cols,line,L,face=face,w=w)
-def pelvis(b,cols,line):
-    f=trunkf(b,.004,-.13,-1.);return Part(lambda p:np.maximum(f(p),p[:,2]+.052),(-.30,-.24-b['belly'],-.16),(.30,.22,.12),.009,['hips'],cols,line)
+def pelvis(b,cols,line,top=-.052):
+    f=trunkf(b,.004 if top<0 else .013,-.13,-1.);return Part(lambda p:np.maximum(f(p),p[:,2]-top),(-.30,-.24-b['belly'],-.16),(.30,.22,.12),.009 if top<0 else .0065,['hips'],cols,line)
 def neckp(b,cols,line,r=.054,name_=''):
     H=b['H'];n=b['neck']
     if name_!='inky':   # slim, leaning forward, tucked up behind the jaw so no lump shows beside it
