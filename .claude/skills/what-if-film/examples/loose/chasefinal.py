@@ -15,5 +15,5 @@ for k in('m4','m5','m6','m7','m8'):
     for j,(dx,w) in enumerate(((60,70),(260,260),(720,620))):L[s-3+j]=os.path.abspath(whip(L[s-3+j],dx,w))
     for j,(dx,w) in enumerate(((-620,560),(-200,220),(-45,60))):L[s+j]=os.path.abspath(whip(L[s+j],dx,w))
 open('cl.txt','w').write('\n'.join(f"file '{p}'\nduration {1/30:.6f}" for p in L));O='/home/user/videos/first_rescue_test.mp4'
-subprocess.run(f'ffmpeg -v error -y -r 30 -f concat -safe 0 -i cl.txt -i chase.wav -vf "fps=30,format=yuv420p" -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 192k -af loudnorm=I=-15:TP=-1.5 -ar 44100 -movflags +faststart -shortest {O}',shell=True)
+subprocess.run(f'ffmpeg -v error -y -r 30 -f concat -safe 0 -i cl.txt -i chase.wav -vf "fps=30,format=yuv420p" -c:v libx264 -preset medium -crf 22 -maxrate 14M -bufsize 24M -c:a aac -b:a 192k -af loudnorm=I=-15:TP=-1.5 -ar 44100 -movflags +faststart -shortest {O}',shell=True)
 D,K=st(O);print('frames',len(K),'very dark',sum(k<8 for k in K),'still',int((D<.12).sum()),'median',round(float(np.median(D)),2),'mean',round(float(D.mean()),2));print('cuts',cuts,'\nspikes off cuts',[i+1 for i,d in enumerate(D) if d>45 and i+1 not in cuts]);print(os.path.getsize(O)//10**6,'MB')

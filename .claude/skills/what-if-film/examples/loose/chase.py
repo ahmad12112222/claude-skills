@@ -144,7 +144,7 @@ def m5(T):   # taxi
     def props(t):return [auto(cs(t),cy,0,turn=90-10*S01(t/.6),roll=0,pitch=-3*math.exp(-abs(t-.55)*8),c=len(PAL)-1,sp=t*900)]
     def post(im,t,s):
         im=beams(im,s,tips(B_),k=.7)
-        def f(c):feet(c,s,t,[a]+B_[:3]);[splash(c,s,(cs(t)+.5+1.0*q,cy-.9,.05),t-.18-.05*q,2.4,12,q,.5) for q in range(3)]
+        def f(c):feet(c,s,t,[a]+B_[:3]) if t<.26 else None;[splash(c,s,(cs(t)+.5+1.0*q,cy-.9,.05),t-.18-.05*q,2.4,12,q,.5) for q in range(3)]
         return fin(over(im,f),t,s)
     return LCam('W_parking',[a]+B_,jolt(lambda t:(np.array([-4.3+.5*t,30-V0*t*.93-1.7,.95]),np.array([1.0,30-V0*t-.1+.5*t,1.12]),23.,-3+4*t),[(hit,.10)]),props=props,lights=lambda t:LITE(B_)(t)+[(cs(t)+3.4,cy,.5,2.2,'FFF0C0')],post=post,seed=5,hk=1.4,rim=.24,blur=1.5,near=8.)
 @shot
@@ -306,15 +306,15 @@ def mk(T):   # through somebody's advert
         return vig(hot(over(im,f),k=.7),.25)
     def props(t):
         o=[br(t)]
-        if t<hit:o.append([sheet_(sy)])
-        else:o.append([torn_(sy)])
+        if .43<t<hit:o.append([sheet_(sy)])
+        elif t>=hit:o.append([torn_(sy)])
         return o
     return LCam('W_yane',[a],jolt(cam,[(hit,.20)]),props=props,post=post,seed=20,hk=1.6,rim=.32)
 _SH={}
 def _wall(hole):
     import worlds_chase as WC;n,m=60,40;x=np.linspace(-7.5,7.5,n);z=np.linspace(26.2,36.8,m);X,Z=np.meshgrid(x,z);v=np.stack([X,np.zeros_like(X),Z],-1).reshape(-1,3).astype(np.float32);i,j=np.meshgrid(np.arange(m-1),np.arange(n-1),indexing='ij');i,j=i.ravel(),j.ravel();f=np.r_[np.c_[i*n+j,i*n+j+1,(i+1)*n+j+1],np.c_[i*n+j,(i+1)*n+j+1,(i+1)*n+j]]
     if hole:c=v[f].mean(1);a=np.arctan2(c[:,2]-32.2,c[:,0]+.5);r=np.hypot((c[:,0]+.5)*.9,c[:,2]-32.2);f=f[r>1.9+.55*np.sin(a*7)+.35*np.sin(a*13+1)]
-    f=np.r_[f,f[:,::-1]+len(v)];v2=v+np.array([0,.05,0],np.float32);nn=np.r_[np.tile([0,-1,0],(len(v),1)),np.tile([0,1,0],(len(v),1))].astype(np.float32);p=raw(np.r_[v,v2],nn,f,['x'],('FFF6DC','C8A8C8'),1.2);p.face='p';S=skia.Surface(1500,1060);c=S.getCanvas();c.clear(skia.Color4f(1,.96,.86,1));cx,cy=750,470
+    f=np.r_[f,f[:,::-1]+len(v)];v2=v+np.array([0,.05,0],np.float32);nn=np.r_[np.tile([0,-1,0],(len(v),1)),np.tile([0,1,0],(len(v),1))].astype(np.float32);p=raw(np.r_[v,v2],nn,f,['x'],('FFF6DC','C8A8C8'),1.2);p.face='p';S=skia.Surface(3750,2650);c=S.getCanvas();c.scale(2.5,2.5);c.clear(skia.Color4f(1,.96,.86,1));cx,cy=750,470
     [c.drawPath(poly([(cx,cy),(cx+1500*math.cos(a),cy+1500*math.sin(a)),(cx+1500*math.cos(a+.13),cy+1500*math.sin(a+.13))]),fillp('FFD23E')) for a in np.linspace(0,6.283,24,endpoint=False)];c.drawCircle(cx,cy,290,fillp('FF4A7A'));c.drawCircle(cx,cy,290,strk('17112A',16));WC.words(c,'元気モリモリ',750,120,130,'FFFFFF',ol='17112A');WC.words(c,'まんぷくラーメン',750,930,150,'E8203A',ol='FFFFFF');c.drawPath(poly([(530,440),(970,440),(880,640),(620,640)]),fillp('F6F2FF'));c.drawPath(poly([(530,440),(970,440),(880,640),(620,640)]),strk('17112A',14));[c.drawPath(spline([(600+i*70,430),(585+i*70,360),(615+i*70,300),(600+i*70,240)],False),strk('FFFFFF',18)) for i in range(5)]
     return p,(grab(S),(-7.5,26.2,36.8,.02))
 def sheet_(y,h=0):
@@ -324,7 +324,7 @@ torn_=lambda y:sheet_(y,1)
 @shot
 def ml(T):   # it can't steer
     e=np.array([4.,-16.,7.]);d=np.array([-.10,1,.44]);d/=np.linalg.norm(d);c0=e+d*58;ux=np.array([1,.1,0.]);uz=np.array([0,-.4,.92])
-    def pt(t):w=t/T;x=11-22*w;r=2.3;return c0+ux*(x+r*math.sin(w*19))+uz*(1.4*math.sin(w*7)+r*math.cos(w*19)-1.6-.8)
+    def pt(t):w=t/T;x=7.6-18.6*w;r=2.3;return c0+ux*(x+r*math.sin(w*19))+uz*(1.4*math.sin(w*7)+r*math.cos(w*19)-1.6-.8)
     a=hang(lambda t:pt(t)[0],lambda t:pt(t)[1],lambda t:pt(t)[2],sw=2.2,seed=21,k=1.9,turn=20);br=Brolly(over_hand(a,lambda t:D(turn=30*math.sin(t*6),lean=38*math.sin(t*7.3),pitch=10*math.sin(t*9),k=2.1,sq=1.1,op=1.08+.08*math.sin(t*20),mo=1.5,wag=.6*math.sin(t*14),lid=0)))
     def post(im,t,s):   # a wobbly trail of where they have been
         def f(c):

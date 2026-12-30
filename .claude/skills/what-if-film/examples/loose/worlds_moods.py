@@ -152,7 +152,7 @@ def kosaten(w):   # THE GREAT CROSSING.  Ink black and chalk white, and the mayo
         r=math.radians(a);u=np.array([math.cos(r),math.sin(r)]);v=np.array([-u[1],u[0]])
         for t in np.arange(-R0*(1.32 if a%90 else 1.),R0*(1.32 if a%90 else 1.)+.1,1.05):
             if a%90==0 and 0:continue
-            if a%90 and abs(t)<2.6 or a==90 and abs(t)<2.2:continue
+            if a%90 and abs(t)<5.6 or a==90 and abs(t)<2.35:continue
             q=[C0+u*(t-.27)-v*2.,C0+u*(t+.27)-v*2.,C0+u*(t+.27)+v*2.,C0+u*(t-.27)+v*2.];wh(q)
     for sx in(-1,1):
         for sy in(-1,1):
