@@ -224,7 +224,7 @@ class Person(Side2):
         elif zeph:   # metal clasps, chest pocket with a barometer, satchel strap
             me=mat(name+'cl','C9CEDC','5E6488',None)
             for y in(-.015,-.075):sheet(lambda t:(-.034,.034),y-.0075,y+.0075,.0150,me,L*.8);sheet(lambda t:(-.007,.007),y-.011,y+.011,.0180,mat(name+'c2%d'%(y*1e3),'8A4A2E','4A2634',None),L*.6)
-            n=18;strip([(.150-.276*i/n,.292-.320*i/n,-.76,.65) for i in range(n+1)],.0125,.0230,mat(name+'st','8A4A2E','4A2634',None),L)
+            n=18;strip([(.140-.266*i/n,.282-.310*i/n,-.76,.65) for i in range(n+1)],.0125,.0230,mat(name+'st','8A4A2E','4A2634',None),L)
             c=V(on(.062,.190,.030));gp=lambda r_,z,m,ln=0:ad(([tuple(c+V((r_*cs(k*tau/32),r_*sn(k*tau/32),z))) for k in range(32)],[tuple(range(32))]),m,ln)
             v=[tuple(c+V((r_*cs(k*tau/32),r_*sn(k*tau/32),z))) for r_,z in((.030,-.012),(.030,.0),(.025,.004)) for k in range(32)];ad((v,[(i*32+k,i*32+(k+1)%32,(i+1)*32+(k+1)%32,(i+1)*32+k) for i in range(2) for k in range(32)]),mat(name+'br','E8B04A','8E5440',None),L);gp(.0252,.0042,flat(name+'fc','F4EEDC'));
             for k in range(8):a=k*tau/8;ad(([tuple(c+V((cs(a)*q-sn(a)*w,sn(a)*q+cs(a)*w,.0052))) for q,w in((.018,-.0010),(.022,-.0010),(.022,.0010),(.018,.0010))],[(0,1,2,3)]),ink,0)

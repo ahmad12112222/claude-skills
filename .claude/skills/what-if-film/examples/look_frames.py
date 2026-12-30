@@ -76,7 +76,7 @@ if SHOT[:2]=='f_':
     bt=[(1.9,6.0),(1.35,4.5),(1.95,4.4),(1.2,2.7),(1.75,2.6),(.9,.35)];
     for w,y,c in((.17,15.0,'7FC8F0'),(.07,14.9,'FFFFFF')):
         for (x0,z0),(x1,z1) in zip(bt,bt[1:]):ns(obj('bt',[(x0-w,y,z0),(x0+w,y,z0),(x1+w*.8,y,z1),(x1-w*.8,y,z1)],[(0,1,2,3)],flat('bt',c)))
-    side(w_,(0,0,0),-18,lw=.95,face=dict(mood=1.5,vis='E',by=.5));camat((.1,-9,1.10),(.1,0,.93),1.98);M.update(foc=.35,rain=70,dust=.2,shaft=0,hz=('3A4688','4A5298'));near=9
+    side(w_,(0,0,0),-18,lw=.95,face=dict(mood=1.5,vis='E',by=.5));camat((.1,-9,1.12),(.1,0,1.01),2.24);M.update(foc=.35,rain=70,dust=.2,shaft=0,hz=('3A4688','4A5298'));near=9
 if SHOT=='fire':
     def arm(P,yaw):f=rot(yaw);P['hand.R']=f@V((-.10,-.50,.92));P['handD.R']=f@V((.10,-1,-.02)).normalized();P['pole.R']=f@V((-1,.2,-.2));P['chestR']=(yaw+16,8,0);P['headR']=(yaw-10,4,0)
     k_=side('KILN',(-3.0,.2,0),74,lw=1.0,fix=arm);inkyset('stand',-40,'deadpan',lw=.9,px=1.15,wind=(3.4,.4,.7),drop='FF8A2E',sw_=((-10,0),(-16,0)))
