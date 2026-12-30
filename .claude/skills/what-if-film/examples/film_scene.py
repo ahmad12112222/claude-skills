@@ -131,7 +131,7 @@ for o in globals().get('HOT',[]):o.color=(1,0,0,1)
 HID=[o for o in C.objects if o.type=='MESH' and o.material_slots and o.material_slots[0].material==SHADOW]
 frames_=range(N_) if FR=='all' else eval(FR);act(0,0);bpy.context.view_layer.update();GR=grid(near)
 import json
-import intro_mix as mixa
+import intro_mix as mixa,ink_shine as shine   # SHINE=0 off, 1 clean glow, 2 glossy (his permanent look), 3 full shine for power moments
 def shinemat():   # camera-side normal of Inky only: red = right, green = up, blue = 1 head, .66 hair, .33 body and clothes
     m=bpy.data.materials.new('shn');m.use_nodes=True;n=m.node_tree.nodes;n.clear();L=m.node_tree.links.new;N=n.new
     g=N('ShaderNodeNewGeometry');v=N('ShaderNodeVectorTransform');v.vector_type='NORMAL';v.convert_from='WORLD';v.convert_to='CAMERA';L(g.outputs['Normal'],v.inputs[0]);sp=N('ShaderNodeSeparateXYZ');L(v.outputs[0],sp.inputs[0]);i=N('ShaderNodeObjectInfo');c=N('ShaderNodeCombineColor')
@@ -161,5 +161,5 @@ for i in frames_:
     for m in md:m.show_render=False
     VL.material_override=clay;L_=exr('l',2);VL.material_override=face_;L_[...,1:]=exr('n',2)[...,1:];VL.material_override=SHN;X_=exr('x',2);VL.material_override=None
     for m in md:m.show_render=True
-    f_=f'{out}/tmp_{PID}.npz';np.savez(f_,flat=F_,d=D[...,:2],l=L_,x=X_,meta=np.array(meta,dtype=object));os.environ.get('KEEP') and np.savez(dst[:-4]+'_raw.npz',flat=F_,d=D[...,:2],l=L_,x=X_,meta=np.array(meta,dtype=object));mixa.paint(f_,dst+f'.{PID}.png');os.replace(dst+f'.{PID}.png',dst);print('F',NAME,i,round(time.time()-t0,1),flush=True)
+    f_=f'{out}/tmp_{PID}.npz';np.savez(f_,flat=F_,d=D[...,:2],l=L_,x=X_,meta=np.array(meta,dtype=object));os.environ.get('KEEP') and np.savez(dst[:-4]+'_raw.npz',flat=F_,d=D[...,:2],l=L_,x=X_,meta=np.array(meta,dtype=object));mixa.paint(f_,dst+f'.{PID}.png');SH_=int(os.environ.get('SHINE','2'));o_=np.asarray(Image.open(dst+f'.{PID}.png').convert('RGB')).astype(np.float32)/255 if SH_ and X_[...,2].max()>.1 else None;o_ is not None and Image.fromarray((shine.shine(o_,X_.astype(np.float32),np.clip((D[...,1].astype(np.float32)-.2)/.25,0,1),SH_,dim={1:.10,2:.18,3:.30}[SH_])*255+.5).astype('u1')).save(dst+f'.{PID}.png');os.replace(dst+f'.{PID}.png',dst);print('F',NAME,i,round(time.time()-t0,1),flush=True)
 print('DONE',NAME)

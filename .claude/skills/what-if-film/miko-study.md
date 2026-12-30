@@ -149,3 +149,5 @@ Shots in `look_frames.py`: `sc_front` (Kingswell High), `sc_gym`, `sc_canteen`, 
 ## Why the hero looks bright and shiny
 
 His white is a pale lilac grey (about DEDBEB), not pure white. The shine comes from: a bright rim just inside the ink line on the lit side, a second lighter shadow tone hugging the far edge, a glow line outside the outline, a glossy tube highlight on the hair, and darker saturated scenery behind. `ink_shine.py` adds this to Inky (levels 1 clean glow, 2 glossy, 3 full shine) from the extra `x` pass in `film_scene.py` (run it with KEEP=1). White light only: the user disliked a yellow bounce, and dislikes stray dots.
+
+**Decided:** level 2, Glossy, is Inky's permanent finish in every film. It is on by default in `film_scene.py`; `SHINE=3` is only for moments when he uses his power, `SHINE=0` turns it off.
