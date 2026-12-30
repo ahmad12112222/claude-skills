@@ -137,7 +137,7 @@ class Person(Side2):
             if p[1]=='neck' and p[0].data.materials[0].name.startswith(name+'nk'):
                 p[0].data.materials[0]=skn
                 for q in p[0].data.vertices:q.co.x*=C_.get('neck_w',1);q.co.z*=C_.get('neck_w',1)
-        if who!='HUSH':
+        if who!='HUSH' and not C_.get('noear'):
             for x in(1,-1):
                 X=A(.118,0 if x>0 else math.pi).x-x*.001;v,f=sph(1,24,16);v=[(X+x*(p[0]*x*.0085+.0045+.010*max(0,-p[2])),.118+p[1]*.0315*(1.0 if p[1]>0 else .92)+.004*-p[2],-.016+p[2]*(.0195 if p[1]>-.2 else .0195+.012*(p[1]+.2))-.006*p[1]) for p in v];add((v,f),skn,L*1.1)
                 for pts,w in(([(.137,.000),(.146,-.012),(.143,-.027),(.126,-.032),(.108,-.022)],.0011),([(.130,-.006),(.136,-.017),(.124,-.022),(.112,-.013)],.0014)):
@@ -197,6 +197,7 @@ class Person(Side2):
         if who=='SAMI':
             for p in s.parts:
                 if p[1]=='chest' and len(p[0].data.vertices)==6:p[0].data.materials[0]=M['coat']
+        x_=getattr(s,'ex_'+who,None);x_ and x_(ad,on,sheet,strip,L,name)
         if C_['out']!='coat':return
         for p in s.parts:   # flare the skirt of the coat so the legs stay inside it
             if p[1]=='hips' and len(p[0].data.vertices)==195:

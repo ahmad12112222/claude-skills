@@ -138,3 +138,10 @@ Never use plain boxes with random lit squares. `examples/buildings.py` has nine 
 - One side lit, one side in shade; ink lines on the edges; thin haze so far buildings fade without turning everything blue (`haze` .36-.40).
 - Time of day by env `CITYTIME=night|sunset|day` (day not looked at yet). `OLDCITY=1` gives the old city for comparison.
 - Preview shots in `look_frames.py`: `c_roof`, `c_air`, `c_dusk` (needs `CITYTIME=sunset`). No floating specks in city views (`specks=0`).
+
+## School set (`examples/school.py`, people in `examples/peers.py`)
+
+Shots in `look_frames.py`: `sc_front` (Kingswell High), `sc_gym`, `sc_canteen`, `sc_cast` / `sc_castg` (line-up, PE kit), `sc_h0` / `sc_h1` (faces). Pupils Milo, Ayo, Lei, Dev, Noor, Tank, Ines, Theo (add `_g` for PE kit), Coach Bea, Mr Pott the cook.
+- Hair comes from `style=` in the cast entry: crop, puffs, bob, quiff, hijab, buzz, pony, locs, cap, chef. Use these for new people, but change colours, face and build.
+- Children: bigger head for the body (`hs` x1.25), shorter lower face, wider cheeks, small nose, soft eye sockets.
+- Rooms: two wall colours, patterned floor, windows with a view, things people use (scoreboard, bunting, menu, trays with real food), sun patches, and a small story in every frame.

@@ -165,11 +165,13 @@ if SHOT=='white':
     for a in(-.28,.24):
         for b in(1.92,2.42):box('lg',(x+a,b,0),(x+a+.05,b+.05,.52),cm,.015)
     camat((.9,-13,2.0),(.75,0,1.35),8.6);M.update(foc=0,dust=0,shaft=0,hz=('F0ECF8','D8D2EA'),fog='F0ECF8');near=14
+if SHOT[:3]=='sc_':
+    import peers;exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'school.py')).read())
 # ---------------------------------------------------------------- render
 j=_src.index(LN_+' passes');exec(_src[j:_src.index("if __name__=='__main__':",j)])
 for o in C.objects:o.color=(0,0,0,1)
 if h:
-    for n in {p[0].name for p in h.parts}|{o[0].name for o in sc}:bpy.data.objects[n].color=(1,0,0,1)
+    for n in {p[0].name for p in h.parts}|{o[0].name for o in (sc or [])}:bpy.data.objects[n].color=(1,0,0,1)
 for e in A_E+([globals()['e']] if SHOT=='sunset' else []):
     for p in e.parts:p[0].color=(1,0,0,1)
 for o in C.objects:
