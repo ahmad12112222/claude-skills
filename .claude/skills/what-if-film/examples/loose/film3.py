@@ -155,7 +155,7 @@ def b2(T):   # wheel, brake, spray
     return Shot('n_wide',[],lambda t:lerp([(0,1.7,760,760,3),(st,1.72,930,760,-1),(T,1.62,930,750,-2)])(t),props=c,post=lambda im,t,s:splash(im,t,s,(-1.9,-1.1,.0),.05,9,1.3),seed=13,hk=1.6)
 @shot
 def b3(T):   # Crane steps out, coat swinging
-    a=Actor('crane',[(0,D(turn=110,bend=16)),(.50,D(turn=46,bend=-3,tw=-8,lx=-.30,ly=-.06,lz=.22,rx=.42,ry=-.20,rz=.56,hp=-5,lean=2,hz=0,lax=-.17,rax=.15,law=-26),1.3),(.86,D(rx=.16,ry=-.24,rz=.40,tw=6,ht=8),1.2),(1.20,D(rx=.30,ry=-.34,rz=.62,ht=-6,hr=-6,rf=-20),1.4)],[(0,'smirk'),(1.15,D(n='smirk',mo=.5,teeth=1))],((0,'fist','relax'),(.46,'fist','open'),(.86,'fist','fist'),(1.18,'fist','open')),walk=lambda t:D(ph=t*1.8+.2,step=.42) if t<.48 else None,air=lambda p,t:dict(p,x=-2.3+min(t,.48)*2.2,y=6.6-min(t,.48)*.8),seed=14)
+    a=Actor('crane',[(0,D(turn=110,bend=16)),(.50,D(turn=46,bend=-3,tw=-8,lx=-.30,ly=-.06,lz=.22,rx=.42,ry=-.20,rz=.56,hp=-5,lean=2,hz=0,lax=-.17,rax=.15,law=-26),1.3),(.86,D(rx=.16,ry=-.24,rz=.40,tw=6,ht=8),1.2),(1.20,D(rx=.30,ry=-.34,rz=.62,ht=-6,hr=-6,rf=-20),1.4)],[(0,'smirk'),(1.15,D(n='smirk',mo=.5,teeth=1))],((0,'fist','relax'),(.46,'fist','open'),(.86,'fist','fist'),(1.18,'fist','open')),walk=lambda t:D(ph=t*1.8+.2,step=.42) if t<.48 else None,air=lambda p,t:dict(p,x=-1.35+min(t,.48)*1.5,y=5.75-min(t,.48)*.5),seed=14)
     return Shot('n_left',[a],L=(.75,-.75,.62),cam=lambda t:lerp([(0,1.5,960,640,-1.6),(.46,1.8,960,700,0),(T,2.5,960,650,1.2)])(t),blur=2.2,trk=0,par=.25,props=lambda t:car(-3.9,7.6,72,wheel=0),seed=14,hk=1.3)
 @shot
 def b4(T):   # close on him
@@ -164,7 +164,7 @@ def b4(T):   # close on him
 @shot
 def b5(T):   # Inky is not impressed
     a=Actor('inky',[(0,D(turn=82,hp=-3)),(.10,D(ht=-34,hr=4),1.4),(.48,D(ht=14,hr=-9,lean=-4,shr=.02),1.2),(.80,D(ht=6,hr=5))],air=lambda p,t:dict(p,x=-.4,y=5.2),F=[(0,'calm'),(.12,D(name='bored',ex=-.14)),(.50,'sus')],seed=16)
-    return Shot('n_left',[a],L=(.75,-.75,.62),cam=lambda t:(*pn(t,(2.4,960,560),(2.8,960,585),2),1.6),blur=9,seed=16,par=.5,hk=1.4,trk=0)
+    return Shot('n_left',[a],L=(.75,-.75,.62),cam=lambda t:(*pn(t,(2.0,960,560),(2.25,960,560),2),1.6),blur=9,seed=16,par=.5,hk=1.4,trk=0)
 def talkA(a,b):
     E=TM.ENV['crane'];
     def f(t):
@@ -241,14 +241,14 @@ def c3(T):   # the road breaks
 @shot
 def c4(T):   # everyone runs
     P=[Actor('p',[(0,D(turn=[8,-10,4,-6,14,-14][i],bend=6,hp=-4)),(.35+.1*i,D(ht=[150,0,-60,0,70,0][i]*.4),1.2),(.8,D(ht=0))],[(0,['shock','angry','shock','worry','shock','shock'][i])],((0,'open','open'),),i=[4,1,7,2,6,3][i],seed=40+i*3,walk=lambda t,i=i:D(ph=t*(2.7+.2*(i%3))+i*.37,step=.42,run=1.),air=lambda p,t,i=i:dict(p,x=[-1.9,.95,-.5,2.2,-2.9,.2][i]+.12*math.sin(t*4+i),y=[4.4,3.8,7.2,7.6,9.4,10.6][i]-t*[4.2,3.6,4.8,4.4,5.,4.6][i])) for i in range(6)]
-    q=Actor('inky',[(0,D(turn=20,hp=26,bend=12,lx=-.42,ly=-.36,lz=.30,rx=.42,ry=-.36,rz=.30)),(.3,D(ht=-16,hr=8,lz=.42,rz=.36),1.),(.8,D(ht=14,hr=-6,lz=.30,rz=.46),1.)],[(0,'scared'),(.7,'worry')],((0,'open','open'),),seed=26,k=KG,sp=.8,air=lambda p,t:dict(p,x=0,y=33,z=-.2))
+    q=Actor('inky',[(0,D(turn=20,hp=26,bend=12,lx=-.42,ly=-.36,lz=.30,rx=.42,ry=-.36,rz=.30)),(.3,D(ht=-16,hr=8,lz=.42,rz=.36),1.),(.8,D(ht=14,hr=-6,lz=.30,rz=.46),1.)],[(0,'scared'),(.7,'worry')],((0,'open','open'),),seed=26,k=KG,sp=.8,air=lambda p,t:dict(p,x=0,y=42,z=-.2))
     def pre(im,t,s):
-        m=G.draw([q.at(t)],s.S.cam[:3],s.S.cam[3:6],s.S.cam[6],ndc=s.N,L=LUP['d'],shadow=0,rim=.12);o=cv2.warpAffine((s.S.d>38).astype(np.float32),s.Af[:2],(W,H));a=m[...,3:]/255.*o[...,None];im=im*(1-a)+m[...,:3]/255.*o[...,None];return dust(im,[(960+(i-6)*80,800,100+16*(i%3),(i-6)*60,-60,-.5+.05*i,2.6) for i in range(12)],t,('F4E8D8','D0BCC0','9484A4'),amt=.95)
-    return Shot('d_up',P,lambda t:(1.10+.05*t,960+20*math.sin(t*17),560+16*math.sin(t*23),1.6*math.sin(t*5)),pre=pre,seed=25,hk=2.2)
+        m=G.draw([q.at(t)],s.S.cam[:3],s.S.cam[3:6],s.S.cam[6],ndc=s.N,L=LUP['d'],shadow=0,rim=.12);o=cv2.warpAffine(((s.S.d>38)|((abs(s.S.wx)<6.2)&(s.S.wz>5.5)&(s.S.d<60))).astype(np.float32),s.Af[:2],(W,H));a=m[...,3:]/255.*o[...,None];im=im*(1-a)+m[...,:3]/255.*o[...,None];return dust(im,[(960+(i-6)*92,985-24*(i%3),112+24*(i%4),(i-6)*60,-40-30*(i%3),-.5+.05*(i%5),2.6) for i in range(13)],t,('F4E8D8','D0BCC0','9484A4'),amt=.95)
+    return Shot('d_up',P,lambda t:(1.10+.05*t,960+8*math.sin(t*13),560+9*math.sin(t*17),1.4*math.sin(t*4)),pre=pre,seed=25,hk=1.3)
 @shot
 def c5(T):   # a whisper
     a=giant([(0,D(hp=6,lx=-.28,ly=-.34,lz=.34,rx=.28,ry=-.34,rz=.34)),(.06,D(bend=9,hp=8,rx=.10,ry=-.42,rz=.50,rf=-10,lx=-.30,lz=.16,shr=.03,ht=-10),1.6),(.55,D(ht=8,hr=6,bend=13),1.2)],[(0,'worry'),(.10,'guilty')],((0,'open','open'),(.05,'relax','point')),seed=27,talk=[(.22,lambda t:['O','O','E','E','M'][int(t*9)] if t<.5 else None)])
-    return Shot('d_sky',[a],lambda t:(*pn(t,(2.5,960,580),(2.9,960,570),2),1.5),blur=5,seed=27,shadow=0,par=.3,hk=1.2,trk=0)
+    return Shot('d_sky',[a],lambda t:(*pn(t,(2.35,960,570),(2.6,960,555),2),1.5),blur=5,seed=27,shadow=0,par=.3,hk=1.2,trk=0)
 @shot
 def c6(T):   # all the windows go
     Q=TM.WINS;Z=[]

@@ -17,7 +17,7 @@ def gait(q,ph,step=.34,run=0.):
         if u<du:k=u/du;y=-step*(1-2*k);z=0;a=(18*(1-k*5) if k<.2 else -(34+20*run)*((k-.62)/.38) if k>.62 else 0)
         else:k=(u-du)/(1-du);y=-step*(-1+2*(k*k*(3-2*k)));z=(.10+.20*run)*math.sin(math.pi*k)**.9;a=-(52+25*run)*(1-k)**1.5+18*k
         q[n+'ay']=y;q[n+'az']=z+(.05*run if u>=du else 0);q[n+'ap']=a;q[n+'ax']=sx*.085
-        w=math.sin(tau*(ph+o)+.35);q[n+'y']=-.05-.16*run+w*(.24+.10*run);q[n+'z']=.02+.30*run+abs(w)*.10+(.12*max(0,-w));q[n+'x']=sx*(.30-.06*run)
+        w=math.sin(tau*(ph+o)+.35);q[n+'y']=-.05-.12*run+w*(.24+.08*run);q[n+'z']=.02+.13*run+abs(w)*.06+(.12-.02*run)*max(0,-w);q[n+'x']=sx*(.30-.05*run);q[n+'e']=-.38*run
     b=math.cos(tau*2*(ph-.07));q['hz']=q.get('hz',0)+(.028+.03*run)*b-.02;q['bend']=q.get('bend',0)+5+13*run;q['tw']=q.get('tw',0)+11*math.sin(tau*ph+.3);q['hturn']=q.get('hturn',0)-7*math.sin(tau*ph+.3);q['lean']=q.get('lean',0)+2.5*math.sin(tau*ph);q['hr']=q.get('hr',0)+3*math.sin(tau*2*ph+1);q['sq']=1+.016*b*(1+run);return q
 class Drop:   # the ink hair: a chain hung over the head, heavy at the end
     R=np.array([(0,0,0),(-.010,0,.070),(-.042,0,.128),(-.100,0,.158),(-.158,0,.142),(-.190,0,.092),(-.196,0,.040)],np.float32)

@@ -26,3 +26,5 @@ Paths at the top of `rig.py`, `setb.py` and `sound3.py` point at a scratch folde
 - Dust starts on the ground and hides the feet. Floating bands look like clouds.
 - Sleeves need arms cut back inside them (`armpart` cut), or skin pokes through.
 - String lights go behind a giant's face, not across it.
+- Measure before sending (`chk.py`, `shk.py`): still frames 0 to 3%, camera jitter near 2 px. Shake above about 5 px only on a hit.
+- Running arms pump at the hip, elbows back. Hands near the face look like a dance.
