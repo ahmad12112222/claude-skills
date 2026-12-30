@@ -7,7 +7,7 @@ def spr(n):
         if n in('ptop','prear','punder'):a=cv2.imread(f'spr/{n}.png',-1).astype(np.float32)/255;_C[n]=a[...,[2,1,0,3]]
         else:_C[n]=np.load(f'spr/{n}.npy')
     return _C[n]
-def edge(a,l,p):h,w=a.shape;return np.clip(a-cv2.warpAffine(a,np.float32([[1,0,-l[0]*p],[0,1,l[1]*p]]),(w,h)),0,1)
+def edge(a,l,p):h,w=a.shape;return np.clip(a-cv2.warpAffine(a,np.float32([[1,0,-l[0]*p],[0,1,l[1]*p]]),(w,h),borderMode=cv2.BORDER_REPLICATE),0,1)
 def flatlit(im,mul,l=(.6,.8),rim='CFE3FF',px=7,k=.9,line=4):   # quick light for the plane: colour, bright edge, ink line. straight alpha in, multiplied out
     a=im[...,3];c=im[...,:3]*np.array(mul,np.float32);e=blur(edge(a,np.array(l)/np.hypot(*l),px),.8)*k;c=c+(rgb(rim)-c)*e[...,None]
     A=cv2.dilate(a,np.ones((line*2+1,)*2)) if line else a;A=np.maximum(a,blur(A,.8));c=c*a[...,None]+rgb('060A20')*(A-a)[...,None];return np.dstack([c,A]).astype(np.float32)
@@ -68,13 +68,13 @@ def A(i,n):   # straight up out of the street, through the clouds
     z=2+10*(math.exp(1.24*t)-1);pt=lp(80,57.5,ez((t-1.2)/(D-1.5)));cam=CT.Cam((0,0,z),0,pt,7*(1-ez(t/3)),lp(86,78,ez(t/D)));el=math.radians(57.5);md=np.array([0,math.cos(el),math.sin(el)]);mx,my,mz=cam.pr(md,True);R=cam.f*lp(.095,.140,ez((t-1.8)/2.4))
     u=ez((t-1)/2.6);o=SK.grad('081038','122664',('2B52AA','3F6CC8')[t>9],.5);o=SK.stars(o,0,t*60,t,1)
     o=SK.moonlight(o,mx,my,R,glow=.9,ringa=.5)
-    if z<210:o=_C['cA'].draw(cam,o,sun=(0,.75,.3),fog='1E3A86',ground=False,fd=240,amb=.70)
     for x,y,h,s,k,a in _C['clA']:
         dz=h-z
         if dz<s*.10:continue
         X,Y,q=cam.pr((x,y,h))
         if q<s*.12:continue
         sc=s*cam.f/q/1000;fd=ez((q-s*.12)/(s*.5))*ez((z-20)/60+.35);hz=np.clip(q/3200,0,.75);o=paste(o,spr(k),X,Y,sc,a,fd,'2A56B4',float(hz),mul=True)
+    if z<210:o=_C['cA'].draw(cam,o,sun=(0,.75,.3),fog='1E3A86',ground=False,fd=240,amb=.70)
     vx,vy,_=cam.pr((0,0,1),True);sp=ez((t-.7)/1.0);o=rays_(o,vx,vy,t,70,.10,1.15,1.5,5,.75*sp)
     r=np.random.default_rng(7);B=[]
     for j in range(46):   # loose paper and glass in the street
@@ -84,7 +84,7 @@ def A(i,n):   # straight up out of the street, through the clouds
         if 2<s<90 and 0<X<W and 0<Y<H:a=t*4+j;P=np.array([(-1,-.6),(1,-.7),(.9,.6),(-1,.7)])*s*[abs(math.cos(a*1.3))*.8+.2,1];c,n_=math.cos(a),math.sin(a);B.append((np.int32((P@np.array([[c,n_],[-n_,c]])+[X,Y])*16),('CFE0FF','8FA6E0','EDF3FF')[j%3]))
     for P,c in B:cv2.fillPoly(o,[P],tuple(float(q) for q in rgb(c)),cv2.LINE_8,4)
     k=ez((t-1.0)/1.2)*.10+.10*ez((t-3.2)/.8);o=radial(o,vx,lp(vy,my,ez((t-3)/1)),k,11)
-    m=ez((t-3.55)/.75);p=polar(t,mx,my);o=o*(1-m*.92)+(rgb('5C8CE0')+(rgb('BFD9FF')-rgb('5C8CE0'))*np.clip((p-.35)*1.5,0,1)[...,None])*m*.92;o=add(o,'E8F2FF',np.exp(-np.hypot(SK.X-mx,SK.Y-my)/(300))*m*.8);return o
+    m=ez((t-3.55)/.75);p=polar(t,mx,my);o=o*(1-m*.92)+(rgb('4C86EC')+(rgb('BFD9FF')-rgb('4C86EC'))*(np.clip((p-.35)*1.5,0,1)*m)[...,None])*m*.92;o=add(o,'8FBEFF',np.exp(-np.hypot(SK.X-mx,SK.Y-my)/(300))*m*.7);return o
 def P(i,n):   # the plane crosses the moon
     t=i/FPS;D=n/FPS;q=out(t/D,2.2);cx,cy=960,lp(520,505,q);R=lp(158,250,q);o=SK.stars(SK.grad('0A1650','18348A','3566C6',.6),-t*14,0,t);o=SK.moonlight(o,cx,cy,R)
     r=np.random.default_rng(3);m=np.zeros((H,W),np.float32)
@@ -115,7 +115,7 @@ def B(i,n):   # boots, orange lamp, then moonlight
     for j in range(16):   # scraps sucked out of the door
         p=((t*r.uniform(.7,1.3)+r.random())%1);x=lp(-.1,1.2,p)*W;y=r.uniform(.15,.85)*H+40*math.sin(p*9+j);s=r.uniform(6,17);a_=p*14+j;P_=np.array([(-1,-.6),(1,-.5),(.8,.6),(-1,.5)])*s;c_,n_=math.cos(a_),math.sin(a_)
         if t>1.3:cv2.fillPoly(o,[np.int32((P_@np.array([[c_,n_],[-n_,c_]])+[x,y])*16)],tuple(float(z) for z in rgb(('C8D8FF','7F93D2','F2C02E')[j%3])),cv2.LINE_8,4)
-    return add(o,'7FAEFF',np.exp(-np.clip(door-SK.X,0,None)/420)*.20*(SK.X<door+40)*ez((t-1)/1.2))
+    return add(o,'7FAEFF',np.exp(-np.abs(door-SK.X)/420)*.20*ez((t-1)/1.2))
 def C(i,n):   # he goes
     t=i/FPS;up=max(0,t-.34);o=SK.stars(SK.grad('091348','17338C','3E6EC8',.75),0,-900*up*up,t);o=add(o,'A9CCFF',np.exp(-((np.hypot(SK.X-1750,SK.Y+260+500*up)-700)/8)**2)*.4+np.exp(-np.hypot(SK.X-1750,SK.Y+260)/700)*.45)
     h=rd('ramp',0);q=h[...,:3]/np.maximum(h[...,3:],.02)*rgb('8494E0')*1.0;o=o*(1-h[...,3:])+q*h[...,3:];l=rd('launch',min(i,25));a=l[...,3]
@@ -151,19 +151,20 @@ def Dd(i,n):   # under the plane, then one small person in front of the moon
         p=t/1.45;x=lp(1000,-150,p**1.15);y=lp(2050,-1500,p**1.05);o2=paste(o,_C['pu'],x,y,1.38,-.10-.10*p,mul=True);o=dirblur(o2,-9,-34) if p>.05 else o2
         b=((t*3)%1)<.25;o=add(o,'FF5040',np.exp(-np.hypot(SK.X-x-850,SK.Y-y+120)/16)*b)
     return shake(o,7*math.exp(-((t-.75)/.4)**2),i)
-def floorcam(cam,h,scale,o,fog='3C6CCB',fd=1700,off=(0,0)):   # endless cloud floor below the camera
+def floorcam(cam,h,scale,o,fog='2F5CB8',fd=2100,off=(0,0)):   # endless cloud floor below the camera
     if 'fl' not in _C:
         a=cv2.resize(spr('top1'),None,fx=.4,fy=.4,interpolation=cv2.INTER_AREA);b=cv2.resize(spr('top0'),None,fx=.4,fy=.4,interpolation=cv2.INTER_AREA);h_,w_=a.shape[:2];b=np.roll(b,w_//2,1);c=a[...,:3]+(1-a[...,3:])*(b[...,:3]*.75+(1-b[...,3:]*1)*rgb('101C58'));c=np.concatenate([c,c[:,::-1]],1);c=np.concatenate([c,c[::-1]],0);M=[c]
         for _ in range(4):M.append(cv2.resize(M[-1],None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA))
         _C['fl']=M
-    D=cam.rays();t=np.where(D[2]<-1e-3,-h/np.minimum(D[2],-1e-3),1e9);m=t<40000;M=_C['fl'];hh,ww=M[0].shape[:2];x=(t[m]*D[0][m]+off[0])/scale;y=(t[m]*D[1][m]+off[1])/scale;px=t[m]/cam.f/np.maximum(.12,-D[2][m])**.5/scale*ww
+    D=cam.rays();up=D[2]/np.sqrt(D[0]**2+D[1]**2+D[2]**2);z=np.where(up>-.03,np.exp(-np.clip(up,0,None)/.10),0)[...,None];o=o*(1-z)+rgb(fog)*z
+    t=np.where(D[2]<-1e-3,-h/np.minimum(D[2],-1e-3),1e9);m=t<40000;M=_C['fl'];hh,ww=M[0].shape[:2];x=(t[m]*D[0][m]+off[0])/scale;y=(t[m]*D[1][m]+off[1])/scale;px=t[m]/cam.f/np.maximum(.12,-D[2][m])**.5/scale*ww
     c=CT.samp(M,x,y*ww/hh,px);f=1-np.exp(-t[m]/fd);o[m]=c*(1-f[:,None])+rgb(fog)*f[:,None];return o
 def E(i,n):   # over his shoulder
     t=i/FPS;D=n/FPS;cam=CT.Cam((0,0,0),t*3,-21-3*t,-17+4*t,66);o=SK.stars(SK.grad('0A1650','122A78','1D3F98',.5),t=t);o=floorcam(cam,900-330*t,2600,o,off=(0,500*t));_,hy,_=cam.pr((0,1,0),True)
     o=slant(o,t,30,-.25,2.6,7,.75,ln=(.25,.8));s=fig('back',i,l=(-.5,.9),dark=.62);x,y=lp(1020,930,t/D)+6*math.sin(t*23),lp(700,640,out(t/D))+7*math.sin(t*19);sc=lp(1.12,1.02,t/D);o=figglow(o,s,x,y,sc,.03*math.sin(t*5),20,.35);o=paste(o,s,x,y,sc,.03*math.sin(t*5),mul=True);return slant(o,t+.4,7,-.25,3.2,13,.5,seed=9,ln=(.5,1.1))
 def F(i,n):   # from far above: a dot between two walls of cloud
     t=i/FPS;D=n/FPS;q=out(t/D,2.4);o=np.zeros((H,W,3),np.float32)+rgb('0A1344');g=np.exp(-((SK.X*.5+SK.Y-1150)/560)**2);o=o*(1-.0*g[...,None])
-    a=.06*t;zf=lp(1.35,.86,q);o=paste(o,spr('top0'),960-30*t,560+46*t,.80*zf,-.10+a*.3,1,'12226A',.42,mul=True)
+    a=.06*t;zf=lp(1.35,.86,q);o=paste(o,spr('top0'),960-30*t,560+46*t,.98*zf,-.10+a*.3,1,'12226A',.42,mul=True)
     m=np.zeros((H,W),np.float32);r=np.random.default_rng(4)
     o=paste(o,spr('top1'),960+20*t,540+120*t,1.02*lp(1.75,1.0,q),-.02+a*.5,mul=True)
     x,y=lp(720,960,q),lp(820,520,q);sc=lp(.17,.105,q);s=fig('tiny',i*1.3,l=(-.6,.7),dark=.95);o=add(o,'8FBCFF',np.exp(-(np.hypot(SK.X-x,SK.Y-y)/95)**2)*.42);o=figglow(o,s,x,y,sc,.6+t*.9,7,1.,'E6F1FF');o=paste(o,s,x,y,sc,.6+t*.9,mul=True)
@@ -281,10 +282,10 @@ def Mm(i,n):   # straight down on it
     o=dustat(o,Q);s=fig('tiny',12,l=(0,1),dark=.9);o=add(o,'CFE2FF',np.exp(-(d/150)**2)*.5);o=paste(o,s,960,540,.10,2.4,mul=True)
     F_=[(960+math.cos(a)*(R0*1.2+v*900*t),540+math.sin(a)*(R0*1.2+v*700*t),110+210*t*v,a+t*3*v,int(a*9)) for a,v in((r.uniform(0,6.28),r.uniform(.6,1.4)) for _ in range(8))];o=chips(o,F_,'080C26',.55);return shake(radial(o,960,540,.10*(1-q),9),26*math.exp(-t*4.5),i)
 def Nn(i,n):   # dust falls, he stands up
-    t=i/FPS;D=n/FPS;z=lp(1.0,1.10,ez(t/D));cam=CT.Cam((0,-8,1.15),0,4.5+1.0*t/D,0,62/z);mo=(975,lp(330,345,t/D));o=scene(np.zeros((H,W,3),np.float32),cam,t,mo,lp(300,325,t/D),.80);r=np.random.default_rng(8);Q=[]
+    t=i/FPS;D=n/FPS;w=ez((t-.25)/1.25);z=lp(1.0,.73,w)*(1+.05*ez((t-1.6)/2.4));cam=CT.Cam((0,-8-3.2*w,1.15),0,lp(4.5,6.5,w),0,62);mo=(975,lp(330,345,t/D));o=scene(np.zeros((H,W,3),np.float32),cam,t,mo,lp(300,268,w)+14*ez((t-1.6)/2.4),.80);r=np.random.default_rng(8);Q=[]
     gy=GY+20;o=add(o,'8FB4F0',np.exp(-((SK.Y-gy+70)/150)**2)*.34)
     for j in range(18):sd=-1 if j%2 else 1;v=r.random();Q.append((960+sd*lp(330,1150,v)+sd*t*r.uniform(8,34),gy-lp(40,210,r.random()*(.4+v)),r.uniform(.42,.95)*(.7+.5*v)*(1+.05*t),r.uniform(0,6)+t*.05*sd,(.92-.10*t),j))
-    o=dustat(o,Q);o=rub(o,4,60,gy-60,gy-10,34,80,.16,.18);o=ground(o,1.30,960,gy);s=fig('land',34+i,l=(.05,1),dark=.62,face=.84);sc=1.30*z;fy=gy+6-(1.02/(4.3/W))*sc;o=figglow(o,s,960,fy,sc,0,30,.6);o=paste(o,s,960,fy,sc,0,mul=True);o=rub(o,7,46,gy+110,H+40,70,170,.0,.42);o=dustat(o,[(lp(-100,2020,j/6)+t*20*(1 if j%2 else -1),H+130,1.1,j,.55,j) for j in range(7)])
+    o=dustat(o,Q);o=rub(o,4,60,gy-60,gy-10,34*z,80*z,.16,.18);o=ground(o,1.30*lp(1,z,.6),960,gy);s=fig('land',34+i,l=(.05,1),dark=.62,face=.84);sc=1.30*z;fy=gy+6-(1.02/(4.3/W))*sc;o=figglow(o,s,960,fy,sc,0,30,.6);o=paste(o,s,960,fy,sc,0,mul=True);o=rub(o,7,46,gy+110,H+40,70,170,.0,.42);o=dustat(o,[(lp(-100,2020,j/6)+t*20*(1 if j%2 else -1),H+130,1.1,j,.55,j) for j in range(7)])
     CH=[];
     for j in range(16):p=(t*.10*r.uniform(.5,1.5)+r.random())%1;CH.append((r.random()*W,lp(-.05,1.0,p)*H,r.uniform(7,24),t*r.uniform(-1,1)+j,j))
     return chips(o,CH,'0E1640',.3)

@@ -44,7 +44,7 @@ add(np.sin(2*np.pi*880*B(.18))*np.minimum(1,(.18-B(.18))/.02),A('B',.10),.05);ad
 # C jump
 boom(A('C',.33),.5,55,6);crack(A('C',.33),.10,18,.10);whoosh(A('C',.3),.7,.45,300,3800)
 # D under the plane
-engine(A('D'),A('D',2.2),.34,52);whoosh(A('D',.1),1.9,.7,60,900);air(A('D',1.2),A('E'),.09);whoosh(A('D',3.75),1.0,.7,250,3600)
+engine(A('D'),A('D',1.5),.30,52);whoosh(A('D',.1),1.9,.7,60,900);air(A('D',1.2),A('E'),.09);whoosh(A('D',3.75),1.0,.7,250,3600)
 air(A('E'),A('F'),.32);whoosh(A('E'),.6,.4,300,3000);air(A('F'),A('G'),.12,250,900);whoosh(A('F'),.7,.4,200,2200)
 engine(A('G'),A('H'),.12,70);bell(A('G',.1),196,.07,2)
 # H quiet, J loud, K snap
@@ -60,8 +60,8 @@ for i,f in enumerate((440,523.3,659.3,587.3,523.3,440,392,440)):key(A('H',.35+i*
 for i,f in enumerate((220,329.6,440,659.3)):key(A('N',1.1+i*.55),f,.055)
 # voice: (start in recording, end, place in film)
 raw=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','vo.mp3','-f','f32le','-ac','1','-ar',str(sr),'-'],capture_output=True).stdout,np.float32).astype(float);vo=np.zeros(N);V=[]
-for a,b,p in((0,1.62,.55),(2.92,4.55,2.55),(5.34,8.75,4.95),(9.74,10.75,A('B',2.0)),(11.86,12.85,A('D',.85)),(13.84,17.85,A('F',-.25)),(18.70,20.65,A('G',.2)),(21.46,24.5,A('H',.25)),(25.58,26.75,A('H',3.35)),(27.74,30.4,A('J',-.12)),(31.42,33.06,A('K',.12)),(34.30,35.24,A('N',2.2))):
-    s=raw[int(a*sr):int(b*sr)].copy();k=int(.02*sr);s[:k]*=np.linspace(0,1,k);k=int(.05*sr);s[-k:]*=np.linspace(1,0,k);add(s,p,1,vo);V.append((p,p+b-a))
+for a,b,p in((0,1.62,.55),(2.92,4.55,2.55),(5.34,8.75,4.95),(9.74,10.75,A('B',2.0)),(11.86,12.85,A('D',.85)),(13.66,17.85,A('F',-.40)),(18.70,20.65,A('G',.2)),(21.46,24.5,A('H',.25)),(25.58,26.75,A('H',3.35)),(27.74,30.4,A('J',-.12)),(31.42,33.06,A('K',.12)),(33.95,35.24,A('N',2.0))):
+    s=raw[int(a*sr):int(b*sr)].copy();k=int(.02*sr);s[:k]*=np.linspace(0,1,k);k=int(.05*sr);s[-k:]*=np.linspace(1,0,k);l=np.sqrt(np.convolve(s*s,np.ones(9600)/9600,'same')).max();s*=min(3.2,(.085/l)**.8);add(s,p,1,vo);V.append((p,p+b-a))
 for x,y in zip(V,V[1:]):assert x[1]<=y[0]+.03,(x,y)
-vo*=.80/np.abs(vo).max();e=np.convolve(np.abs(vo),np.ones(4800)/4800,'same');dk=1-.50*np.clip(e/.05,0,1);dk=np.convolve(dk,np.ones(4800)/4800,'same');m=vo+(fx*.62)*dk+mu*(.6+.4*dk);d=int(.09*sr);w=fx*.12;m[d:]+=w[:-d];m=np.tanh(m*1.1)*.93;m[-int(.5*sr):]*=np.linspace(1,0,int(.5*sr))
+vo=np.tanh(vo*2.6);vo*=.80/np.abs(vo).max();e=np.convolve(np.abs(vo),np.ones(4800)/4800,'same');dk=1-.50*np.clip(e/.05,0,1);dk=np.convolve(dk,np.ones(4800)/4800,'same');m=vo+(fx*.62)*dk+mu*(.6+.4*dk);d=int(.09*sr);w=fx*.12;m[d:]+=w[:-d];m=np.tanh(m*1.1)*.93;m[-int(.5*sr):]*=np.linspace(1,0,int(.5*sr))
 w=wave.open('mix.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(sr);w.writeframes((m*32000).astype('<i2').tobytes());w.close();print('sound',END,'peak',abs(m).max(),[f'{x:.1f}' for x,_ in V])
