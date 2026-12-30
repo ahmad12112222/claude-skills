@@ -87,6 +87,6 @@ A film the user sent as a model for the story, not the look. In our own words:
 
 ### Our short version (test film, 1:44, 41 shots)
 
-Same shape, our own events. Dodgeball cracks Inky's head and it heals → chilli → falls through lake ice and breathes water → cousin Sami: "Sahn! Can I do it too?" → live-stream fame → Kiln's fire, lightning → Dr Hale spots the price: heat, cold, then fear are gone → Sami hugs him and he feels nothing → Sami copies him and walks on the ice → Inky pulls him out and is terrified for the first time; his body tries to delete that too and he refuses → "Sahn" → last line: "Your body can forget every pain in the world. You're keeping this one."
+Same shape, our own events. Dodgeball cracks Inky's head and it heals → chilli → falls through lake ice and breathes water → cousin Sami: "Too easy! Can I do it too?" → live-stream fame → Kiln's fire, lightning → Dr Hale spots the price: heat, cold, then fear are gone → Sami hugs him and he feels nothing → Sami copies him and walks on the ice → Inky pulls him out and is terrified for the first time; his body tries to delete that too and he refuses → "Too easy" → last line: "Your body can forget every pain in the world. You're keeping this one."
 
 Code: `film_scene.py` (engine; args W H SPP SHOT OUT THREADS), `filmacts.py` (acting for each shot), `filmshots.py` (shot list cut to the voice), `film_post.py` (in-between camera frames, impact frame, live overlay, words), `film_sound.py` (effects, score, voice). Draws 12 pictures a second and slides the camera on the frames between.

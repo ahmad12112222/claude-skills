@@ -151,3 +151,20 @@ Shots in `look_frames.py`: `sc_front` (Kingswell High), `sc_gym`, `sc_canteen`, 
 His white is a pale lilac grey (about DEDBEB), not pure white. The shine comes from: a bright rim just inside the ink line on the lit side, a second lighter shadow tone hugging the far edge, a glow line outside the outline, a glossy tube highlight on the hair, and darker saturated scenery behind. `ink_shine.py` adds this to Inky (levels 1 clean glow, 2 glossy, 3 full shine) from the extra `x` pass in `film_scene.py` (run it with KEEP=1). White light only: the user disliked a yellow bounce, and dislikes stray dots.
 
 **Decided:** level 2, Glossy, is Inky's permanent finish in every film. It is on by default in `film_scene.py`; `SHINE=3` is only for moments when he uses his power, `SHINE=0` turns it off.
+
+## Movement (the user: "stale, slow and boring")
+
+Measured: Miko's openings move about twice as much as our first film, in bursts. Never drift from pose to pose at one speed.
+- Pose to pose with a snap: wind up, hit the new pose in .10-.20 s, overshoot a little, settle, hold. `examples/move.py` has `poses`, `snap`, `ps`, `react`, `hop`, `alive`; `examples/filmacts2.py` shows them in use.
+- Everybody in a crowd reacts, at different moments, in different ways. Nobody stands still while something happens.
+- The camera whips to follow and punches in on faces. Fast shots are drawn 24 times a second.
+- The cousin's line is now "Too easy" (it was "Sahn"). A joke first, the last line later.
+
+## Falling through a moonlit sky (`examples/jump/`)
+
+A 39 second film, 1920x1080, 30 pictures a second. Only Inky, his boots and the plane are 3D; sky, moon, clouds, city, dust and light are painted in numpy, so a finished picture takes seconds.
+- `sky.py` moon with ring, puffy clouds, blur, bloom. `sprites.py` makes each cloud once into `spr/`. `city.py` ruined streets seen from any camera. `light.py` moonlight on a cut-out: hard bright edge on the moon side.
+- `fig.py W H SPP SHOT OUT THREADS frames` Inky (calm, tiny, back, wide, fist, land). `boots.py` walk, hold, launch, ramp. `plane.py` top, under, rear. `film.py` puts every shot together, `sound.py` makes the sound.
+- Look: one deep blue palette, orange only from the plane, red only on his scarf. Something passes close to the camera in every fast shot. Blur the world, never his face: draw him after the speed blur.
+- Shot order: up through the clouds, plane on the moon, boots, jump, tiny figure on the moon, over the shoulder, from far above, plane leaving, quiet close fall, city, fists, landing, blast from above, standing in the dust.
+- Check that his hair does not touch the top of the cut-out before the long render.

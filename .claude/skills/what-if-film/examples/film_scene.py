@@ -119,7 +119,8 @@ def put(e,P):e.solve(P)
 def ink(P,mood,wind=(1,.4,-.3),sw=((0,0),(0,0)),t=0,**kw):h.solve(P);sc and scarf(h,sc,1.3+t,V(wind));swing(*sw);h.set(mood,**kw)
 def sway(t,a=1,ph=0):return ((3*a*math.sin(t*2.0+ph),2*a*math.sin(t*1.4+ph)),(9*a*math.sin(t*2.0+ph-.9),5*a*math.sin(t*1.4+ph-.9)))
 exec(open(os.path.join(HERE,'filmacts.py')).read())
-setup();N_=max(2,round(SPEC['dur']*12));D_=SPEC['dur'];near=8;act=ACTS[NAME]()   # the act builds its people and gives back frame(t,u)
+FPS=int(os.environ.get('FPS','12'));_old=dict(ACTS);exec(open(os.path.join(HERE,'move.py')).read());exec(open(os.path.join(HERE,'filmacts2.py')).read())   # snappy movement replaces the older acting where it exists
+setup();N_=max(2,round(SPEC['dur']*FPS));D_=SPEC['dur'];near=8;act=ACTS[NAME]()   # the act builds its people and gives back frame(t,u)
 # ------------------------------------------------ render
 j=_src.index(LN_+' passes');exec(_src[j:_src.index("if __name__=='__main__':",j)])
 for o in C.objects:o.color=(0,0,0,1)
@@ -152,10 +153,10 @@ if h is not None:
 for i in frames_:
     dst=f'{out}/{NAME}_{i:03d}.png'
     if os.path.exists(dst):continue
-    t0=time.time();t=i/12;act(t,i/(N_-1))
+    t0=time.time();t=i/FPS;act(t,i/(N_-1))
     for o in HID:o.hide_render=True
     bpy.context.view_layer.update();json.dump([list(proj(p)[:2]) for p in GR],open(dst[:-4]+'.json','w'));b0=[proj(p) for p in grid(30)];foc_=FOCUS() if 'FOCUS' in globals() and FOCUS else (h.headc if h else None);hc=proj(foc_) if foc_ is not None else (W/2,H/2,near)
-    meta=dict(t=204+i,b0=b0,b1=b0,flash=0,ring=[],c=hc,near=near,**M)
+    meta=dict(t=204+i*12//FPS,b0=b0,b1=b0,flash=0,ring=[],c=hc,near=near,**M)
     IS.file_format='PNG';IS.color_mode='RGB';IS.color_depth='8';S.view_settings.view_transform='Standard';S.cycles.samples=SPP;VL.material_override=None;S.render.filepath=f'{out}/tmp_{PID}_f.png';bpy.ops.render.render(write_still=True);F_=np.asarray(Image.open(S.render.filepath).convert('RGB'))
     VL.material_override=dep;D=exr('d',2);md=[m for o in C.objects if not o.hide_render for m in o.modifiers if m.name=='line' and m.show_render]
     for m in md:m.show_render=False
