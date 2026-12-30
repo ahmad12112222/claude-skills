@@ -83,7 +83,7 @@ class World:
     C={};fb=None
     def __init__(s,name):   # colours are plain hex; everything below is the place's own weather
         s.sky=('FF7AA8','8A48D0','28207E');s.cloud=('DC70CC',1.);s.stars=1.;s.moon=None;s.sun=(-.45,-.62,.64);s.shade,s.light=(.72,.62,1.04),(1.12,1.04,1.24);s.fog=(45,260,.62,'8F5CE0');s.mist=None;s.L=[];s.fig=((.93,.90,1.06),(.74,.70,1.12));s.lup=None;s.ink=(.095,.07,.19)
-        G3.clear();SMO.clear();NID[0]=0;WD[name](s);c=film3.G.c;s.pr=c.program(vertex_shader=CV,fragment_shader=CF);s.sk=c.program(vertex_shader=city3.SV,fragment_shader=SF);s.ed=c.program(vertex_shader=city3.SV,fragment_shader=city3.EF);q=c.buffer(np.array([-1,-1,3,-1,-1,3],'f4').tobytes());s.vs=c.vertex_array(s.sk,[(q,'2f','v')]);s.ve=c.vertex_array(s.ed,[(q,'2f','v')]);s.B=[];s.hole=0.;s.t=0.;TX={};s.n=0
+        G3.clear();SMO.clear();NID[0]=0;WD[name](s);c=film3.G.c;s.pr=c.program(vertex_shader=CV,fragment_shader=CF);s.sk=c.program(vertex_shader=city3.SV,fragment_shader=SF);s.ed=c.program(vertex_shader=city3.SV,fragment_shader=city3.EF);q=c.buffer(np.array([-1,-1,3,-1,-1,3],'f4').tobytes());s.vs=c.vertex_array(s.sk,[(q,'2f','v')]);s.ve=c.vertex_array(s.ed,[(q,'2f','v')]);s.B=[];s.raw=[];s.hole=0.;s.t=0.;TX={};s.n=0
         for key,g in G3.items():
             V=np.concatenate(g['V']);F=np.concatenate(g['F']);U=np.concatenate(g['U']).reshape(-1,4,2);I=np.concatenate(g['I']);P=V[F];n=np.cross(P[:,2]-P[:,0],P[:,3]-P[:,1]);b=np.linalg.norm(n,axis=1)<1e-9;n[b]=np.cross(P[b,1]-P[b,0],P[b,2]-P[b,0]);n/=np.linalg.norm(n,axis=1)[:,None]+1e-12;N=np.repeat(n[:,None],4,1);o=0;vo=0
             for j,(v,f) in enumerate(zip(g['V'],g['F'])):
@@ -91,7 +91,7 @@ class World:
                 o+=len(f);vo+=len(v)
             t=[0,1,2,0,2,3];a=np.concatenate([P[:,t].reshape(-1,3),N[:,t].reshape(-1,3),U[:,t].reshape(-1,2),np.repeat(I,6)[:,None]],1).astype('f4');s.n+=len(a)//3;tx=key[0]
             if tx and tx not in TX:im=cv2.cvtColor(cv2.imread(f'tex/{tx}.png'),cv2.COLOR_BGR2RGB)[::-1];q=c.texture((im.shape[1],im.shape[0]),3,np.ascontiguousarray(im).tobytes(),alignment=1);q.build_mipmaps();q.anisotropy=16;q.filter=(moderngl.LINEAR_MIPMAP_LINEAR,moderngl.LINEAR);TX[tx]=q
-            s.B.append((c.vertex_array(s.pr,[(c.buffer(a.tobytes()),'3f 3f 2f 1f','v','n','q','i')]),TX.get(tx),hx(key[1]),float(key[2])))
+            bf=c.buffer(a.tobytes());s.raw.append((bf,float(key[2])));s.B.append((c.vertex_array(s.pr,[(bf,'3f 3f 2f 1f','v','n','q','i')]),TX.get(tx),hx(key[1]),float(key[2])))
         if World.fb is None:
             k=1.6 if SC>=.9 else 1.5;w,h=World.sz=(int(W*k),int(H*k));mk=lambda w,h:c.framebuffer([c.texture((w,h),4,dtype='f2'),c.texture((w,h),4,dtype='f4')],c.depth_renderbuffer((w,h)));World.fb=mk(w,h);World.fr=mk(w//2,h//2);World.fe=c.framebuffer([c.texture((w,h),4)])
     def lamp(s,p,cl='FFB04A',r=5.):s.L.append((*p,r,cl))

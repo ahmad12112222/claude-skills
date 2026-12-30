@@ -10,3 +10,13 @@ The user's rule: "do not stick to certain sets, improvise from whatever story yo
 6. Leave a clear space around faces; nothing hangs across them.
 
 Code: `examples/loose/world.py` (any set drawn live in 3D: shapes, sky, lamps, fog, mist, wet or water floors, figures hidden correctly behind things) and `worlds_legend.py` (six places as examples). `wscene.py NAME SCALE` draws one with its cast.
+
+## Chase scenes with a big crowd (first used for the urban legends film)
+
+- `live.py` is the camera to use: real shadows from the sun and from one moving torch or headlamp (`key`), people tinted by the lamps
+  beside them, mirrored floors, crowds standing correctly behind things. People far away use a coarser skin, so 16 runners stay affordable.
+- `worlds_chase.py` shows how a whole street is put together: shopfront paintings, stacked neon, wires, a train bridge, a dead end, and
+  roofs in every direction for when somebody leaves the ground.
+- `hunters.py`: hats and hand props are extra parts added to a person, so any cast member can become a policeman, a chef or a grandmother.
+- `chase.py`: `chaser()` runs a person along a heading, `gang()` fills an alley, `Brolly` is a living umbrella, `beams()` draws torch light.
+- Run three renders at once, not four: each needs about 3 GB of memory.

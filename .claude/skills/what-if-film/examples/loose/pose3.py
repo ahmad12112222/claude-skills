@@ -33,7 +33,7 @@ class Body:
             Hf=F2@rx(sx*(72+q[n+'t']))@rz(-q[n+'f']);HM=Hf@np.diag([1,1,1. if sx>0 else -1]).astype(np.float32);add(s.hand(g[i]),dict(hand=(HM,h)));S[n]=(h,Hf);out[-1]['mir']=sx<0
             hj=hips+Rh@A(sx*b['hw']*.54*w,0,.012);fo=A(q[n+'ax'],q[n+'ay'],q[n+'az']);Rf=rz(q[n+'aw'])@rx(-q[n+'ap']);an=fo+A(0,0,.0)+Rf@A(0,0,.085*b['fk']);kn,pp,k=ik3(hj,an,b['Lt'],b['Ls'],Rf@A(sx*.10,-1,.0));F1=frame(kn-hj,-pp);F2=frame(an-kn,-pp);St=np.diag([k,1,1]).astype(np.float32);M=dict(T,th=(F1@St,hj),sh=(F2@St,kn-F2@St@A(b['Lt'],0,0)),foot=(Rf,an))
             for part in b['leg'][i]:add(part,M)
-            for part in b['foot']:add(part,M)
+            for part in(b['footl'] if i==0 and 'footl' in b else b['foot']):add(part,M)
         s.at=dict(head=(R0@Rd,(R0@hd)*scale+root),neck=(R0@nk)*scale+root,hands={n:((R0@h)*scale+root,R0@F) for n,(h,F) in S.items()},W=lambda z:(R0@z)*scale+root)
         if extra:out+=extra(s)
         return out
