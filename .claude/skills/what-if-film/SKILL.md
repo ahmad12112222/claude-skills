@@ -60,6 +60,8 @@ All on-screen prompts, the hook breakdown and the mistakes list: [reference.md](
 
 **Read [script-writing.md](script-writing.md) before writing any script:** voice, pacing, structure, planted details. The user wants every script written this way.
 
+**Read [world-building.md](world-building.md) before making any set:** every story gets its own new world. Do not reuse old sets by default.
+
 **Read [miko-study.md](miko-study.md) before writing a story, a fight or a look:** measured style, questions, planted cues and action order from a full Miko film. Start new shots from `examples/snow_scene.py`, our closest match.
 
 ## Lessons from our own tests
