@@ -72,13 +72,22 @@ float f=smoothstep(fc.x,fc.y,d)*fc.z;if(glow>0.)f*=.55;c=mix(c,fg,f);if(mist.w>0
 o=vec4(c,1.);g=vec4(I+(wt?2.:0.),dot(n,vec3(.7,.31,.11)),d,wt?1.+wet:0.);}'''
 CV=city3.CV.replace('flat out vec3 N','out vec3 N')
 SF='''#version 330
-in vec2 u;uniform mat3 B;uniform vec2 f;uniform float mir;uniform vec3 s0,s1,s2,cc,md,mcol;uniform vec4 mp;layout(location=0) out vec4 o;layout(location=1) out vec4 g;
+in vec2 u;uniform mat3 B;uniform vec2 f;uniform float mir;uniform vec3 s0,s1,s2,cc,md,mcol;uniform vec4 mp;uniform sampler2D MO;layout(location=0) out vec4 o;layout(location=1) out vec4 g;
 '''+city3.NS+'''
 void main(){vec3 r=normalize(B*vec3(u.x*f.x,u.y*f.y,-1.));if(mir>.5)r.z=abs(r.z);float e=max(r.z,0.);vec3 c=mix(s0,s1,smoothstep(0.,.24,e));c=mix(c,s2,smoothstep(.18,.75,e));
 vec2 a=vec2(atan(r.y,r.x)*38.,r.z*38.);vec2 ce=floor(a);vec2 q=fract(a)-.5-(vec2(h1(ce+5.),h1(ce+9.))-.5)*.6;float s=step(.88,h1(ce))*smoothstep(.06,.03,length(q))*smoothstep(.08,.25,e)*mp.w;c=mix(c,vec3(1.),s);
-if(mp.x>0.){float an=acos(clamp(dot(r,normalize(md)),-1.,1.));c=mix(c,mcol,.13*step(an,mp.x*1.75)+.16*step(an,mp.x*1.35));vec3 rt=normalize(cross(vec3(0,0,1),md));vec3 up=cross(md,rt);vec2 z=vec2(dot(r,rt),dot(r,up))/mp.x;float aa=.004;float k=smoothstep(mp.x+aa,mp.x-aa,an);vec3 m=mcol;float cr=smoothstep(.02,-.02,length(z-vec2(-.42,.3))-.2)+smoothstep(.02,-.02,length(z-vec2(.3,-.32))-.26)+smoothstep(.02,-.02,length(z-vec2(.5,.36))-.12)+smoothstep(.02,-.02,length(z-vec2(-.2,-.5))-.13);m*=1.-.13*min(cr,1.);c=mix(c,m,k);}
-vec2 p=r.xy/(e+.28)*1.5;float n=fb(p*vec2(1.0,1.6)+vec2(1.7,.4)+mp.y);c=mix(c,mix(c,cc,.55),smoothstep(.50,.512,n)*mp.z);c=mix(c,cc,smoothstep(.60,.612,n)*mp.z*.9);o=vec4(c,1.);g=vec4(-1.,9.,900.,0.);}'''
+float cv=1.;vec4 mt=vec4(0.);
+if(mp.x>0.){float an=acos(clamp(dot(r,normalize(md)),-1.,1.));float dd=an/mp.x;vec3 rt=normalize(cross(md,vec3(0,0,1)));vec3 up=cross(rt,md);vec2 z=vec2(dot(r,rt),dot(r,up))/mp.x;
+float gl=exp(-max(dd-1.,0.)*2.6)*.85+exp(-max(dd-1.,0.)*.62)*.42;gl*=1.-smoothstep(2.22,2.75,dd)*.38;c=1.-(1.-c)*(1.-mcol*gl);
+float q=exp(-pow((dd-2.25)/.030,2.))*.62+exp(-pow((dd-2.25)/.15,2.))*.14+exp(-pow((dd-3.65)/.05,2.))*.10;c=1.-(1.-c)*(1.-vec3(.66,.80,1.)*q);
+if(dd<1.1)mt=texture(MO,z*.5*.994+.5);cv=smoothstep(1.2,2.7,dd);}
+vec2 p=r.xy/(e+.28)*1.5;float n=fb(p*vec2(1.0,1.6)+vec2(1.7,.4)+mp.y);c=mix(c,mix(c,cc,.55),smoothstep(.50,.512,n)*mp.z*cv);c=mix(c,cc,smoothstep(.60,.612,n)*mp.z*.9*cv);c=mix(c,mt.rgb,mt.a);o=vec4(c,1.);g=vec4(-1.,9.,900.,0.);}'''
 hx=lambda h:tuple(int(h[i:i+2],16)/255 for i in(0,2,4));WD={}
+_MT={}
+def moontex():   # the cratered moon from the jump film
+    c=film3.G.c
+    if id(c) not in _MT:a=np.load('tex/moon.npy')[::-1];q=c.texture((a.shape[1],a.shape[0]),4,np.ascontiguousarray(a).tobytes());q.build_mipmaps();q.filter=(moderngl.LINEAR_MIPMAP_LINEAR,moderngl.LINEAR);_MT[id(c)]=q
+    return _MT[id(c)]
 class World:
     C={};fb=None
     def __init__(s,name):   # colours are plain hex; everything below is the place's own weather
@@ -106,7 +115,7 @@ class World:
             p['hasT']=1. if t else 0.;p['tint']=ti;p['glow']=gl
             if t:t.use(0)
             va.render()
-        k=s.sk;k['B'].write(B.T.astype('f4').tobytes());k['f']=fo;k['mir']=float(mir);k['s0'],k['s1'],k['s2']=map(hx,s.sky);k['cc']=hx(s.cloud[0]);mo=s.moon or ((0,1,.3),0.,'FFFFFF');k['md']=tuple(np.array(mo[0],float)/np.linalg.norm(mo[0]));k['mcol']=hx(mo[2]);k['mp']=(mo[1],0.,s.cloud[1],s.stars);c.depth_func='<=';s.vs.render();c.depth_func='<'
+        k=s.sk;moontex().use(3);k['MO']=3;k['B'].write(B.T.astype('f4').tobytes());k['f']=fo;k['mir']=float(mir);k['s0'],k['s1'],k['s2']=map(hx,s.sky);k['cc']=hx(s.cloud[0]);mo=s.moon or ((0,1,.3),0.,'FFFFFF');k['md']=tuple(np.array(mo[0],float)/np.linalg.norm(mo[0]));k['mcol']=hx(mo[2]);k['mp']=(mo[1],0.,s.cloud[1],s.stars);c.depth_func='<=';s.vs.render();c.depth_func='<'
     def draw(s,M,dc=None,da=0.,ey=(0,0,0)):
         c=film3.G.c;R=s.V[:3,:3].T;fo=(18/s.lens,18/s.lens*H/W);s.go(World.fr,M,R,fo,ey,1);s.go(World.fb,M,R,fo,ey,0);World.fe.use();c.disable(moderngl.DEPTH_TEST);World.fb.color_attachments[0].use(0);World.fb.color_attachments[1].use(1);s.ed['C']=0;s.ed['D']=1;s.ed['w']=max(1,round(World.sz[1]/1080*1.35));s.ve.render();c.enable(moderngl.DEPTH_TEST)
         w,h=World.sz;x=np.frombuffer(World.fe.color_attachments[0].read(),np.uint8).reshape(h,w,4)[::-1,:,:3];x=cv2.resize(x,(W,H),interpolation=cv2.INTER_AREA).astype(np.float32)/255

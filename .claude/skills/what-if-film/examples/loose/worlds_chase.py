@@ -151,6 +151,8 @@ def gai(w):
         elif k%3==1:cyl(T_('wood','A8704E',0,1),(x,3,H0+1.3),.95,1.7,n=14);cyl(C_('5A3A5A'),(x,3,H0+3.0),1.1,.7,.1,14);[box(C_('4A3A6A'),(x+a-.05,3+b-.05,H0+.4),(x+a+.05,3+b+.05,H0+1.3)) for a in(-.6,.6) for b in(-.6,.6)]
         else:pipe(C_('B8B8D8'),[(x,2,H0+.5),(x,2,H0+3.4)],.04,6);[pipe(C_('B8B8D8'),[(x-.7+.1*q,2,H0+2.+q*.32),(x+.7-.1*q,2,H0+2.+q*.32)],.022,5) for q in range(5)];[acu(q,2.5,H0+.55) for q in(1.,2.1)]
         ball(C_('FF3A4A',3.),(L-.4,.6,H0+.85),.10,n=6) if k%2 else None
+        w.roof(w,L-.2,dep-2.2,H0+.55,k,.1,2.) if getattr(w,'town',None) else None
+        w.wall(k*5+1,-.03,.7,L+.03,dep+.03,3.,H0) if getattr(w,'town',None) else None
     k=0
     for s,seg in((-1,((-30,0),(8,60))),(1,((-30,0),(8,14.2),(17.6,60)))):
         for a,b in seg:
@@ -198,17 +200,19 @@ def gai(w):
         mesh_(C_('2A3A7A'),V,[[3*q+a,3*q+3+a,3*q+4+a if a==0 else 3*q+3+2,3*q+1+a if a==0 else 3*q+2] if a==0 else [3*q,3*q+3,3*q+5,3*q+2] for q in range(n-1) for a in(0,1)]);[lantern((s*r*1.05,y-r*1.1,z+7.6),.9,'FFB04A',1.2,string=1.) for s in(-1,1)]
     pipe(C_('F2C14E'),[(0,112,55),(0,112,70)],[.5,.05],8)
     # roofs for ever
-    for i in range(-10,11):
-        for j in range(-3,14):
-            x,y=i*13+g.uniform(-2,2),j*12.5+g.uniform(-2,2)+3
-            if abs(x)<25 and y<62 or (abs(x)<11) or abs(y-4)<9:continue
-            a,b,h=g.uniform(4,5.8),g.uniform(4,5.5),g.uniform(9,30)+(8 if abs(i)>6 else 0);t=WN[g.integers(6)]
-            for p,L in(([(x-a,y-b),(x+a,y-b)],2*a),([(x+a,y-b),(x+a,y+b)],2*b),([(x-a,y+b),(x-a,y-b)],2*b),([(x+a,y+b),(x-a,y+b)],2*a)):quad(T_(t,'FFFFFF',1.),[(*p[0],0),(*p[1],0),(*p[1],h),(*p[0],h)],[(0,0),(round(L/2.2)/8,0),(round(L/2.2)/8,round(h/2.6)/8),(0,round(h/2.6)/8)])
-            box(C_(['3A3478','5A3A7A','2E4A80','6A3A62'][g.integers(4)]),(x-a-.1,y-b-.1,h-.01),(x+a+.1,y+b+.1,h+.6));z=g.integers(5)
-            if z==0:t,q=SG[g.integers(16)];hh=6;box(C_('2A1A3A'),(x-hh*q/2-.2,y-b-.6,h-4),(x+hh*q/2+.2,y-b-.2,h+hh-3.6));quad(T_(t,'FFFFFF',2.2),[(x-hh*q/2,y-b-.62,h-3.8),(x+hh*q/2,y-b-.62,h-3.8),(x+hh*q/2,y-b-.62,h+hh-3.8),(x-hh*q/2,y-b-.62,h+hh-3.8)])
-            if z==1:cyl(T_('wood','A8704E',0,1),(x,y,h+1.4),1.5,2.4,n=12);cyl(C_('5A3A5A'),(x,y,h+3.8),1.7,1.,.1,12)
-            if z==2:box(C_('8A7AB8'),(x-1.6,y-1.4,h),(x+1.4,y+1.5,h+2.6));pipe(C_('D8D0F0'),[(x,y,h+2.6),(x,y,h+7)],.07,5);ball(C_('FF3A4A',3.),(x,y,h+7.1),.2,n=6)
-            if z==3:m=MU[g.integers(3)];box(C_('2A1A3A'),(x-a*.9,y-b-.1,h+1),(x+a*.9,y-b+.2,h+1.3+a*1.02));quad(T_(m,'FFFFFF',1.8),[(x-a*.86,y-b-.12,h+1.1),(x+a*.86,y-b-.12,h+1.1),(x+a*.86,y-b-.12,h+1.1+a*.975),(x-a*.86,y-b-.12,h+1.1+a*.975)])
+    if getattr(w,'town',None):w.town(w,g,SG,MU)
+    else:
+        for i in range(-10,11):
+            for j in range(-3,14):
+                x,y=i*13+g.uniform(-2,2),j*12.5+g.uniform(-2,2)+3
+                if abs(x)<25 and y<62 or (abs(x)<11) or abs(y-4)<9:continue
+                a,b,h=g.uniform(4,5.8),g.uniform(4,5.5),g.uniform(9,30)+(8 if abs(i)>6 else 0);t=WN[g.integers(6)]
+                for p,L in(([(x-a,y-b),(x+a,y-b)],2*a),([(x+a,y-b),(x+a,y+b)],2*b),([(x-a,y+b),(x-a,y-b)],2*b),([(x+a,y+b),(x-a,y+b)],2*a)):quad(T_(t,'FFFFFF',1.),[(*p[0],0),(*p[1],0),(*p[1],h),(*p[0],h)],[(0,0),(round(L/2.2)/8,0),(round(L/2.2)/8,round(h/2.6)/8),(0,round(h/2.6)/8)])
+                box(C_(['3A3478','5A3A7A','2E4A80','6A3A62'][g.integers(4)]),(x-a-.1,y-b-.1,h-.01),(x+a+.1,y+b+.1,h+.6));z=g.integers(5)
+                if z==0:t,q=SG[g.integers(16)];hh=6;box(C_('2A1A3A'),(x-hh*q/2-.2,y-b-.6,h-4),(x+hh*q/2+.2,y-b-.2,h+hh-3.6));quad(T_(t,'FFFFFF',2.2),[(x-hh*q/2,y-b-.62,h-3.8),(x+hh*q/2,y-b-.62,h-3.8),(x+hh*q/2,y-b-.62,h+hh-3.8),(x-hh*q/2,y-b-.62,h+hh-3.8)])
+                if z==1:cyl(T_('wood','A8704E',0,1),(x,y,h+1.4),1.5,2.4,n=12);cyl(C_('5A3A5A'),(x,y,h+3.8),1.7,1.,.1,12)
+                if z==2:box(C_('8A7AB8'),(x-1.6,y-1.4,h),(x+1.4,y+1.5,h+2.6));pipe(C_('D8D0F0'),[(x,y,h+2.6),(x,y,h+7)],.07,5);ball(C_('FF3A4A',3.),(x,y,h+7.1),.2,n=6)
+                if z==3:m=MU[g.integers(3)];box(C_('2A1A3A'),(x-a*.9,y-b-.1,h+1),(x+a*.9,y-b+.2,h+1.3+a*1.02));quad(T_(m,'FFFFFF',1.8),[(x-a*.86,y-b-.12,h+1.1),(x+a*.86,y-b-.12,h+1.1),(x+a*.86,y-b-.12,h+1.1+a*.975),(x-a*.86,y-b-.12,h+1.1+a*.975)])
     # ---------- the dead end
     y0,y1,xb=14.2,17.6,21.;box(T_('brick','B0607A',0,2.1),(xb,y0-1,0),(xb+.6,y1+1,8.6));box(C_('E8D8E8'),(xb-.12,y0,8.4),(xb+.7,y1,8.7))
     gf=tex('graf',300,200,lambda c:[c.drawPath(spline(p,False),strk(cl,z)) for p in([(40,150),(70,60),(120,120),(170,50),(220,140),(262,70)],) for cl,z in(('17112A',44),('3EE0F0',32),('FFFFFF',6))]+[words(c,'行止',150,178,36,'FFD23E',ol='17112A')],'B0607A')

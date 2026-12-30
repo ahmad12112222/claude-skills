@@ -105,7 +105,7 @@ class LCam(WCam):
     def frame(s,t):
         w=s.S;e,g,l,r=s.cam(t);e,g=np.array(e,float),np.array(g,float);k=s.hk;n=lambda f,i:noise(t*f,s.seed*3.1+i);D_=np.linalg.norm(g-e);e=e+np.array([n(.9,1),n(.8,2),n(1.1,3)])*.016*k;g=g+np.array([n(1.3,4),n(1.2,5),n(1.5,6)])*.010*k*D_;r=r+n(1.,7)*.5*k;s.M=persp(l,W/H)@look(e,g,r);s.t=t;w.V=look(e,g,r);w.t=t;w.lens=l;s.e=e;s.l=l
         F=[f for f in [a.at(t) for a in s.acts]+[q if isinstance(q,list) else [q] for q in (s.props(t) if s.props else [])] if f];w.L=(s.lights(t) if s.lights else [])+s.L0;w.key=s.key(t) if s.key else None
-        P=np.array([q[:3] for q in w.L]);Rr=np.array([q[3] for q in w.L]);Cc=np.array([hx(q[4]) for q in w.L])
+        w.L=w.L or [(0,0,-500,.1,'000000')];P=np.array([q[:3] for q in w.L]);Rr=np.array([q[3] for q in w.L]);Cc=np.array([hx(q[4]) for q in w.L])
         for f in F:   # everybody takes the colour of the lamps beside them
             c_=np.concatenate([q['v'][::60] for q in f]).mean(0);d=np.linalg.norm(P-c_,axis=1);a=np.clip(1-d/Rr,0,1)**1.5 if len(P) else np.zeros(0);tn=np.minimum((Cc*a[:,None]).sum(0)*.34*s.tk,.42) if len(P) else 0
             for q in f:q['tn']=tn

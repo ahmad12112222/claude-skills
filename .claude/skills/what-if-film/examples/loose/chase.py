@@ -3,7 +3,7 @@ import fight as FT
 from fight import *;from hunters import *;import worlds_moods;from legends2 import Kasa,put,raw
 import gc,ctypes;TRIM=ctypes.CDLL('libc.so.6').malloc_trim
 SH.clear();G=film3.G;from rig import FACES as FACES_
-DU=dict(m1=3.9,m2=3.1,m3=1.8,m4=2.5,m5=1.5,m6=1.7,m7=3.2,m8=1.3,m9=1.9,ma=1.4,mb=1.6,mc=1.0,md=3.9,me=3.2,mf=1.3,mg=1.45,mh=.95,mi=1.3,mj=2.1,mk=1.7,ml=2.6,mm=2.7)
+DU=dict(m1=3.9,m2=3.1,m3=1.8,m4=2.5,m5=1.5,m6=1.7,m7=3.2,m8=1.3,m9=1.9,ma=1.4,mb=1.6,mc=1.0,md=3.9,me=3.2,mf=1.3,mg=1.45,mh=.95,mi=1.35,mj=3.0,mk=1.7,ml=3.2,mm=2.7)
 SETS={'m1': 'kawa', 'm2': 'densha', 'm3': 'densha', 'm4': 'chika', 'm5': 'parking', 'm6': 'ichi', 'm7': 'kosaten', 'm8': 'roji', 'm9': 'roji', 'ma': 'roji', 'mb': 'roji', 'mc': 'roji', 'md': 'roji', 'me': 'roji', 'mf': 'roji', 'mg': 'roji', 'mh': 'roji', 'mi': 'roji', 'mj': 'yane', 'mk': 'yane', 'ml': 'yane', 'mm': 'kosaten'}
 MUTE=dict(kawa=.30,densha=.42,chika=.42,parking=.62,ichi=.72,kosaten=.26,roji=.26,yane=1.)
 WET=dict(kawa=(150,.30),kosaten=(110,.22),roji=(70,.16))
@@ -258,15 +258,37 @@ def hang(px,py,pz,sw=1.,seed=0,K=None,F=None,turn=0,**o):   # Inky dangling from
 def over_hand(a,f):   # the umbrella sits wherever that hand is
     def pos(t):q=f(t);h=a.B.at['hands']['r'][0];k=q.get('k',1.12);R=rz(q.get('turn',0))@ry(q.get('lean',0))@rx(q.get('pitch',0));p=np.asarray(h)-R@np.array([0,0,.22*k]);return dict(q,x=p[0],y=p[1],z=p[2])
     return pos
+from flyphys import Fly,cr
+def ride(fl,turn=0,wag=1.2,k=1.12,mo=.9,**o):   # the umbrella on the end of that arm
+    def pos(t):
+        ln,pt,g=fl.umb(t,turn);op,sq=fl.flap(t);R=rz(turn)@ry(ln)@rx(pt);p=g-R@np.array([0,0,.22*k]);v=fl.st(t)[4];return dict(D(mo=mo(t) if callable(mo) else mo,wag=wag*.4*math.sin(t*12)-.05*v[0],blow=float(np.clip(-.035*v[2],-.5,.6)),lid=0.),x=p[0],y=p[1],z=p[2],turn=turn,lean=ln,pitch=pt,k=k,sq=sq,op=op,**{q:(z(t) if callable(z) else z) for q,z in o.items()})
+    return pos
+def dangle(turn,F,seed,K=None,**o):return hero(K or [(0,D(turn=turn,rx=.20,ry=-.04,rz=.93,lx=-.5,lz=.4,hr=6))],F,((0,'open','fist'),),seed=seed,lively=1.6,wind=o.pop('wind',(0,0,-.3)),**o)
+def streaks(im,s,f,t,n=26,seed=0,al=.5):   # air rushing past, drawn along the real direction of travel
+    g=f.st(t)[0];v=f.st(t)[4];sp=np.linalg.norm(v)
+    if sp<5:return im
+    a=pj(s,g);b=pj(s,g+v/sp*.5)
+    if a is None or b is None:return im
+    d=b[0]-a[0];L=np.linalg.norm(d)
+    if L<4:return im
+    d/=L;r=np.random.default_rng(seed+int(t*30)//2)
+    def q(c):
+        for i in range(n):
+            x,y=r.uniform(0,1920),r.uniform(0,1080);l=r.uniform(60,260)*min(1.6,sp/14);w=r.uniform(1.2,3.6);p=V(x,y)
+            if np.linalg.norm(p-a[0])<210:continue
+            c.drawPath(taper([p,p-d*l*.5,p-d*l],[.3,w,.3]),fillp('EAF3FF',al*r.uniform(.4,1)))
+    return over(im,q)
 @shot
 def mi(T):   # hold on
-    t0=.62;z=lambda t:0 if t<t0 else 26*(t-t0)**1.9;a=hero([(0,D(turn=-80,hp=-4,lx=-.26,rx=.26,ly=-.24,ry=-.24,lz=.40,rz=.40)),(.18,D(rx=.34,ry=-.12,rz=.88,lean=-8,sq=1.05),3.2),(t0-.12,D(hz=-.16,sq=.90),2.6),(t0,D(hz=0,sq=1.16,lean=-14,lx=-.5,lz=.1,lap=40,rap=50),4.)],[(0,'shock'),(.4,'worry'),(t0,'shock')],((0,'open','open'),(.2,'open','fist')),seed=18,air=lambda p,t:dict(p,x=19.9,y=15.8,z=z(t),**({} if t<t0 else D(lay=.35*math.sin(t*22),ray=-.35*math.sin(t*22),laz=-.05,raz=-.05))),lively=1.4)
-    f=lambda t:D(turn=-70,lean=6*math.sin(t*9),pitch=-4,sq=(.86 if t0-.14<t<t0 else 1.22 if t>=t0 else 1.05),op=(.62 if t0-.14<t<t0 else 1.12),mo=.4,wag=.2,blow=0 if t<t0 else -.15,lid=0);ov=over_hand(a,f)
+    t0=.62;X0=(19.9,15.8)
+    a=hero([(0,D(turn=-80,hp=-4,lx=-.26,rx=.26,ly=-.24,ry=-.24,lz=.40,rz=.40)),(.18,D(rx=.30,ry=-.10,rz=.88,lean=-8,sq=1.05),3.2),(t0-.16,D(hz=-.20,sq=.86,hp=8),2.6),(t0,D(hz=0,sq=1.20,rx=.20,ry=-.04,rz=.95,hp=-10),4.)],[(0,'shock'),(.4,'worry'),(t0,'shock')],((0,'open','open'),(.2,'open','fist')),seed=18,air=P(*X0),lively=1.3)
+    fl=Fly(a,cr([(t0,0,0,0),(t0+.16,.0,0,1.0),(t0+.42,-1.1,.35,7.0),(t0+.72,.5,-.3,15.5),(t0+1.05,-.8,.3,27),(t0+1.3,-.3,0,36)]),[t0+.02,t0+.48,t0+.88],t0=t0,T=T,kick=4.,f=2.6,z=.62,yaw=lambda t:-80+70*S01((t-t0)/.9))
+    f0=lambda t:D(turn=-70,lean=6*math.sin(t*9),pitch=-4,sq=1.05-.24*S01((t-t0+.24)/.16),op=1.12-.55*S01((t-t0+.24)/.16),mo=.4,wag=.2,lid=0);ov=over_hand(a,f0);rd=ride(fl,-70,mo=1.1)
     def pos(t):
-        if t<.20:u=t/.20;q=ov(t);return dict(q,x=16.8+(q['x']-16.8)*u,y=15.7+(q['y']-15.7)*u,z=.0+q['z']*u+.9*math.sin(math.pi*u))
-        return ov(t)
-    br=Brolly(pos,[(-.10,talk('kasa',12.12,12.85))])
-    def cam(t):q=z(t)*.93 if t>t0+.05 else 0;return np.array([16.3-.2*t,16.3,.62]),np.array([19.9,15.85,1.45+q]),21.,-4+4*t
+        if t<.20:u=t/.20;q=ov(t);return dict(q,x=16.8+(q['x']-16.8)*u,y=15.7+(q['y']-15.7)*u,z=q['z']*u+.9*math.sin(math.pi*u))
+        return ov(t) if t<t0 or fl.S is None else rd(t)
+    br=Brolly(pos,[(-.10,talk('kasa',12.12,12.85))]);gz=lambda t:fl.st(t-.05)[0][2]-1.6 if fl.S is not None and t>t0+.05 else 0.
+    def cam(t):return np.array([16.3-.25*t,16.3,.62]),np.array([19.9,15.85,1.45+max(0,gz(t))*.97]),21.+2*S01((t-t0)/.5),-4+5*t
     def post(im,t,s):
         im=smoke(im,s,ruin((19.8,15.8,.1),t0,6,.6,5,.7,.5),t,('E6E4FF','B4ACE6','7E70C0'))
         def g(c):ringw(c,s,(19.8,15.8),t-t0,3.4,'EAF4FF',.4);[splash(c,s,(19.8+.3*math.cos(i),15.8+.3*math.sin(i),.03),t-t0-.01*i,2.4,11,i,.5) for i in range(6)]
@@ -276,17 +298,19 @@ def wash(o,t,hit=9.,n=6,seed=0,dx=1.15):   # a line of washing, flapping
     out=[];C_L=['F6F2FF','FF8AB0','8AD0F0','FFD86A','A8E8B0','F6F2FF']
     return out
 @shot
-def mj(T):   # it can fly
-    px=lambda t:17.6-5.5*S01((t-.7)/1.5)+1.3*math.sin(t*4.2);py=lambda t:17+6*S01((t-.5)/1.6);pz=lambda t:19+16*E3_(t/.95)+1.6*math.sin(t*3.3)
-    a=hang(px,py,pz,seed=19,turn=10,F=[(0,'shock'),(1.0,'scared'),(1.5,'shock')],talk=[(1.0,talk('inky',5.60,6.72))]);br=Brolly(over_hand(a,lambda t:D(turn=6+40*math.sin(t*3),lean=20*math.sin(t*4.2+1),pitch=-6,sq=1.08+.06*math.sin(t*12),op=1.1+.08*math.sin(t*18),mo=.9,wag=.5*math.sin(t*9),blow=-.1)))
-    def cam(t):return np.array([13.5-3.5*t,11.6+1.4*t,31.5+4*E3_(t/1.2)]),np.array([px(t)*.85+2,py(t)+1.,pz(t)*.92+3.0]),25.,8*math.sin(t*2.2)
-    return LCam('W_yane',[a],cam,props=lambda t:[br(t)],post=lambda im,t,s:vig(hot(im,k=.7),.25),seed=19,hk=1.4,rim=.34)
+def mj(T):   # it can fly: up past the roofs, hangs for a moment, drops, catches
+    a=dangle(20,[(0,'shock'),(.80,'worry'),(1.12,'shock'),(1.95,'scared'),(2.5,'shock')],19,talk=[(1.10,talk('inky',5.60,7.05))])
+    fl=Fly(a,cr([(-.8,18.5,15,6),(-.15,18.4,16.5,16),(.16,18.2,18,24.5),(.52,17.0,20,35.0),(.95,15.6,21.5,38.2),(1.22,15.0,22.2,37.4),(1.52,14.4,23,33.8),(1.80,13.4,24,34.6),(2.25,10.6,25.5,38.4),(2.75,13.0,27,37.0),(3.2,16.6,28,40.6)]),[.10,1.62,2.02,2.72],T=T,kick=6.,yaw=lambda t:20+26*math.sin(t*2.2)-50*S01((t-1.9)/.6)+60*S01((t-2.5)/.6));br=Brolly(ride(fl,20,mo=lambda t:.5 if .8<t<1.25 else 1.3))
+    def cam(t):
+        lg=.012+.055*S01((t-.35)/.5);q=(fl.st(max(-.7,t-lg*.5))[0]+fl.st(max(-.7,t-lg*1.7))[0])/2;e=np.array([14.6-1.1*t,10.6+2.6*t,30.6+2.0*S01(t/1.)]);return e,np.array([q[0]*.8+2.9,q[1],q[2]-1.05]),28.+5*S01(t/.8),5*math.sin(t*2.)
+    return LCam('W_yane',[a],cam,props=lambda t:[br(t)],post=lambda im,t,s:vig(hot(streaks(im,s,fl,t,18,19,.42),k=.55),.25),seed=19,hk=1.1,rim=.40)
 @shot
 def mk(T):   # through somebody's advert
     hit=.62;py=lambda t:62-19*t;px=lambda t:-2+.9*math.sin(t*5);pz=lambda t:31+.8*math.sin(t*6);sy=py(hit)
-    a=hang(px,py,pz,seed=20,turn=0,F=[(0,'shock'),(.35,D(name='scared',eh=-1.)),(1.0,'shock')],talk=[(-.55,talk('inky',5.60,7.52))],wind=(0,.9,0));br=Brolly(over_hand(a,lambda t:D(turn=10*math.sin(t*7),lean=14*math.sin(t*6),pitch=24,sq=1.1,op=1.05+.08*math.sin(t*20),mo=1.6,wag=.6*math.sin(t*14),blow=.35,lid=0 if t<.4 or t>1. else .8)))
+    a=dangle(0,[(0,'shock'),(.35,D(name='scared',eh=-1.)),(1.0,'shock')],20,talk=[(-.55,talk('inky',5.60,7.52))],wind=(0,.9,0))
+    fl=Fly(a,cr([(-.8,1.5,77,34.6),(-.3,-.2,67.7,35.2),(.0,-2.4,62,33.6),(.30,-3.0,56.3,32.2),(hit+.05,-1.7,sy,32.8),(.95,-1.2,44,31.6),(1.35,-2.6,36.3,33.2),(1.75,-1.4,28.7,32.4)]),[-.2,.34,1.02,1.45],T=T,kick=5.,yaw=lambda t:16*math.sin(t*4.4)+(0 if t<hit else 300*(1-math.exp(-(t-hit)*2.2))*0));br=Brolly(ride(fl,0,mo=1.5,lid=lambda t:0 if t<.4 or t>1. else .8))
     sh=[Shards((960,560),70,2300,(26,150),q,hit,900,1.6,('FFF6DC','FF4A7A','FFD23E','F6F2FF','2AC0D8'),(260,170)) for q in(3,4)]
-    def cam(t):return np.array([1.6-2.2*t,py(t)-5.2,29.9+.6*t]),np.array([px(t)*.8,py(t)+1.,pz(t)+1.05]),24.,-7+9*t
+    def cam(t):g=(fl.st(t-.06)[0]+fl.st(t-.18)[0])/2;return np.array([1.6-2.2*t,py(t)-5.6,29.9+.5*t]),np.array([g[0]*.75+.35,py(t)+1.,g[2]-.95]),23.,-7+9*t
     def poster(t,s):   # the paper wall, seen from the back until they come through
         P_=[]
         for x,z in((-11,24),(8,24),(8,36.6),(-11,36.6)):
@@ -322,16 +346,19 @@ def sheet_(y,h=0):
     p,im=_SH[h];return put(p,np.eye(3,dtype=np.float32),A(-1.5,y,0),1.,face=im)
 torn_=lambda y:sheet_(y,1)
 @shot
-def ml(T):   # it can't steer
-    e=np.array([4.,-16.,7.]);d=np.array([-.10,1,.44]);d/=np.linalg.norm(d);c0=e+d*58;ux=np.array([1,.1,0.]);uz=np.array([0,-.4,.92])
-    def pt(t):w=t/T;x=7.6-18.6*w;r=2.3;return c0+ux*(x+r*math.sin(w*19))+uz*(1.4*math.sin(w*7)+r*math.cos(w*19)-1.6-.8)
-    a=hang(lambda t:pt(t)[0],lambda t:pt(t)[1],lambda t:pt(t)[2],sw=2.2,seed=21,k=1.9,turn=20);br=Brolly(over_hand(a,lambda t:D(turn=30*math.sin(t*6),lean=38*math.sin(t*7.3),pitch=10*math.sin(t*9),k=2.1,sq=1.1,op=1.08+.08*math.sin(t*20),mo=1.5,wag=.6*math.sin(t*14),lid=0)))
+def ml(T):   # it can't steer: right across the moon
+    e=np.array([4.,-16.,7.]);d=np.array([-.10,1,.44]);d/=np.linalg.norm(d);kk=1.6;c0=e+d*36;ux=np.array([1,.1,0.]);uz=np.array([0,-.4,.92]);M_=lambda t,x,z:(t,*(c0+ux*x*.82+uz*(z*.82-.3)))
+    K=[M_(-.8,17,-1.),M_(-.42,12.5,2.6),M_(-.08,8.4,1.4),M_(.32,5.6,3.4),M_(.72,3.2,1.4)];r=2.15   # a wobble, a full loop, a drop, a rescue
+    K+=[M_(.72+.92*(i/8),2.0-1.6*i/8-r*math.sin(i/8*6.283)*-1*-1,3.6-r+(-r*math.cos(i/8*6.283))+1.9) for i in range(1,9)];K+=[M_(1.92,-1.4,-1.1),M_(2.20,-3.4,-1.7),M_(2.62,-5.6,2.4),M_(3.0,-8.6,3.6),M_(3.5,-13.5,1.6)]
+    a=dangle(20,[(0,'shock'),(1.7,'scared'),(2.3,'shock')],21,k=kk,wind=(.3,0,0));fl=Fly(a,cr(K),[-.2,.36,.74,2.16,2.60],T=T,f=2.3,z=.7,kick=5.,k=kk,yaw=lambda t:35+40*math.sin(t*2.7));br=Brolly(ride(fl,20,k=1.75,mo=1.5))
     def post(im,t,s):   # a wobbly trail of where they have been
         def f(c):
-            P_=[pj(s,pt(max(0,t-q))+uz*2.2)[0] for q in np.linspace(.12,1.5,46) if t-q>0]
-            for i in range(0,len(P_)-1,2):c.drawPath(taper([P_[i],P_[i+1]],[5*(1-i/46),5*(1-i/46)]),fillp('FFFFFF',.8*(1-i/46)))
-        return vig(over(hot(im,k=.7),f),.35)
-    return LCam('W_yane',[a],lambda t:(e,e+d*50+ux*0,46+1.5*t,1.5*math.sin(t*2)),props=lambda t:[br(t)],post=post,seed=21,hk=.4,rim=.30)
+            P_=[pj(s,fl.st(t-q)[0])[0] for q in np.linspace(.16,1.25,42)]
+            for i in range(0,len(P_)-1,2):c.drawPath(taper([P_[i],P_[i+1]],[5*(1-i/42),5*(1-i/42)]),fillp('FFFFFF',.8*(1-i/42)))
+        return vig(over(hot(im,k=.45),f),.32)
+    def cam(t):u=S01(t/T);x=pj_x(fl,t,c0,ux);return e+ux*(.3-1.6*u),e+d*50+ux*(.3+.22*x-1.6*u)+uz*(.6+.5*math.sin(t*1.3)),50+5*u,-2+4*u
+    return LCam('W_yane',[a],cam,props=lambda t:[br(t)],post=post,seed=21,hk=.45,rim=.42)
+def pj_x(fl,t,c0,ux):return float((fl.st(t-.22)[0]-c0)@ux)
 @shot
 def mm(T):   # found you
     g=Hunter('gran',[(0,D(turn=6,hp=-30,ht=-16,lx=-.18,ly=-.30,lz=.18)),(.45,D(ht=14),1.1),(.95,D(ht=0,hp=-22,lx=-.07,ly=-.30,lz=.68),2.2),(1.35,D(hp=-4,sq=1.04),2.4),(1.85,D(bend=6,hr=7,lx=-.18,lz=.22),2.)],[(0,'sus'),(.6,'stern'),(1.3,'sus'),(1.75,'smirk')],((0,'fist','fist'),),seed=22,hold=(('r','pan'),),up=D(r=(.34,-.12,.34)),wob=.5,talk=[(.62,talk('gran',4.75,6.27))],air=P(-.1,10.5),lively=1.2)

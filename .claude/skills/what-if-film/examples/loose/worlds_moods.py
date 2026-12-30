@@ -3,6 +3,8 @@ kawa riverside in the rain / densha last train / chika station concourse / parki
 roji the dead end (gai, washed out) / yane rooftops under the moon (gai, in blue)"""
 from worlds_chase import *
 from worlds_chase import gai as _gai
+import worlds_town as WT
+from worlds_town import skyline,house
 P0=lambda s,**k:tex(s,**k)
 DJ=BO
 def sil(n,w_,h_,col,lit,seed,dens=.12,glow=0.):   # a far-off block of flats, a few windows on
@@ -31,9 +33,9 @@ def kawa(w):   # RIVERSIDE, RAIN.  Slate and lead.  One lamp
     # sloping bank of stone blocks with steps, a wall and houses up on top
     for i in range(7):box(T_('slab',['7F8794','8A929E','767E8B'][i%3],0,1.8),(-7.2-i*.62,-20,i*.42),(-6.6-i*.62+.62,90,i*.42+.42))
     for i in range(9):box(T_('slab','B2B8C2',0,1.8),(-6.2-i*.52,5.6,0),(-5.6-i*.52,8.2,.17+i*.33))
-    for i in range(16):
-        y=-16+i*7.2;h=g.uniform(4,8);box(T_('plaster',['8C93A0','A0A5AE','757C8A','989088'][i%4],0,3.4),(-19,y,2.9),(-11.6,y+6.6,2.9+h));mesh_(C_('3E4552'),[(-19.4,y-.3,2.8+h),(-11.2,y-.3,2.8+h),(-11.2,y+6.9,2.8+h),(-19.4,y+6.9,2.8+h),(-15.3,y-.3,4.8+h),(-15.3,y+6.9,4.8+h)],[[0,1,4,4],[3,2,5,5],[1,2,5,4],[0,3,5,4]])
-        for q in(1.2,3.4,5.2):l=g.random()<.22;quad(C_('E9D9A8' if l else '444C5A',1.2 if l else 0),[(-11.57,y+q-.5,4.6),(-11.57,y+q+.5,4.6),(-11.57,y+q+.5,5.9),(-11.57,y+q-.5,5.9)]);box(C_('C2C8D0'),(-11.6,y+q-.6,4.48),(-11.5,y+q+.6,4.6))
+    y=-20.;n=0
+    while y<88:L=[4.6,5.6,5.0,4.8,6.0,4.4,5.6][n%7];kk=[1,6,3,7,2,6,4][n%7]+8*(n//7);y_=y;place(w,lambda:house(w,kk,L),90,(-11.6,y_,2.9));y+=L+.25;n+=1
+    w.pal=drained(.80,(1.04,.98,.90),.98) if getattr(w,'dawn',0) else drained(.30,(.90,.96,1.06),.80)
     [wire(C_('2A303C'),(-10.6,y,8.4+d),(-10.6,y+9,8.4+d),.6,.02,12) for y in np.arange(-14,80,9) for d in(0,.35)];[pipe(C_('5A6270'),[(-10.6,y,2.8),(-10.6,y,9.4)],.12,8,1) for y in np.arange(-14,82,9)]
     # the bridge overhead, a box of cardboard under it
     B0,B1=15,22;box(T_('slab','727A87',0,2.4),(-14,B0,5.6),(70,B1,6.7));box(T_('slab','8B929D',0,2.4),(-14,B0-.25,6.7),(70,B0+.1,7.5));[box(T_('slab','868D99',0,2.4),(x-.7,B0+.6,0),(x+.7,B1-.6,5.7)) for x in(-5.2,5.0,16,30,46)];[box(C_('5C6472'),(-14,y-.15,5.2),(70,y+.15,5.65)) for y in np.linspace(B0+.6,B1-.6,4)];[pipe(C_('4A5260'),[(x,B0-.1,7.4),(x,B0-.1,8.3)],.05,6,1) for x in np.arange(-13,60,2.4)];pipe(C_('4A5260'),[(-14,B0-.1,8.3),(70,B0-.1,8.3)],.06,8,1)
@@ -41,8 +43,8 @@ def kawa(w):   # RIVERSIDE, RAIN.  Slate and lead.  One lamp
     [obox(T_('wood',c,0,1),(x,y,z),s,a) for c,x,y,z,s,a in(('A8937A',-3.9,16.6,.5,(1.7,.06,1.0),4),('9A866E',-4.7,17.3,.5,(.06,1.5,1.0),0),('B09A80',-3.9,17.2,1.03,(1.9,1.6,.05),3),('97836B',-3.2,17.9,.2,(.5,.4,.4),20))];quad(C_('5A7590'),[(-4.8,16.3,1.08),(-3.0,16.3,1.06),(-2.9,18.1,1.10),(-4.8,18.1,1.12)])
     for y in(4.2,28,44):pipe(C_('4A5260'),[(5.5,y,0),(5.5,y,3.6),(5.2,y,4.0),(4.7,y,4.0)],[.08,.06,.05,.05],8);ball(C_('FFF0C4',3.),(4.6,y,3.86),.17,n=10);w.lamp((4.6,y,3.4),'F3D9A2',6.)
     box(T_('slab','8C93A0',0,1.),(5.0,9.4,0),(5.9,9.9,.5));box(C_('6A5A50'),(-5.6,10.5,.42),(-5.1,13.5,.5));[box(C_('3C4450'),(-5.55,y,0),(-5.15,y+.08,.42)) for y in(10.8,13.1)];[cone(*p) for p in((4.9,12.4),)]
-    for i in range(26):   # the other bank and the towers behind
-        x=-60+i*7+g.uniform(-2,2);h=g.uniform(12,42);y=100+g.uniform(0,30);t=tex(f'fl{i%4}',300,400,sil((0,'5C6675'),0,0,0,'E6D8A8',60+i%4,.07),'727C8B');block(t,x,x+g.uniform(6,11),y,h)
+    dy=getattr(w,'dawn',0);C1=['E2B49A','CFA49C','D8BC9E','BE9AA6'] if dy else ['727C8B','68727F','7E8794','6A7386'];C2=['B88C92','A8808E','C49A8E','9A7A92'] if dy else ['5C6675','545E6E','667082','5A6072']
+    skyline(150,-90,130,31,C1,'FFF2C8',(22,52),.05);skyline(122,-80,120,32,C2,'FFF2C8' if dy else 'E6D8A8',(8,30),.10,'8A6A82' if dy else '4C5564')
     for i in range(15):y=-10+i*10;h=g.uniform(9,24);vblock(tex(f'fl{i%4}',300,400,sil((0,'5C6675'),0,0,0,'E6D8A8',60+i%4,.07),'727C8B'),62+g.uniform(0,8),y,y+9,h)
 @world
 def densha(w):   # LAST TRAIN.  Pale green strip light, dark glass
@@ -179,6 +181,6 @@ def drained(k,cool=(.92,.98,1.10),dark=1.):   # pull the colour out of a set bui
 def roji(w):   # THE DEAD END.  Wet concrete, almost no colour, until something yellow lands
     _gai(w);w.sky=('3C424D','20252E','0D1015');w.cloud=('343A46',.9);w.stars=.2;w.moon=None;w.shade,w.light=(.42,.46,.58),(.80,.86,.96);w.fog=(16,70,.85,'2A303A');w.fig=((.94,.97,1.02),(.50,.54,.68));w.pal=drained(.12,(.92,.98,1.07),1.02);w.box=(12,16,24)
 @world
-def yane(w):   # ROOFTOPS.  One blue, one moon
-    _gai(w);w.sky=('5E7FB4','22386E','0A1230');w.cloud=('35538E',.95);w.stars=1.;w.moon=((-.10,1,.44),.17,'F6F2DC');w.shade,w.light=(.40,.50,.82),(.78,.92,1.18);w.fog=(40,210,.80,'3A5590');w.fig=((.95,1.0,1.10),(.48,.56,.92));w.pal=drained(.30,(.74,.90,1.26),.92)
+def yane(w):   # THE CITY FROM ABOVE.  A blue night with somebody living under every roof
+    w.town,w.roof,w.wall=WT.town,WT.rooftop,WT.walls;_gai(w);w.sky=('6A5AC0','2A3A9E','0A1448');w.cloud=('3E50A8',.8);w.stars=1.;w.moon=((-.10,1,.44),.115,'7FB2FF');w.shade,w.light=(.30,.33,.62),(.66,.74,1.02);w.fog=(60,260,.66,'3E48A4');w.fig=((.96,1.0,1.10),(.50,.56,.92));w.pal=drained(.95,(1.,.98,1.04),1.)
 MC=dict(kawa=((.05,-1.6,1.3),(.2,10,2.),24,0),densha=((.3,1.2,1.4),(0,8,1.3),22,-2),chika=((1.6,20,.9),(-.2,40,1.6),23,3),parking=((-4.3,24,1.0),(2,22.,1.1),22,-3),ichi=((.6,9,.8),(-.2,22,1.7),23,-3),kosaten=((-.5,7.0,.7),(0,22,3.6),20,0),roji=((8.6,15.6,1.3),(20,16.0,2.0),21,2),yane=((9,12,34),(-6,75,16),24,4),kosa2=((3,30,11),(0,22,0),20,-10))

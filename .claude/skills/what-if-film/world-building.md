@@ -29,3 +29,16 @@ Code: `examples/loose/world.py` (any set drawn live in 3D: shapes, sky, lamps, f
 - Save strong colour for what matters. In the urban legends film people are drained (`G.mute`) and only the legends, Inky and the statue's red
   bib keep their colour (`vivid`), so the yellow umbrella landing is the first real colour in the film.
 - `worlds_moods.py` has eight examples; `w.pal = drained(...)` recolours a finished set. `chasefinal.py` whips the camera sideways between places.
+
+## No copy-paste houses (asked for twice)
+A street or skyline made of one box repeated reads as dead. `worlds_town.py` has the cure:
+- `town(w,g)`: a night city from above. Thirteen kinds of plot (tiled houses, glass towers, drums, bath house with chimney, pagoda, stacked cabins, gardens, clock towers, cinema, market hall), a canal with lantern boats, a Ferris wheel.
+- `rooftop(...)`: every flat roof gets a use: garden, washing, beer garden, pool, pitch, glass house.
+- `house(w,k,L)`: eight street fronts with people at the windows. Never put the same kind next door.
+- `skyline(...)`: far silhouettes: gables, domes, cranes, pagodas. Never plain rectangles.
+- Then add things that move: a train, an airship, birds, steam, car lights.
+- A villain's house should look like him (hedges cut into his smile, his own banners, a smiling shape in each lit window).
+
+## Moon and flying
+- Use the cratered moon from the jump film (`moon_sky.py`, saved as `tex/moon.npy`), with a blue glow and a thin ring.
+- Someone hanging from something is a pendulum: `flyphys.py`. Body and legs swing late, flaps kick, the camera follows with a small lag.
