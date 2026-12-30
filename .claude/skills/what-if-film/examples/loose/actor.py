@@ -100,7 +100,7 @@ class Actor:
         if s.ink:
             F,hd=s.B.at['head'];R=s.b['R'];root=hd+F@A(0,0,R*1.93)*s.k;c=s.dr.step(root,F,dt,s.k,s.wind);P=droppart();n=40;m=np.linspace(0,len(c)-1,n);i=np.minimum(m.astype(int),len(c)-2);f=(m-i)[:,None];g=lambda j:c[np.clip(j,0,len(c)-1)];a,b,d,e=g(i-1),g(i),g(i+1),g(i+2);C=.5*(2*b+(d-a)*f+(2*a-5*b+4*d-e)*f*f+(3*b-a-3*d+e)*f**3);ds=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))];T=np.gradient(C,axis=0);T/=np.linalg.norm(T,axis=1)[:,None]+1e-9
             t=P.v[:,0]/.50*ds[-1];q=np.stack([np.interp(np.clip(t,0,ds[-1]),ds,C[:,j]) for j in range(3)],-1);tt=np.stack([np.interp(np.clip(t,0,ds[-1]),ds,T[:,j]) for j in range(3)],-1);tt/=np.linalg.norm(tt,axis=1)[:,None];ax=F@A(0,1,0);B=np.cross(tt,ax);B/=np.linalg.norm(B,axis=1)[:,None]+1e-9;A2=np.cross(B,tt);ov=np.where(t>ds[-1],t-ds[-1],np.minimum(t,0))*1.
-            over=(P.v[:,0]-.50).clip(0)*s.k+(P.v[:,0]).clip(None,0)*s.k;v=q+tt*over[:,None]+(A2*P.v[:,1:2]+B*P.v[:,2:3])*s.k;nn=tt*P.n[:,:1]+A2*P.n[:,1:2]+B*P.n[:,2:3];out.append(dict(v=v.astype(np.float32),n=nn.astype(np.float32),part=P,lines=[],k=s.k))
+            dk=getattr(s,'dk',1.);g_=1+(dk-1)*np.clip((P.v[:,0]-.44)/.08,0,1);over=(P.v[:,0]-.50).clip(0)*dk*s.k+(P.v[:,0]).clip(None,0)*s.k;v=q+tt*over[:,None]+(A2*P.v[:,1:2]+B*P.v[:,2:3])*s.k*g_[:,None];nn=tt*P.n[:,:1]+A2*P.n[:,1:2]+B*P.n[:,2:3];out.append(dict(v=v.astype(np.float32),n=nn.astype(np.float32),part=P,lines=[],k=s.k))
             im,bx=inkytex(s.f,R)
             for q in out:
                 if q['part'].face=='inky':q['face']=(im,(-R,R*.96-R,R*.96+R,.02))
