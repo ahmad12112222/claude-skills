@@ -68,6 +68,9 @@ class Face(Paint):
         if 'burn' in c:   # healed burn: a pale ragged patch with cracks
             pts=[(.030,.108),(.044,.118),(.060,.116),(.078,.128),(.092,.112),(.088,.090),(.072,.078),(.066,.060),(.052,.068),(.044,.086)];S(pts,255,c['burn'][0])
             for q in([(.040,.104),(.054,.100),(.066,.106),(.082,.100)],[(.052,.112),(.056,.092),(.062,.074)],[(.066,.106),(.074,.092)]):ln(q,.0004,.0016,c['burn'][1])
+        if 'bolt' in c:   # the branching mark a lightning strike leaves
+            for w,col in((3.1,c['bolt'][1]),(1,c['bolt'][0])):
+                for q,k in(([(-.070,.168),(-.062,.150),(-.068,.136),(-.059,.116),(-.064,.100),(-.054,.082),(-.057,.066),(-.047,.050),(-.049,.034)],.0026),([(-.059,.116),(-.050,.108),(-.046,.099)],.0018),([(-.054,.082),(-.044,.077),(-.040,.068)],.0017),([(-.064,.100),(-.074,.092),(-.075,.080)],.0018),([(-.057,.066),(-.067,.058),(-.066,.046)],.0016),([(-.062,.150),(-.052,.156),(-.050,.166)],.0016)):s.line(d,q,k*w*.55,k*w*.75,rgb(col,255 if w==1 else 150))
         if 'scar' in c:ln(c['scar'],.0006,.0034,c['scarc'])
         if 'mole' in c:x,y=c['mole'];d.ellipse([*P(x-.0015,y+.0015),*P(x+.0015,y-.0015)],fill=rgb(L))
         if 'cap' in c:   # shaved scalp drawn as a clean hairline
@@ -110,7 +113,9 @@ CAST.update(
   face=ff(skin='DDA67C',dark='AE7060',light='F2C69C',line='4A2226',nw=.88,hollow=0,es=.0365,eye=(.0212,.0146),ir=.0126,lash=.0040,tilt=.05,browk=.0062,arch=1.1,frown=-.45,plaster=1,brow=('2C1B1C','553632'),iris=('2C1812','74452A','C28A4A'),lips=('C4705E','94483F','DC968A'),lip=.0030,mw=.98,freckles='B9775A',blush='EE7E68',blusha=80,sock=70)),
  HUSH=dict(k=1.25,g=.78,hs=1.05,nl=.070,hair='none',hc=('27463C','122329'),out='coat',neck='scarf',nc=('223A35','111E24'),coat=('2A3A38','131C26'),trim=('9AD64A','4A7E46'),pant=('1E2628','10151C'),shoe=('151A1E','0C0F14'),neck_w=.8,hi='5E5670',skull=dict(jaw=.96,chin=.95,cheek=1.05,brow=1.1,nose=.95),tint='6F7F96',
   face=ff(skin='D3D2BE',dark='8D9096',light='E8EAD6',line='1E2628',tilt=.20,es=.0352,eye=(.0190,.0074),lash=.0044,browk=.0058,arch=.3,frown=1.0,brow=('17191F','333A40'),white='EEF6D0',iris=('1C4A1C','62B62C','D6FA86'),lips=('6A7468','4A544E','8A9488'),visor=1,blusha=0,scar=[(-.050,.152),(-.046,.136),(-.049,.112),(-.044,.098)],scarc='F2EBD8',sock=190)))
-_c2.PZ.update(SAMI='calm',HALE='hip',KILN='heavy',HUSH='claw')
+CAST['ZEPH']=dict(k=1.30,g=.80,hs=1.05,nl=.072,neck_w=.82,hair='none',hc=('2C2E48','15162A'),hi='7C86C8',out='coat',neck='roll',nc=('26406A','152244'),coat=('F6C22E','B0703A'),trim=('F6C22E','B0703A'),pant=('3A4468','20264A'),shoe=('8A4A2E','4A2634'),sole=('EADFC8','A897A6'),skull=dict(jaw=1.0,chin=1.04,cheek=1.05,brow=.8,nose=1.10,nw=.98,sock=.9,hook=1),tint='8C78A8',
+  face=ff(skin='C98A5E',dark='935648',light='E4AC7E',line='34181F',es=.0355,eye=(.0194,.0104),ir=.0096,lash=.0038,tilt=.06,browk=.0084,arch=1.0,frown=-.25,brow=('1E1E30','3E4264'),iris=('16465A','2FA6B8','B8F6F0'),lips=('AE6250','7A3A38','CC8468'),mw=1.12,stub='A87258',sock=120,hollowa=90,bolt=('E6FBFF','5CC8E8')))
+_c2.PZ.update(ZEPH='hip',SAMI='calm',HALE='hip',KILN='heavy',HUSH='claw')
 class Person(Side2):
     def __init__(s,name,who):
         super().__init__(name,who);C_=s.C;FC=C_['face'];M=s.M;L=LN*.62;hk=C_['hs']/s.k;r=random.Random(5)
@@ -193,15 +198,18 @@ class Person(Side2):
             for p in s.parts:
                 if p[1]=='chest' and len(p[0].data.vertices)==6:p[0].data.materials[0]=M['coat']
         if C_['out']!='coat':return
+        for p in s.parts:   # flare the skirt of the coat so the legs stay inside it
+            if p[1]=='hips' and len(p[0].data.vertices)==195:
+                for q in p[0].data.vertices:k=max(0,min(1,(.09-q.co.y)/.30));q.co.x*=1+.20*k;q.co.z*=1+.34*k
         for p in [p for p in s.parts if p[1]=='chest' and (len(p[0].data.vertices)==8 or p[0].data.materials[0]==M['trim'])]:
             bpy.data.objects.remove(p[0]);p[3] and bpy.data.objects.remove(p[3]);s.parts.remove(p)
-        hale=who=='HALE';shirt=mat(name+'sh',*(('1E1B2B','0F0D18') if hale else ('2B3138','12161E')),None);lap=mat(name+'lp',*(('FFFFFF','B4ABD0') if hale else ('345048','18262E')),None)
+        hale=who=='HALE';zeph=who=='ZEPH';shirt=mat(name+'sh',*(('1E1B2B','0F0D18') if hale else ('26406A','152244') if zeph else ('2B3138','12161E')),None);lap=mat(name+'lp',*(('FFFFFF','B4ABD0') if hale else ('FFD75A','BE8040') if zeph else ('345048','18262E')),None)
         xi=lambda t:.005+.052*t**1.15;y0=.010;y1=.325
         sheet(lambda t:(-xi(t)-.004,xi(t)+.004),y0-.002,y1,.0060,shirt,0)
         wd=lambda t:.058*min(1,t/.62)**.9 if t<.64 else .030+.012*(t-.64)
         for x in(1,-1):
             for a,b in((0,.60),(.625,.90)):sheet((lambda t,a=a,b=b,x=x:(lambda u:tuple(sorted((x*xi(u),x*(xi(u)+(wd(u) if u<.61 else .050-.030*(u-.62)/.38))))))(a+(b-a)*t)),y0+(y1-y0)*a,y0+(y1-y0)*b,.0110+(.002 if a else 0),lap,L)
-        seam=flat(name+'seam',C_['coat'][1]);ed=flat(name+'edge','2A2140' if hale else '0B1218')
+        seam=flat(name+'seam',C_['coat'][1]);ed=flat(name+'edge','2A2140' if hale else '4A2434' if zeph else '0B1218')
         for x in(1,-1):   # ink the lapel edge and its notch
             U_=lambda u:x*(xi(u)+(wd(u) if u<.61 else .050-.030*(u-.62)/.38));Y=lambda u:y0+(y1-y0)*u
             strip([(U_(.02+.58*i/16),Y(.02+.58*i/16),1,0) for i in range(17)],.0012,.0150,ed);strip([(U_(.625+.27*i/8),Y(.625+.27*i/8),1,0) for i in range(9)],.0012,.0165,ed)
@@ -213,6 +221,14 @@ class Person(Side2):
             rd=flat(name+'pen','C22C3E');strip([(.097,.100+.012*i,1,0) for i in range(4)],.0035,.0165,rd,L*.5);strip([(.110,.100+.009*i,1,0) for i in range(4)],.0030,.0165,flat(name+'pn2','2F6E8E'),L*.5)
             sheet(lambda t:(-.128,-.080),.045,.115,.0130,mat(name+'cd','F4F6FA','B4B8D4',None),L*.8);sheet(lambda t:(-.128,-.080),.103,.115,.0178,rd,0);sheet(lambda t:(-.122,-.106),.068,.097,.0180,flat(name+'ph','8FA6C0'),0,3,4)
             for y in(.092,.080,.068):strip([(-.100+.004*i,y,0,1) for i in range(5)],.0014,.0182,flat(name+'tx%d'%(y*1e3),'6A6488'))
+        elif zeph:   # metal clasps, chest pocket with a barometer, satchel strap
+            me=mat(name+'cl','C9CEDC','5E6488',None)
+            for y in(-.015,-.075):sheet(lambda t:(-.034,.034),y-.0075,y+.0075,.0150,me,L*.8);sheet(lambda t:(-.007,.007),y-.011,y+.011,.0180,mat(name+'c2%d'%(y*1e3),'8A4A2E','4A2634',None),L*.6)
+            n=18;strip([(.150-.276*i/n,.292-.320*i/n,-.76,.65) for i in range(n+1)],.0125,.0230,mat(name+'st','8A4A2E','4A2634',None),L)
+            c=V(on(.062,.190,.030));gp=lambda r_,z,m,ln=0:ad(([tuple(c+V((r_*cs(k*tau/32),r_*sn(k*tau/32),z))) for k in range(32)],[tuple(range(32))]),m,ln)
+            v=[tuple(c+V((r_*cs(k*tau/32),r_*sn(k*tau/32),z))) for r_,z in((.030,-.012),(.030,.0),(.025,.004)) for k in range(32)];ad((v,[(i*32+k,i*32+(k+1)%32,(i+1)*32+(k+1)%32,(i+1)*32+k) for i in range(2) for k in range(32)]),mat(name+'br','E8B04A','8E5440',None),L);gp(.0252,.0042,flat(name+'fc','F4EEDC'));
+            for k in range(8):a=k*tau/8;ad(([tuple(c+V((cs(a)*q-sn(a)*w,sn(a)*q+cs(a)*w,.0052))) for q,w in((.018,-.0010),(.022,-.0010),(.022,.0010),(.018,.0010))],[(0,1,2,3)]),ink,0)
+            ad(([tuple(c+V(q)) for q in((-.002,-.004,.006),(.002,-.004,.006),(.013,.014,.006))],[(0,1,2)]),flat(name+'nd','D8303E'),0)
         else:
             bl=mat(name+'bl','5A4636','2C2028',None);n=16;pts=[(-.125+.240*i/n,.265-.260*i/n,.72,.69) for i in range(n+1)];strip(pts,.0155,.0225,bl,L);gl=flat(name+'vg','B6F25A',strength=1.1);cp=mat(name+'vc','8E9AA0','4A5468',None)
             for i in(2,5,8,11,14):   # poison vials along the strap
@@ -256,6 +272,26 @@ class Person(Side2):
             t=V((n.z,0,-n.x));t=t.normalized() if t.length>.05 else V((1,0,0));t=t*(1 if (i%2) else -1);dn=V((n.x*.35,-1,n.z*.35)).normalized();u=r.uniform(.85,1.15);clump((p,p+n*.026*u+t*.008,p+n*.040*u+t*.028*u+dn*.010,p+n*.030*u+t*.036*u+dn*.034*u,p+n*.014+t*.018+dn*.044*u,p+n*.022+t*.006+dn*.036*u),.0140*u,.62,None,(.18,.46) if i%4==0 else None,L*.85,prof=lambda t:(.7+.3*min(1,t/.2))*(1-max(0,(t-.6)/.4)**1.8),sh=i%4==0)
         for i in range(8):   # fringe tumbling over the forehead
             x=-.066+.132*i/7;k=1 if i%2 else -1;p=V((x*.85,.236-abs(x)*.10,.070-abs(x)*.25));e=.040+.010*r.random();clump((p,p+V((x*.12,.016,.026)),p+V((x*.25+k*.010,-.006,.040)),p+V((x*.30+k*.018,-e*.75,.030)),p+V((x*.25+k*.004,-e-.012,.024)),p+V((x*.2-k*.008,-e+.002,.030))),.0165,.55,None,(.2,.48) if i%2==0 else None,L*.9,prof=lambda t:(.7+.3*min(1,t/.2))*(1-max(0,(t-.6)/.4)**1.8),sh=True)
+    def do_ZEPH(s,add,A,clump,shell,L,H,hi,GO,ink,r,nm,skn):
+        def hl(a):t=sn(a);return .216+.006*cs(3*a) if t>.42 else (.216-(.42-t)*.20 if t>.06 else .144 if t>-.10 else .060)
+        shell(lambda a:.270,hl,0,tau,lambda t,a:.009*min(1,(1-t)*7+.25),H,90,16,L*1.1,True);wh=mat(s.name+'wh','EAF6FF','8E9CD0',None);pf=lambda t:(.55+.45*min(1,t/.22))*(1-max(0,(t-.35)/.65)**1.35)
+        for row,(y,k,l,n0) in enumerate(((.222,9,.088,18),(.244,9,.104,14),(.258,8,.104,10))):   # blown up and back, as if the wind never stops
+            for i in range(k):
+                a=rad(n0+(180-2*n0)*(i+.5*(row%2)*.6)/(k-.6));p=A(y,a,.004) if row<2 else V((-.050+.100*i/(k-1),.262,.018));u=r.uniform(.86,1.16);w=V((.34,.0,-.28));d=V((cs(a)*.42,1.0-.10*row,.34-.40*row)).normalized();q=p+d*l*.42*u;e=p+d*l*.78*u+w*l*.45;z=p+d*l*.92*u+w*l*1.05
+                m=wh if (row==0 and i==6) or (row==1 and i==6) else None;clump((p-d*.012,q,e,z),.0215*(1-.06*row),.55,m,(.18,.5) if i%2==0 and not m else None,L*.95,prof=pf,sh=i%3==0)
+        for row,(y,k) in enumerate(((.205,8),(.165,8),(.120,7),(.085,6))):   # sides and back
+            for i in range(k):
+                a=rad(196+148*i/(k-1));p=A(y,a,.004);n=V((cs(a),0,sn(a)));l=.074-.008*row;clump((p,p+n*.020+V((.006,.010-.012*row,0)),p+n*.036+V((.016,.006-.022*row-.010,0)),p+n*.044+V((.028,-l*.55,0))),.0200,.5,None,(.2,.5) if i%3==0 else None,L*.9,prof=pf)
+        for x in(1,-1):clump((A(.176,rad(90-x*82),.004),A(.150,rad(90-x*84),.007),A(.116,rad(90-x*82),.006),A(.090,rad(90-x*79),.003)),.0100,.4,None,None,L*.8)
+        # goggles pushed up on the forehead
+        br=mat(s.name+'gb','D89A3E','7E4838',None);dk=mat(s.name+'gd','5A3428','2C1A28',None);gl=flat(s.name+'gg','3FB6D0');g2=flat(s.name+'g2','BFF4FF')
+        shell(lambda a:.212,lambda a:.194,0,tau,.0125,dk,90,3,L*.9,True)
+        for x in(1,-1):
+            c=A(.203,rad(90-x*25),.004);d=(V((x*.30,.26,1))).normalized();X=V((0,1,0)).cross(d).normalized();Y=d.cross(X);k=36
+            v=[tuple(c+d*h+(X*cs(tau*j/k)+Y*sn(tau*j/k))*q) for h,q in((0,.031),(.014,.033),(.021,.033),(.021,.026),(.016,.025)) for j in range(k)];add((v,[(i*k+j,i*k+(j+1)%k,(i+1)*k+(j+1)%k,(i+1)*k+j) for i in range(4) for j in range(k)]),br,L*1.1)
+            add(([tuple(c+d*.0165+(X*cs(tau*j/k)+Y*sn(tau*j/k))*.0255) for j in range(k)],[tuple(range(k))]),gl,0,False)
+            for o_,w in((-.006,.0050),(.0055,.0022)):add(([tuple(c+d*.0172+X*(o_+a_*w+b_*.45)+Y*b_) for a_,b_ in((-1,-.018),(1,-.018),(1,.018),(-1,.018))],[(0,1,2,3)]),g2,0,False)
+        add(sph(1,16,10,tuple(A(.203,rad(90),.013)),(.010,.006,.006)),br,L*.8)
     def do_HUSH(s,add,A,clump,shell,L,H,hi,GO,ink,r,nm,skn):
         import bmesh;dk=flat(s.name+'dk','0B1218');rub=mat(s.name+'rub','2B3138','12161E',None);met=mat(s.name+'met','8E9AA0','4A5468','FFFFFF');gl=flat(s.name+'gl','B6F25A',strength=1.15);gd=flat(s.name+'gd','5E9A3A')
         for x,y,l in((-.040,.232,.090),(-.020,.240,.082),(.030,.238,.070)):clump((V((x*.6,y+.010,.050)),V((x,y-.006,.092)),V((x*1.35,y-l*.6,.104)),V((x*1.5+.010,y-l,.098))),.0100,.45,mat(s.name+'hr%d'%(x*1e3),'2A2430','14101C',None),(.25,.55) if x==-.040 else None,L*.8)

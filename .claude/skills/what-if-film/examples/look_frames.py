@@ -62,13 +62,21 @@ if SHOT=='cast':
     side('KILN',(-3.15,.35,0),22,face={});side('HALE',(-1.55,.25,0),14);inkyset('stand',10,'calm',lw=1.0,px=-.10,wind=(1.2,.3,-.35),sw_=((2,0),(4,0)));side('SAMI',(1.25,-.10,0),-14,face=dict(mood=1.2,by=.6,vis='E'));side('HUSH',(2.95,.25,0),-20)
     camat((-.1,-13,1.40),(-.1,0,1.17),7.9);M.update(foc=.6,hz=('3A3C7A','4A4688'));near=13
 if SHOT[:2]=='p_':
-    w_=SHOT[2:];BG=dict(KILN=('4A1F2C','6E2C30','F08A3C'),HALE=('16404C','1E5A66','BFFCEC'),SAMI=('B8604A','E08A56','FFE0A0'),HUSH=('1E3430','2C4C42','C8F28A'))[w_]
+    w_=SHOT[2:];BG=dict(KILN=('4A1F2C','6E2C30','F08A3C'),HALE=('16404C','1E5A66','BFFCEC'),SAMI=('B8604A','E08A56','FFE0A0'),HUSH=('1E3430','2C4C42','C8F28A'),ZEPH=('262C5C','36407C','BFE8FF'))[w_]
     wall(9,flat('bw',BG[0]))
     for i in range(7):ns(obj('dg',[(-9+i*2.6,8.8,-2),(-7.9+i*2.6,8.8,-2),(-5.4+i*2.6,8.8,8),(-6.5+i*2.6,8.8,8)],[(0,1,2,3)],flat('d%d'%i,BG[1])))
-    yw=dict(KILN=20,HALE=24,SAMI=-20,HUSH=22)[w_]
-    def fx(P,yaw):P['headR']=(yaw+dict(KILN=-4,HALE=-6,SAMI=8,HUSH=-6)[w_],dict(KILN=4,HALE=-2,SAMI=-2,HUSH=6)[w_],dict(KILN=0,HALE=-3,SAMI=5,HUSH=0)[w_])
-    e=side(w_,(0,0,0),yw,lw=.60,face=dict(SAMI=dict(mood=1.2,vis='E',by=.6),HALE=dict(lid=.86,mood=.35)).get(w_,{}),fix=fx);c=e.W@(e.B['head'].translation);zz=.125*e.C['hs'];wd=dict(KILN=.86,HALE=.62,SAMI=.56,HUSH=.68)[w_]
-    camat(c+V((0,-4.2,zz)),c+V((0,0,zz-dict(KILN=.12,HALE=.09,SAMI=.055,HUSH=.08)[w_])),wd);M.update(foc=.9,dust=.35,shaft=1,shaftc=BG[2],hz=(BG[1],BG[0]),fog=BG[1]);near=4.2
+    yw=dict(KILN=20,HALE=24,SAMI=-20,HUSH=22,ZEPH=-22)[w_]
+    def fx(P,yaw):P['headR']=(yaw+dict(KILN=-4,HALE=-6,SAMI=8,HUSH=-6,ZEPH=6)[w_],dict(KILN=4,HALE=-2,SAMI=-2,HUSH=6,ZEPH=-3)[w_],dict(KILN=0,HALE=-3,SAMI=5,HUSH=0,ZEPH=5)[w_])
+    e=side(w_,(0,0,0),yw,lw=.60,face=dict(SAMI=dict(mood=1.2,vis='E',by=.6),HALE=dict(lid=.86,mood=.35),ZEPH=dict(mood=1.5,vis='E',by=.5)).get(w_,{}),fix=fx);c=e.W@(e.B['head'].translation);zz=.125*e.C['hs'];wd=dict(KILN=.86,HALE=.62,SAMI=.56,HUSH=.68,ZEPH=.68)[w_]
+    camat(c+V((0,-4.2,zz)),c+V((0,0,zz-dict(KILN=.12,HALE=.09,SAMI=.055,HUSH=.08,ZEPH=.045)[w_])),wd);M.update(foc=.9,dust=.35,shaft=1,shaftc=BG[2],hz=(BG[1],BG[0]),fog=BG[1]);near=4.2
+if SHOT[:2]=='f_':
+    w_=SHOT[2:];plane(0,mat('fl','4E5690','262A58',None));wall(16,flat('bw','262C5C'));r2=random.Random(9)
+    for i in range(16):
+        x=-9+i*1.2;v,f=sph(1,28,16,(x+r2.uniform(-.3,.3),15.5,6.4+r2.uniform(-.5,.7)),(r2.uniform(1.1,1.9),.4,r2.uniform(.8,1.3)));ns(obj('cl',v,f,flat('c%d'%i,'3C4684' if i%2 else '464F92')))
+    bt=[(1.9,6.0),(1.35,4.5),(1.95,4.4),(1.2,2.7),(1.75,2.6),(.9,.35)];
+    for w,y,c in((.17,15.0,'7FC8F0'),(.07,14.9,'FFFFFF')):
+        for (x0,z0),(x1,z1) in zip(bt,bt[1:]):ns(obj('bt',[(x0-w,y,z0),(x0+w,y,z0),(x1+w*.8,y,z1),(x1-w*.8,y,z1)],[(0,1,2,3)],flat('bt',c)))
+    side(w_,(0,0,0),-18,lw=.95,face=dict(mood=1.5,vis='E',by=.5));camat((.1,-9,1.10),(.1,0,.93),1.98);M.update(foc=.35,rain=70,dust=.2,shaft=0,hz=('3A4688','4A5298'));near=9
 if SHOT=='fire':
     def arm(P,yaw):f=rot(yaw);P['hand.R']=f@V((-.10,-.50,.92));P['handD.R']=f@V((.10,-1,-.02)).normalized();P['pole.R']=f@V((-1,.2,-.2));P['chestR']=(yaw+16,8,0);P['headR']=(yaw-10,4,0)
     k_=side('KILN',(-3.0,.2,0),74,lw=1.0,fix=arm);inkyset('stand',-40,'deadpan',lw=.9,px=1.15,wind=(3.4,.4,.7),drop='FF8A2E',sw_=((-10,0),(-16,0)))
