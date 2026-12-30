@@ -66,3 +66,9 @@ Idea: every hit Inky takes is stored in the drop on his head.
 > Ten years ago, that drop was the size of a pinhead.
 > Every punch you have ever taken is still inside it.
 > And tonight, it's full.
+
+## Before any new film: show these first (user's rule)
+1. The characters, together, named. 2. How the story flows, in bullet points. 3. A few lit still frames of key moments, made in under 10 minutes. No video until the user says yes. Code: `examples/look_frames.py` (`python3 look_frames.py 1920 1080 4 SHOT OUT 1`, shots cast, fire, ice, sunset, lab, cry, white; all seven take about 3 minutes on 4 cores).
+
+## Draft on the table: "What if your body adapted to everything that tried to kill you?" (not approved yet)
+Rule: whatever nearly kills Inky can never hurt him again. Cost: his body removes the feeling too (warmth, taste, pain). The drop changes colour with each adaptation. Loophole: grief nearly kills him, so his body starts removing his love for his young cousin. Villain Dr Hale wants the gift; he lets her have it, and her body removes every feeling she has. Hunters: Kiln (fire), Hush (poison).
