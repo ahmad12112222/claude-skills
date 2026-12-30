@@ -17,6 +17,7 @@ _p1=Body.pose
 def _pz(s,p,g=('relax','relax'),face=None,scale=1.,extra=None,sway=(0.,0.)):
     o=_p1(s,p,g,face,scale,extra,sway);return o+band(s,scale) if s.b.get('tie') else o
 Body.pose=_pz
+ZIPO=[1.]   # how far the zip is open
 @legend
 def slit():   # THE SEAMSTRESS.  Her smile is a zip.  Silver bob, pins, tape measure, tailor's shears
     co=('2E2A56','120E2C');sk=('F0E2EC','A088B8');si=('E4E6F6','9498C8');b0=D(m=.80,H=.52,sw=.185,hw=.120,neck=.085,Lu=.335,Ll=.325,Lt=.52,Ls=.52,hk=1.06);bb=dict(BASE,**b0);l=1.08
@@ -28,7 +29,7 @@ def slit():   # THE SEAMSTRESS.  Her smile is a zip.  Silver bob, pins, tape mea
         k([(0,-H*.44),(.004,.12)],.006)
     CP['slit']=cp
     def zipm(c,L,Y):
-        x=np.linspace(-1,1,41);w=.071;my=Y(.030);cv=lambda u:my-.036*np.abs(u)**1.8;op=lambda u:.0195*np.clip(1-(u/.66)**2,0,1)**.8;U_=[(u*w,cv(u)-op(u)*.55) for u in x];D_=[(u*w,cv(u)+op(u)) for u in x]
+        x=np.linspace(-1,1,41);w=.071;my=Y(.030);cv=lambda u:my-.036*np.abs(u)**1.8;op=lambda u:.0195*ZIPO[0]*np.clip(1-(u/(.66+.10*max(0,ZIPO[0]-1)))**2,0,1)**.8;U_=[(u*w,cv(u)-op(u)*.55) for u in x];D_=[(u*w,cv(u)+op(u)) for u in x]
         c.drawPath(poly(U_+D_[::-1]),strk('4A3A8C',.0165));c.drawPath(poly(U_+D_[::-1]),strk(INK,.0085));c.drawPath(poly(U_+D_[::-1]),fillp('0A0612'))
         c.save();c.clipPath(poly(U_+D_[::-1]),skia.ClipOp.kIntersect,True);g=R_(6)
         for i in range(15):   # a mouth full of pins
@@ -53,7 +54,7 @@ def slit():   # THE SEAMSTRESS.  Her smile is a zip.  Silver bob, pins, tape mea
     def post(s,k,p,g):
         sh,E,h=s.arms['l'];d=(h-E)/np.linalg.norm(h-E);o=[put(q,s.R0_,h-d*.06*k+A(0,0,.035)*k,k) for q in pn]
         if p.get('noprop'):return o
-        h,F=s.at['hands']['r'];M=F@A(.075,-.03,0)*k+h;ax=np.array(p.get('sd',(.55,-.35,.80)),float);ax=s.R0_@(ax/np.linalg.norm(ax));sd=np.cross(ax,s.R0_@A(0,1,0));sd/=np.linalg.norm(sd);yy=np.cross(sd,ax);an=math.radians(p.get('cut',17));pv=M+ax*.30*k
+        h,F=s.at['hands']['r'];M=F@A(.075,-.03,0)*k+h;ax=np.array(p.get('sd',(.55,-.35,.80)),float);ax=s.R0_@(ax/np.linalg.norm(ax));sd=np.cross(ax,s.R0_@A(0,1,0));sd/=np.linalg.norm(sd);yy=np.cross(sd,ax);an=math.radians(p.get('cut',17));k=k*p.get('sz',1.);pv=M+ax*.30*k
         for q in(1,-1):a=ax*math.cos(an)+sd*math.sin(an)*q;z=np.cross(a,yy);R=np.stack([a,yy,z],1)@np.diag([1,1,q]).astype(float);o+=[_mp(put(B,R,pv+yy*.006*q*k,k),q),_mp(put(hd,R,pv,k),q)]
         return o+[put(sc,np.stack([ax,yy,np.cross(ax,yy)],1),pv,k)]
     b['post']=post;return tie(b)

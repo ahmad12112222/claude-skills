@@ -65,3 +65,6 @@ Do this before any full render: small previews of every shot (`scanjobs.py` make
 - When the camera leaves somebody, all of them leaves the picture. No hand left floating at the edge.
 - When the camera rises, tilt it down enough to keep the feet of the person in the picture.
 - Nobody in a crowd stands with both arms straight out. Give each one a job: shade the eyes, point, hold a torch up.
+- What the Part 2 scan added: a second copy of the hero can appear in a mirror floor, so fly him far above it in dream shots; a hand waiting in the dark must start well behind the black, or specks show; after a fall, bring both raised arms down; torches near the lens need small glows (`LITE(r=1.5)`), or faces wash out.
+- Turn toward a point with atan2(dx,-dy).
+- Parts are `partN.py` + `worlds_partN.py` + `partNsound.py`. Pack them with a new `film.json` for the same Colab notebook, then draw every shot once from a clean unzip before sending.

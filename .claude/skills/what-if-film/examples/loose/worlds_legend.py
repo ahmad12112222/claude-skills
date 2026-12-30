@@ -86,7 +86,7 @@ def washroom(w):   # BETWEEN DOORS.  Where Number Three lives.  Every door is th
     for i in range(12):   # pipes, taps running
         y=-3+i*4.1;s=-1 if i%2 else 1;x=s*(hw-.05);cz=1.05;yy=y+1.03+(.5 if s>0 else 0)
         pipe(C_('F2C14E'),[(x,yy,3.2),(x-s*.3,yy,3.2),(x-s*.42,yy,2.95)],.055,10);pipe(C_('9AF4FF',1.),[(x-s*.42,yy,2.95),(x-s*.44,yy,1.5),(x-s*.45,yy,0)],[.04,.05,.07],8);[pipe(C_('E8FFFF',1.),[(x-s*.45+math.cos(a)*r,yy+math.sin(a)*r,.02) for a in np.linspace(0,6.28,14)],.012,4,3) for r in(.18,.34,.52)]
-    for x,y,a in((-1.1,1.2,30),(1.5,3.4,-50),(-.4,6.0,100),(1.0,8.5,10),(-1.6,4.4,-20),(.3,11,60)):   # nobody knows where the ducks come from
+    for x,y,a in(() if getattr(w,'noducks',0) else ((-1.1,1.2,30),(1.5,3.4,-50),(-.4,6.0,100),(1.0,8.5,10),(-1.6,4.4,-20),(.3,11,60))):   # nobody knows where the ducks come from
         turned(lambda:(ball(C_('FFD23E'),(0,0,.08),.17,(.85,1.2,.72)),ball(C_('FFD23E'),(0,-.13,.27),.105),pipe(C_('FF7A2A'),[(0,-.20,.26),(0,-.30,.25)],[.045,.01],8),ball(C_('FFD23E'),(0,.20,.14),.06,(.7,1,1)),*[ball(C_('1A1030'),(s*.075,-.19,.30),.022) for s in(-1,1)]),Rz(a),(x,y,0),1.15)
     box(C_('F6F2E8'),(-1.9,L-6,0),(1.9,L-5.8,4.2));card(T_(d0,'FFFFFF',1.),(0,L-6.1,2.0),3.0,4.2);w.lamp((0,L-9,2),'FF5A5A',9)
 @world

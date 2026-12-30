@@ -43,7 +43,7 @@ def turned(f,R,c=(0,0,0),k=1.):   # build something at the origin, then place it
             if j in SMO.get(q,{}):SMO[q][j]=SMO[q][j]@np.asarray(R).T
 def Rz(a,b=0.,g=0.):a,b,g=[math.radians(q) for q in(a,b,g)];return np.array([[math.cos(a),-math.sin(a),0],[math.sin(a),math.cos(a),0],[0,0,1]])@np.array([[1,0,0],[0,math.cos(b),-math.sin(b)],[0,math.sin(b),math.cos(b)]])@np.array([[math.cos(g),0,math.sin(g)],[0,1,0],[-math.sin(g),0,math.cos(g)]])
 def tex(name,w,h,f,bg='FFFFFF'):   # paint a picture for a wall, sign or window: f(canvas) in w x h
-    k=max(1,int(900/max(w,h)));S=skia.Surface(int(w*k),int(h*k));c=S.getCanvas();c.clear(skia.Color(*bytes.fromhex(bg)));c.scale(k,k);f(c);cv2.imwrite(f'tex/w_{name}.png',S.toarray(colorType=skia.kRGBA_8888_ColorType)[...,:3][...,::-1]);return 'w_'+name
+    k=max(1,int(900/max(w,h)));S=skia.Surface(int(w*k),int(h*k));c=S.getCanvas();c.clear(skia.Color(*bytes.fromhex(bg)));c.scale(k,k);f(c);import os;q=f'tex/_{os.getpid()}_{name}.png';cv2.imwrite(q,S.toarray(colorType=skia.kRGBA_8888_ColorType)[...,:3][...,::-1]);os.replace(q,f'tex/w_{name}.png');return 'w_'+name
 def words(c,s,x,y,z,cl='FFFFFF',tf=None,vert=False,ol=None):
     f=skia.Font(tf or JP,z)
     for i,q in enumerate(s if vert else [s]):
