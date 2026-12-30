@@ -88,7 +88,7 @@ def o1(T):   # fourteen million people
 @shot
 def o2(T):   # every one of them
     N=[('cop',-1.0,6.0),('sumo',1.45,6.6),('chef',.25,7.6),('nurse',-2.3,7.8),('cabbie',2.7,8.4),('girl',-.55,9.3),('suit',1.5,9.9),('builder',-3.2,10.2),('cop2',.45,11.4),('tourist',3.2,11.8),('idol',-1.7,12.0),('rider',2.1,13.4),('omari',-2.8,14.2),('biglen',-.2,14.2),('kit',1.2,15.8),('amal',-1.6,16.4)];B_=[march(n,x,24+y,1.35,i) for i,(n,x,y) in enumerate(N)]
-    return LCam('W_roji',B_,C((0,(-1.5,24.6,.42),(.2,32,1.65),25,-6),(T,(.7,23.7,.62),(-.1,30,1.42),27,4)),lights=LITE(B_,r=3.4),key=lambda t:((0,46,5.5),(0,28,.6),30,30,(.85,.92,1.10)),post=lambda im,t,s:fin(beams(im,s,tips(B_),k=1.05),t,s,.55),seed=102,hk=.9,rim=.5)
+    return LCam('W_roji',B_,C((0,(-1.5,24.6,.42),(.2,32,1.65),25,-6),(T,(.75,22.3,.62),(-.1,30,1.62),27,4)),lights=LITE(B_,r=3.4),key=lambda t:((0,46,5.5),(0,28,.6),30,30,(.85,.92,1.10)),post=lambda im,t,s:fin(beams(im,s,tips(B_),k=1.05),t,s,.55),seed=102,hk=.9,rim=.5)
 HX,HY=-1.12,6.05
 def hide(K=(),F=((0,'scared'),),turn=0,G_=((0,'fist','fist'),),seed=0,**o):return hero([(0,D(turn=turn,hz=-.36,bend=16,hp=-10,lx=-.22,rx=.22,ly=-.24,ry=-.24,lz=-.06,rz=-.06,shr=.05,lay=.05,ray=-.10))]+list(K),list(F),G_,seed=seed,**dict(D(air=P(HX,HY),lively=1.5),**o))
 @shot
@@ -126,7 +126,7 @@ def o7(T):   # you hold your breath.  that isn't your hand
     def air(p,t):
         p=bz(p,t);u=E3_((t-1.45)/.55);m=mouth(a) if a.B.__dict__.get('at') else np.array([-1,6,1.]);tg=np.array([-.55,7.2,.55])*(1-u)+(m+np.array([.10,.16,-.06]))*u;x,y,z=aim((p['x'],p['y']),p['turn'],w.b,tg);return dict(p,lx=x,ly=y,lz=z,rx=.16,ry=.16,rz=-.55)
     w.air=air
-    return LCam('W_ura',[a,w],C((0,(1.0,5.35,.98),(-1.0,6.18,1.02),40,-3),(1.4,(.85,5.4,.98),(-1.0,6.2,1.04),44,0),(T,(.55,5.5,1.0),(-1.0,6.26,1.05),47,4)),key=lambda t:((1.3,3.4,1.5),(-1.1,6.2+.9*math.sin(t*1.9-.6),.95),15,9,tuple(np.array((1.0,.92,.70))*(1-.75*S01((t-1.3)/.4)))),post=lambda im,t,s:fin(im,t,s,.7),seed=107,hk=.6,rim=.34)
+    return LCam('W_ura',[a,w],C((0,(1.0,5.35,.98),(-1.0,6.18,1.02),40,-3),(1.4,(.85,5.4,.98),(-1.0,6.2,1.04),44,0),(T,(.60,5.46,1.04),(-1.0,6.26,1.15),43,4)),key=lambda t:((1.3,3.4,1.5),(-1.1,6.2+.9*math.sin(t*1.9-.6),.95),15,9,tuple(np.array((1.0,.92,.70))*(1-.75*S01((t-1.3)/.4)))),post=lambda im,t,s:fin(im,t,s,.7),seed=107,hk=.6,rim=.34)
 @shot
 def o8(T):   # we're on your side
     a=hide([(0,D(turn=14,hz=-.40,bend=0,hp=2,ht=20,lx=-.18,rx=.18,ly=-.18,ry=-.18,lz=-.12,rz=-.12,shr=.14)),(1.3,D(ht=26,hr=6,shr=.10),1.4)],[(0,'shock'),(1.4,'scared'),(2.4,'worry')],14,((0,'fist','fist'),),109,air=P(-.62,6.35),lively=.7)
@@ -245,7 +245,7 @@ def y4(T):   # who do you belong to
 @shot
 def y5(T):   # nobody
     a=boy([(0,D(turn=180,hp=-12,bend=6,shr=.10,lx=-.20,rx=.20,ly=-.12,ry=-.12)),(.22,D(shr=.17,hp=-2,hr=8,lx=-.27,rx=.27,lz=.05,rz=.05),2.6),(.62,D(shr=.08,hp=16,hr=0),1.8)],[(0,'worry'),(.7,'sad')],((0,'relax','relax'),),talk=[(.12,talk('inky2',.40,1.12))],seed=127,air=P(IX,IY));B_=[hush(i+4,(-1)**i*(3.1+.5*(i//2%2)),6.4-1.2*(i//2),(-1)**i*70) for i in range(8)]
-    return LCam('W_odori',[a]+B_,C((0,(-.42,9.55,1.42),(.02,7.2,1.16),33,2),(T,(-.30,9.2,1.36),(.02,7.2,1.18),36,0)),key=lambda t:((1.6,10.2,3.0),(0,7.2,1.1),22,9,(.30,.28,.24)),post=lambda im,t,s:vig(confetti(im,s,t,26,5),.4),seed=126,hk=.6,rim=.30,blur=2.2,near=3.6)
+    return LCam('W_odori',[a]+B_,C((0,(-.42,9.55,1.42),(.02,7.2,1.30),32,2),(T,(-.32,9.4,1.40),(.02,7.2,1.36),34,0)),key=lambda t:((1.6,10.2,3.0),(0,7.2,1.1),22,9,(.30,.28,.24)),post=lambda im,t,s:vig(confetti(im,s,t,26,5),.4),seed=126,hk=.6,rim=.30,blur=2.2,near=3.6)
 @shot
 def y6(T):   # nobody would miss you, then
     m=lean_in(0,[(0,D(hp=-14)),(.9,D(hr=14,hp=-10,sq=1.02),.8)],[(0,'smile'),(1.45,'greedy')],128,talk=[(.12,talk('mayor2',3.36,4.86))]);B_=[hush(i,(-1)**i*(1.15+.56*(i//2)),9.8+.4*(i%3)+.5*(i//4),(-1)**i*8) for i in range(12)]
