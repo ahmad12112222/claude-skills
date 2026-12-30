@@ -28,7 +28,7 @@ class Body:
         for part in b['head']:add(part,T,face=(face or {}).get(part.face))
         S={}
         for i,(n,sx) in enumerate((('l',-1),('r',1))):
-            sh=mid+Rc@A(sx*b['sw']*.93*w,.004,H*.875-H*.38+q['shr']);h=A(q[n+'x'],q[n+'y'],q[n+'z']+hipz)+A(q['hx'],q['hy'],0);pol=Rc@A(sx*(.55+q[n+'e']),.75,-.55);E,pp,k=ik3(sh,h,b['Lu'],b['Ll'],pol);d1,d2=E-sh,h-E;F1=frame(d1,pp);F2=frame(d2,pp);St=np.diag([k,1/math.sqrt(k),1/math.sqrt(k)]).astype(np.float32);M=dict(T,ua=(F1@St,sh),fa=(F2@St,E-F2@St@A(b['Lu'],0,0)));mir=np.linalg.det(F1)*sx<0;mir=(sx<0)
+            sh=mid+Rc@A(sx*b['sw']*.93*w,.004,H*.875-H*.38+q['shr']);h=A(q[n+'x'],q[n+'y'],q[n+'z']+hipz)+A(q['hx'],q['hy'],0);pol=Rc@A(sx*(.55+q[n+'e']),.75,-.55);E,pp,k=ik3(sh,h,b['Lu'],b['Ll'],pol);d1,d2=E-sh,h-E;s.__dict__.setdefault('arms',{})[n]=[(R0@z)*scale+root for z in(sh,E,h)];F1=frame(d1,pp);F2=frame(d2,pp);St=np.diag([k,1/math.sqrt(k),1/math.sqrt(k)]).astype(np.float32);M=dict(T,ua=(F1@St,sh),fa=(F2@St,E-F2@St@A(b['Lu'],0,0)));mir=np.linalg.det(F1)*sx<0;mir=(sx<0)
             for part in b['arm'][i]:add(part,M,mir=False)
             Hf=F2@rx(sx*(72+q[n+'t']))@rz(-q[n+'f']);HM=Hf@np.diag([1,1,1. if sx>0 else -1]).astype(np.float32);add(s.hand(g[i]),dict(hand=(HM,h)));S[n]=(h,Hf);out[-1]['mir']=sx<0
             hj=hips+Rh@A(sx*b['hw']*.54*w,0,.012);fo=A(q[n+'ax'],q[n+'ay'],q[n+'az']);Rf=rz(q[n+'aw'])@rx(-q[n+'ap']);an=fo+A(0,0,.0)+Rf@A(0,0,.085*b['fk']);kn,pp,k=ik3(hj,an,b['Lt'],b['Ls'],Rf@A(sx*.10,-1,.0));F1=frame(kn-hj,-pp);F2=frame(an-kn,-pp);St=np.diag([k,1,1]).astype(np.float32);M=dict(T,th=(F1@St,hj),sh=(F2@St,kn-F2@St@A(b['Lt'],0,0)),foot=(Rf,an))

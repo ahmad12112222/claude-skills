@@ -379,14 +379,22 @@ def veined(b,s_,sk,sh,stage):
         w=[0,0,1.4,1.9,2.4][stage];X=Part(f,(-.09,-.11,-.11),(b['Lu']+b['Ll']+.03,.11,.11),.02,['ua','fa'],sk,1.5,[([g(t+.012*s_,a) for t,a in v],w*(1 if i<2 else .7)) for i,v in enumerate(VEINS[:n])],w=two(0,b['Lu'],.034));P.L=P.L+X.L
     e=.138 if b['m']<2 else .118;sf=lambda p:np.maximum(np.maximum(f(p)-.0085-.003*np.clip((p[:,0]-e+.05)/.05,0,1),p[:,0]-e),-(p[:,0]+.045)*.0-1.)
     return [P,Part(sf,(-.13,-.17,-.17),(e+.015,.17,.17),.0065,['ua','fa'],sh,1.5,[([g(e-.012,a) for a in np.linspace(-80,80,7)],.6)],w=two(0,b['Lu'],.034))]
-def headveins(c,v,flow=0):   # head circle radius 1, y down
+def headveins(c,v,flow=0):   # head circle radius 1, y down.  flow 1 = still picture; flow (splat, head, tail) = ink on the move
     from rig import taper
     if not flow:return
-    r=np.random.default_rng(5);c.save();c.clipPath(ell(0,0,.985,.985),skia.ClipOp.kIntersect,True)
-    if flow:   # this hit, on its way: from the cheek, down the jaw and into the neck
-        q=resamp(np.array([(-.60,.30),(-.70,.46),(-.52,.60),(-.44,.76),(-.22,.84),(-.12,1.02)]),34);sp=[(-.60+(.20 if i%2 else .30)*math.cos(i*.5236),.26+(.15 if i%2 else .25)*math.sin(i*.5236)) for i in range(12)];c.drawPath(spline(sp,True,.5),fillp('241D38'));c.drawPath(taper(q,[.150,.110,.100,.130]),fillp('241D38'))
-        for i,(x,y) in enumerate(((-.90,.30),(-.30,.50),(-.62,.86))):c.drawPath(taper(np.array([q[5+9*i],(x,y)]),[.060,.006]),fillp('241D38'))
-        c.drawPath(spline(q,False),strk('8E6AFF',.060));c.drawPath(spline(q,False),strk('E6DCFF',.026))
+    sz,hd,tl=flow if isinstance(flow,tuple) else (1.,1.,0.)
+    if sz<=.01 and hd-tl<.03:return
+    c.save();c.clipPath(ell(0,0,.985,.985),skia.ClipOp.kIntersect,True);q=resamp(np.array([(-.60,.30),(-.70,.46),(-.52,.60),(-.44,.76),(-.22,.84),(-.12,1.02)]),60)
+    if sz>.01:c.drawPath(spline([(-.60+(.20 if i%2 else .30)*sz*math.cos(i*.5236),.26+(.15 if i%2 else .25)*sz*math.sin(i*.5236)) for i in range(12)],True,.5),fillp('241D38'))
+    a,b=int(tl*59),int(hd*59)
+    if b-a>3:
+        w=np.interp(np.arange(a,b+1)/59,[0,.4,.75,1],[.150,.110,.100,.130]);w[-min(6,len(w)):]*=np.linspace(1,.75,min(6,len(w)))
+        if tl>0:w*=np.clip(np.linspace(.25,3,len(w)),0,1)
+        c.drawPath(taper(q[a:b+1],w),fillp('241D38'))
+        for i,(x,y) in enumerate(((-.90,.30),(-.30,.50),(-.62,.86))):
+            k=7+16*i
+            if a<=k<b:u=min(1,(b-k)/12);p=q[k]+(np.array([x,y])-q[k])*u;c.drawPath(taper(np.array([q[k],p]),[.060,.006]),fillp('241D38'))
+        c.drawPath(spline(q[a:b+1:3],False),strk('8E6AFF',.060));c.drawPath(spline(q[a:b+1:3],False),strk('E6DCFF',.026))
     c.restore()
 
 # ---------------------------------------------------------------- faces in the corridor
@@ -406,3 +414,4 @@ PEOPLE.update(
  dex10=_v('dex',b=D(m=1.02,H=.54,sw=.200),q=dict(old=1,stub='8A7466'),top=('E6EAF6','9A9CC4'),chest='zip',c=D(c3='F2C14E'),tr=('D8DCF0','8E90BC'),shoe=[('F2C14E','A8702A'),('E2364C','8A1F40')]),
  gia10=_v('gia',b=D(m=1.42,H=.55,sw=.240,hw=.155,Lu=.31,Ll=.285,hk=1.16,neck=.050),q=dict(gum=0,old=1),top=('E86A9A','9A3468'),bare=1,wrap=1,chest='singlet',c=D(c3='F2C14E',c4='F6F2FF'),tr=('4A4470','241E44')),
  wren10=_v('wren',b=D(H=.54,Lt=.46,Ls=.44),top=('F2C14E','B07A2C')))
+PEOPLE['gia_pop']=_v('gia',q=dict(gum=0))
