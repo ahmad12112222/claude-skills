@@ -134,7 +134,7 @@ def o7(T):   # you hold your breath.  that isn't your hand
     a=hide([(0,D(turn=62,hz=-.40,bend=2,hp=4,ht=-26,lx=-.16,rx=.16,ly=-.20,ry=-.20,lz=-.10,rz=-.10,shr=.06)),(.62,D(sq=1.09,shr=.12,hp=-8,ht=-10),2.2),(2.0,D(sq=1.02,bend=-8,hp=0,ht=0,shr=.14),3.2),(3.1,D(ht=24),.8)],[(0,'scared'),(.62,D(name='grit',blush=.6) if 0 else 'grit'),(1.98,'shock'),(2.6,D(name='scared',ex=.8) if 0 else 'shock')],62,((0,'fist','fist'),),107,air=P(-1.05,6.2),lively=.7)
     w=seam([(0,D(turn=-150,bend=34,hz=-.30,hp=6))],[(0,'calm')],-.62,7.55,-150+0,108);bz=w.air
     def air(p,t):
-        p=bz(p,t);u=E3_((t-1.45)/.55);m=mouth(a) if a.B.__dict__.get('at') else np.array([-1,6,1.]);tg=np.array([-.55,7.2,.55])*(1-u)+(m+np.array([.10,.16,-.06]))*u;x,y,z=aim((p['x'],p['y']),p['turn'],w.b,tg);return dict(p,lx=x,ly=y,lz=z,rx=.16,ry=.16,rz=-.55)
+        p=bz(p,t);u=E3_((t-1.45)/.55);m=mouth(a) if a.B.__dict__.get('at') else np.array([-1,6,1.]);tg=np.array([-.55,7.2,.55])*(1-u)+(m+np.array([.10,.16,-.022]))*u;x,y,z=aim((p['x'],p['y']),p['turn'],w.b,tg);return dict(p,lx=x,ly=y,lz=z,rx=.16,ry=.16,rz=-.55)
     w.air=air
     return LCam('W_ura',[a,w],C((0,(1.0,5.35,.98),(-1.0,6.18,1.02),40,-3),(1.4,(.85,5.4,.98),(-1.0,6.2,1.04),44,0),(T,(.60,5.46,1.04),(-1.0,6.26,1.15),43,4)),key=lambda t:((1.3,3.4,1.5),(-1.1,6.2+.9*math.sin(t*1.9-.6),.95),15,9,tuple(np.array((1.0,.92,.70))*(1-.75*S01((t-1.3)/.4)))),post=lambda im,t,s:fin(im,t,s,.7),seed=107,hk=.6,rim=.34)
 @shot
@@ -187,7 +187,7 @@ def n4(T):   # none of them looked down
     X=-3.9;Y=13.9;a=boy([(0,D(turn=12,hp=-14,ht=30,bend=4,lx=-.17,rx=.38,ly=-.33,ry=-.20,lz=-.33,rz=-.37)),(1.1,D(ht=-34),1.3),(2.0,D(ht=34),1.4),(2.9,D(ht=-26,hp=-10),1.4),(3.9,D(ht=14,hp=-14),1.2),(4.75,D(hp=20,ht=0,bend=14),1.2)],[(0,'smile'),(1.6,'worry'),(3.0,'sad'),(4.8,'sad')],((0,'relax','fist'),),seed=114,air=lambda p,t:dict(p,x=X,y=Y,hz=SIT(a)+p['hz'],**FLAT))
     N=['suit','girl','nurse','sumo','cabbie','idol','chef','cop','rider','tourist','amal','omari','priya','kit','biglen','lulu'];B_=[]
     for i,n in enumerate(N):
-        d=1 if i%2 else -1;y=12.3-.42*(i%4)-.2*(i%3);v=1.75+.35*(i%3);x0=(-7.6-(i//2)*1.55 if d>0 else 1.6+(i//2)*1.45);B_.append(Hunter(n,[(0,D(turn=90*d,hp=4))],[(0,'calm')],((0,'relax','relax'),),seed=140+i,walk=lambda t,i=i,v=v:D(ph=i*.31+t*v*.95,step=.42,run=0),air=lambda p,t,x0=x0,y=y,v=v,d=d:dict(p,x=x0+d*v*t,y=y)))
+        d=1 if i%2 else -1;y=(12.45,11.80,11.15,10.50)[i%4];v=(1.8,2.1,2.25,1.9)[i%4];x0=(-7.6-(i//2)*1.55 if d>0 else 1.6+(i//2)*1.45);B_.append(Hunter(n,[(0,D(turn=90*d,hp=4))],[(0,'calm')],((0,'relax','relax'),),seed=140+i,walk=lambda t,i=i,v=v:D(ph=i*.31+t*v*.95,step=.42,run=0),air=lambda p,t,x0=x0,y=y,v=v,d=d:dict(p,x=x0+d*v*t,y=y)))
     u=inhand(a,lambda t:D(op=.14,lean=10+2*math.sin(t*1.7),pitch=4))
     return LCam('W_asa',[a]+B_,C((0,(-2.9,8.0,.42),(-3.75,13.9,.86),29,2),(T,(-3.4,9.0,.46),(-3.86,13.9,.74),36,-2)),props=lambda t:[u(t)],post=lambda im,t,s:vig(hot(im,k=.4),.35),seed=114,hk=.6,rim=.30)
 JX,JY=-3.6,9.0
@@ -245,11 +245,11 @@ def y1(T):   # everybody loves the mayor
     return LCam('W_odori',[m]+B_,C((0,(-1.6,4.4,3.2),(0,13,2.2),23,-5),(1.7,(-.7,5.4,.70),(0,12.2,1.65),26,0),(T,(.55,5.9,.62),(0,9.6,1.62),29,4)),props=lambda t:[auto(-.1,18.2,0,turn=0,roll=0,pitch=0,c=BLACKC,sp=0)],post=lambda im,t,s:vig(confetti(im,s,t,170,1),.25),seed=121,hk=.9,rim=.26,blur=1.3,near=11.)
 @shot
 def y2(T):   # every hand, every baby
-    v=1.9;yy=lambda t:16-v*t;m=mayor_([(0,D(turn=62,hp=2,bend=6,lx=-.22,ly=-.1,lz=.0))],[(0,'laugh'),(1.7,'smile'),(2.6,'laugh')],((0,'open','open'),),seed=122,walk=lambda t:D(ph=t*1.6,step=.30,run=0),air=lambda p,t:dict(p,x=1.55,y=yy(t),turn=62+10*math.sin(t*6),rx=.16+.10*math.sin(t*7.2),ry=-.58-.06*math.cos(t*7.2),rz=.16+.10*math.sin(t*14.4),ht=18*math.sin(t*3.6)))
-    B_=[fan(i,3.08+.5*(i%2),6.4+.72*i,-78+10*(i%3)) for i in range(15)]
+    v=1.9;yy=lambda t:16-v*t;m=mayor_([(0,D(turn=62,hp=2,bend=6,lx=-.22,ly=-.1,lz=.0))],[(0,'laugh'),(1.7,'smile'),(2.6,'laugh')],((0,'open','open'),),seed=122,walk=lambda t:D(ph=t*1.6,step=.30,run=0),air=lambda p,t:dict(p,x=1.80,y=yy(t),turn=62+10*math.sin(t*6),rx=.16+.10*math.sin(t*7.2),ry=-.58-.06*math.cos(t*7.2),rz=.16+.10*math.sin(t*14.4),ht=18*math.sin(t*3.6)))
+    B_=[fan(i,2.98+.6*(i%2),6.4+.72*i,-78+10*(i%3)) for i in range(15)]
     for i,b in enumerate(B_):
-        if i%2==0:b.up=D(l=(-.10,-.62,.22),r=(.16,-.60,.26));b.wob=1.4
-    watch(B_,lambda t:(1.55,yy(t)))
+        if i%2==0:b.up=D(l=(-.12,-.56,.10),r=(.12,-.60,.12));b.wob=1.4
+    watch(B_,lambda t:(1.80,yy(t)))
     return LCam('W_odori',[m]+B_,lambda t:(np.array([-.35+.3*S01(t/T),yy(t)-3.7+.25*t,1.18]),np.array([2.05,yy(t)+.15,1.40]),30.+3*t/T,-3+5*t/T),post=lambda im,t,s:vig(confetti(im,s,t,110,2),.25),seed=122,hk=1.2,rim=.26,blur=1.3,near=6.)
 IX,IY=0.,7.2
 def wet_(K,F,seed,**o):return boy([(0,D(turn=180,bend=9,hp=6,shr=.10,lx=-.18,rx=.18,ly=-.14,ry=-.14,lz=.02,rz=.02))]+list(K),F,((0,'fist','fist'),),seed=seed,**dict(D(air=P(IX,IY),lively=1.1),**o))
@@ -286,7 +286,7 @@ def r0(T):   # the kindest thing anybody has ever done
 @shot
 def r1(T):   # his house is full of pictures
     a=boy([(0,D(turn=180,ht=34,hp=-22,shr=.06)),(1.3,D(ht=-38,hp=-30),.9),(2.6,D(ht=20,hp=-34,tw=8),.9)],[(0,'wow'),(2.0,'worry')],((0,'relax','relax'),),seed=131,walk=lambda t:D(ph=t*1.0,step=.27 if t<3.3 else .02,run=0),air=lambda p,t:dict(p,x=0,y=-7+.95*min(t,3.4)))
-    return LCam('W_faces',[a],C((0,(1.2,-11.6,.55),(0,4,3.6),21,4),(2.,(.6,-11.8,2.6),(0,4,4.4),20,0),(T,(-.4,-12.6,5.6),(0,4,4.6),19,-3)),post=lambda im,t,s:fin(im,t,s,.45),seed=131,hk=.6,rim=.34)
+    return LCam('W_faces',[a],C((0,(1.2,-11.6,.55),(0,4,3.6),21,4),(2.,(.6,-11.8,2.6),(0,4,3.3),20,0),(T,(-.4,-12.6,5.6),(0,4,2.7),19,-3)),post=lambda im,t,s:fin(im,t,s,.45),seed=131,hk=.6,rim=.34)
 @shot
 def r2(T):   # it's warm
     X=-12.02;h=.72;tg=lambda t:(-12.72,.30+.0*t,1.36);a=boy([(0,D(turn=-90,hp=-8,ht=-6,lx=-.2,lz=.0)),(h,D(bend=5),1.2),(2.0,D(sq=.96,shr=.06,hp=-2),2.4),(2.95,D(bend=-14,sq=1.05,shr=.12,hp=-10,lx=-.36,ly=-.10,lz=.30),3.)],[(0,'calm'),(2.0,'worry'),(2.95,'shock')],((0,'relax','open'),),seed=132,air=lambda p,t:dict(p,x=X+.34*E3_((t-2.95)/.25),y=.10))
@@ -302,8 +302,8 @@ def r3(T):   # I'm bored of it
     return LCam('W_faces',[a,m],C((0,(-.05,-.35,1.52),(.05,7.4,1.62),29,2),(2.2,(.22,.6,1.50),(.18,7.3,1.62),34,0),(3.3,(.34,3.6,1.52),(.22,7.3,1.62),36,-1),(T,(.36,4.5,1.52),(.24,7.3,1.64),38,-3)),key=lambda t:((0,11.6,3.0),(0,6,1.2),34,12,(.85,.62,.34)),post=lambda im,t,s:fin(im,t,s,.6),seed=133,hk=.5,rim=.5)
 @shot
 def r4(T):   # there's a frame for you
-    a=boy([(0,D(turn=-6,hp=-4,shr=.10,ht=54,lx=-.22,rx=.22,ly=-.16,ry=-.16,lz=.10,rz=.10)),(.42,D(ht=0,sq=1.08,bend=-10,shr=.16,lx=-.42,rx=.42,lz=.44,rz=.44,hp=-10),3.2)],[(0,'worry'),(.42,'shock')],((0,'fist','fist'),(.42,'open','open')),talk=[(.10,talk('inky2',2.10,3.4))],seed=135,air=P(-.1,7.3))
-    return LCam('W_faces',[a],jolt(C((0,(-.5,2.6,.62),(0,12,2.7),25,-4),(T,(-.2,3.7,.60),(-.02,12,2.55),25,3)),[(.44,.05)]),key=lambda t:((1.6,4.0,2.4),(-.1,7.3,1.1),20,9,(.42,.30,.26)),post=lambda im,t,s:fin(im,t,s,.5),seed=134,hk=.7,rim=.34)
+    a=boy([(0,D(turn=168,hp=-4,shr=.10,ht=-10,lx=-.22,rx=.22,ly=-.16,ry=-.16,lz=.10,rz=.10)),(.42,D(ht=-22,sq=1.08,bend=-10,shr=.16,lx=-.42,rx=.42,lz=.44,rz=.44,hp=-10),3.2)],[(0,'worry'),(.42,'shock')],((0,'fist','fist'),(.42,'open','open')),talk=[(.10,talk('inky2',2.10,3.4))],seed=135,air=P(-.92,1.9))
+    return LCam('W_faces',[a],jolt(C((0,(2.75,4.55,1.05),(-1.05,1.80,1.20),38,-4),(T,(2.15,4.15,1.05),(-1.00,1.84,1.20),42,3)),[(.44,.05)]),key=lambda t:((1.2,6.4,2.6),(-.92,1.9,1.1),20,9,(1.05,.92,.78)),post=lambda im,t,s:fin(im,t,s,.5),seed=134,hk=.7,rim=.34)
 @shot
 def r5(T):   # you leave through the window
     h=.22;G0=10.2;tl=1.71;z=lambda t:max(0.,8.0+2.2*(t-h)-.5*G0*(t-h)**2);y=lambda t:10.2-6.2*(min(t,tl)-h)-2.2*max(0,t-tl)

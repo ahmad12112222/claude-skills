@@ -55,3 +55,13 @@ A street or skyline made of one box repeated reads as dead. `worlds_town.py` has
 - One shoe missing: the other foot is a clear white sock with stripes and a toe through it, or it reads as a wrong shoe.
 - Voices: check each line's level from start to end, not only its average; lift lines that die away (`level()`). Music dips under a voice, it never drops out.
 - Bodies are cached in `bodies/`. Delete the character's file after changing how they are built.
+
+## Scan every part before it goes to the user
+Do this before any full render: small previews of every shot (`scanjobs.py` makes the jobs, `scansheet.py` the timed sheets), one frame every 0.4 s, and look at all of them. What the first full scan caught:
+- People crossing on the same line walk through each other. Give each direction its own lanes, at least .6 apart, one speed per lane.
+- The reverse shot must show the other side of the room, with the person where they stood before the cut. Don't move them to a nicer background.
+- A hand that covers a mouth covers the mouth: check it against the open-mouth face.
+- Hands that should meet do meet: same height, within reach.
+- When the camera leaves somebody, all of them leaves the picture. No hand left floating at the edge.
+- When the camera rises, tilt it down enough to keep the feet of the person in the picture.
+- Nobody in a crowd stands with both arms straight out. Give each one a job: shade the eyes, point, hold a torch up.

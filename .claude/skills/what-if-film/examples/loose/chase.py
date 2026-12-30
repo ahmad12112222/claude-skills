@@ -223,7 +223,7 @@ def gang(t0=None,x0=0.,F=None,N=10,v=1.0,K=None):   # they fill the alley and co
     return o
 @shot
 def m9(T):   # they fill the way out
-    a=hero([(0,D(turn=-90,sq=.98,lx=-.28,rx=.28,ly=-.22,ry=-.22,lz=.38,rz=.38,shr=.05)),(.9,D(bend=-8,hx=0,hp=-4,sq=1.03),1.6)],[(0,'scared')],((0,'open','open'),),seed=9,air=P(16.6,15.15))
+    a=hero([(0,D(turn=-90,sq=.98,lx=-.28,rx=.28,ly=-.22,ry=-.22,lz=.38,rz=.38,shr=.05)),(.42,D(lx=-.16,rx=.16,ly=-.04,ry=-.04,lz=-.34,rz=-.34),2.),(.9,D(bend=-8,hx=0,hp=-4,sq=1.03),1.6)],[(0,'scared')],((0,'open','open'),),seed=9,air=P(16.6,15.15))
     B_=gang(1,-1.2,v=1.15)
     return LCam('W_roji',[a]+B_,C((0,(18.9,16.65,.80),(11,15.75,1.28),30,-4),(T,(17.9,16.6,.95),(11,15.75,1.30),36,3)),key=lambda t:((3.2,16.0,3.4),(16,15.9,.5),21,30,(1.25,.98,.62)),lights=LITE(B_,r=2.4),post=lambda im,t,s:fin(beams(im,s,tips(B_),k=1.15),t,s,.5),seed=9,hk=.9,rim=.34)
 @shot
@@ -395,9 +395,10 @@ def ml(T):   # it can't steer: right across the moon
 def pj_x(fl,t,c0,ux):return float((fl.st(t-.22)[0]-c0)@ux)
 @shot
 def mm(T):   # found you
+    UM=dict(cop=D(r=(.24,-.40,.36)),sumo=D(l=(-.13,-.27,.79)),nurse=D(r=(.20,-.42,.44)),chef=D(r=(.24,-.36,.04)),cabbie=D(r=(.22,-.38,.46)),girl=D(r=(.14,-.34,.50)),builder=D(r=(.24,-.42,.30)),tourist=D(r=(.26,-.22,.36)),idol=D(r=(.16,-.30,.56)),rider=D(l=(-.20,-.42,.40)))
     g=Hunter('gran',[(0,D(turn=6,hp=-30,ht=-16,lx=-.18,ly=-.30,lz=.18)),(.45,D(ht=14),1.1),(.95,D(ht=0,hp=-22,lx=-.07,ly=-.30,lz=.68),2.2),(1.35,D(hp=-4,sq=1.04),2.4),(1.85,D(bend=6,hr=7,lx=-.18,lz=.22),2.)],[(0,'sus'),(.6,'stern'),(1.3,'sus'),(1.75,'smirk')],((0,'fist','fist'),),seed=22,hold=(('r','pan'),),up=D(r=(.34,-.12,.34)),wob=.5,talk=[(.62,talk('gran',4.75,6.27))],air=P(-.1,10.5),lively=1.2)
     X=[('cop',-1.35,12.0),('sumo',1.55,12.6),('nurse',-2.35,13.0),('chef',2.7,11.9),('cabbie',.75,13.6),('girl',-.75,13.8),('builder',-3.2,12.0),('tourist',-1.7,15),('idol',2.1,14.6),('rider',.1,15.6)];B_=[]
-    for i,(n,x,y) in enumerate(X):B_.append(Hunter(n,[(0,D(turn=-x*6,hp=-26,ht=-14)),(.5,D(ht=14),1.2),(1.1+.05*i,D(ht=(-1)**i*10,hp=-20),1.2)],[(0,'shock'),(1.0+.08*i,['shock','sus','scared'][i%3])],((0,'fist','fist'),),seed=80+i,hold=HO.get(n,()),up={k:(v[0]*1.5,-.30,.20) for k,v in UPS.get(n,{q:(.26 if q=='r' else -.26,0,0) for q,_ in HO.get(n,())}).items()},wob=.4,air=P(x,y)))
+    for i,(n,x,y) in enumerate(X):B_.append(Hunter(n,[(0,D(turn=-x*6,hp=-26,ht=-14)),(.5,D(ht=14),1.2),(1.1+.05*i,D(ht=(-1)**i*10,hp=-20),1.2)],[(0,'shock'),(1.0+.08*i,['shock','sus','scared'][i%3])],((0,'fist','fist'),),seed=80+i,hold=HO.get(n,()),up=D(**{k:tuple(v) for k,v in UM.get(n,{}).items()}),wob=.9,air=P(x,y)))
     return LCam('W_kosaten',[g]+B_,C((0,(-.9,6.2,.55),(0,11.2,2.35),22,-3),(1.1,(-.35,7.0,.66),(-.05,10.9,1.55),26,0),(T,(-.12,8.1,.80),(-.08,10.5,1.10),33,2)),props=lambda t:[trolley(-.62,10.05,24,0,tilt=0)],lights=LITE(B_,r=2.2),post=lambda im,t,s:fin(beams(im,s,tips(B_),k=.8),t,s),seed=22,hk=.7,rim=.26,blur=1.8,near=4.6)
 def quiet(a,t):   # move the springs on without drawing
     if a.ink or a.t is None:a.at(t);return
