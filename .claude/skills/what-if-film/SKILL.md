@@ -50,7 +50,9 @@ Never accept "make it better". Get three things: **the second, what is wrong, wh
 
 All on-screen prompts, the hook breakdown and the mistakes list: [reference.md](reference.md)
 
-**Newest and best for a full-length film:** `examples/lie/` (read its README first).
+**The look to use now:** `examples/loose/` (sculpted characters, loose movement, displaced sets, mirror-wet roads; read its README first).
+
+**Full-length film structure and tools:** `examples/lie/` (read its README first).
 
 **Earlier look:** `examples/hero_v4.py`, `cast_two.py`, `key_still.py` + `key_paint.py`.
 
