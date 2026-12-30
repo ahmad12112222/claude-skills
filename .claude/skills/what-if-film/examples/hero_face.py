@@ -127,6 +127,11 @@ def face(name,path=None,**kw):
         for _ in range(16):a_,b_=q.uniform(-38,38),q.uniform(-34,34);d.poly(ell(a_,b_,.55,.55,16),LD)
     if 'scratch' in c['extra']:
         for p_ in([(-37,-6),(-30,-9.5)],[(-36,-9.5),(-31,-12)],[(11,28),(17,25)]):d.stroke(p_,1.25,(142,84,112,255),ends=.15)
+    if c.get('crack',0)>.03:   # a split in the porcelain; 1 = fresh, 0 = healed
+        k_=c['crack'];pts=[(-16,46),(-9,38),(-13,31),(-5,25),(-8,18),(0,10),(-3,3),(4,-4)];n=1+int(round(k_*(len(pts)-1)));pp=pts[:n]
+        for a_,b_ in zip(pp,pp[1:]):d.stroke([a_,b_],1.2+2.6*k_,ends=.55)
+        for i_,q in((1,(-22,33)),(3,(5,29)),(5,(9,13)),(6,(-13,-1))):
+            if i_<n-1:d.stroke([pts[i_],((pts[i_][0]+q[0])/2+1.5,(pts[i_][1]+q[1])/2-1),q],.8+1.5*k_,ends=.1)
     # small ink scar on the cheek: his mark since the first design
     d.stroke([(29.5,-11.5),(35.5,-17.5)],1.5,ends=.2);d.stroke([(31.0,-16.4),(34.2,-12.6)],1.2,ends=.2)
     im=d.im.resize((PX,PX),Image.LANCZOS)

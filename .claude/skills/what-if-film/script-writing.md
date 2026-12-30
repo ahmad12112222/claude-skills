@@ -72,3 +72,21 @@ Idea: every hit Inky takes is stored in the drop on his head.
 
 ## Draft on the table: "What if your body adapted to everything that tried to kill you?" (not approved yet)
 Rule: whatever nearly kills Inky can never hurt him again. Cost: his body removes the feeling too (warmth, taste, pain). The drop changes colour with each adaptation. Loophole: grief nearly kills him, so his body starts removing his love for his young cousin. Villain Dr Hale wants the gift; he lets her have it, and her body removes every feeling she has. Hunters: Kiln (fire), Hush (poison).
+
+## Study: "What If Your Body Adapted to Everything That Tried to Kill You" (18:50, IFNation)
+
+A film the user sent as a model for the story, not the look. In our own words:
+
+- **Shape:** tiny everyday danger (a food allergy at school) → fun → bigger → world famous → strangers try to kill him for views → friend and home lost → takes money for a deadly live show → stops feeling anything → the person he loves is hurt by *his* carelessness → an ordinary, human thing saves them, not the power → small quiet life.
+- **The lead's power never solves the last problem.** What does is an object planted in the first minute and glimpsed four or five times.
+- **The turn is quiet:** he notices he cannot tell if his mum's hands are warm. After that every fun habit from the first half (jumping off the roof, not reading labels) comes back as something that hurts someone else.
+- **Rhythm trick:** pain arrives in one short sentence and leaves in an even shorter one. He varies it about ten times, then breaks it at the climax.
+- **Real facts** sit next to the impossible ones (smoke, lightning heat, the death zone).
+- Speech is about 160 words a minute, sentences average 8 words, pictures change every 2 to 4 seconds, and most gags get a three-shot build: setup, hit, reaction.
+- Ends by asking the viewer whether they would want it.
+
+### Our short version (test film, 1:44, 41 shots)
+
+Same shape, our own events. Dodgeball cracks Inky's head and it heals → chilli → falls through lake ice and breathes water → cousin Sami: "Sahn! Can I do it too?" → live-stream fame → Kiln's fire, lightning → Dr Hale spots the price: heat, cold, then fear are gone → Sami hugs him and he feels nothing → Sami copies him and walks on the ice → Inky pulls him out and is terrified for the first time; his body tries to delete that too and he refuses → "Sahn" → last line: "Your body can forget every pain in the world. You're keeping this one."
+
+Code: `film_scene.py` (engine; args W H SPP SHOT OUT THREADS), `filmacts.py` (acting for each shot), `filmshots.py` (shot list cut to the voice), `film_post.py` (in-between camera frames, impact frame, live overlay, words), `film_sound.py` (effects, score, voice). Draws 12 pictures a second and slides the camera on the frames between.
