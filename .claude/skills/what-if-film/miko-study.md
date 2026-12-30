@@ -128,3 +128,13 @@ Measured from the two films the user sent (30 fps). Gravity 18:54, 742 shots, me
 
 ## Human side characters: the head rules (user rejected the first cast as "rectangular and very long")
 Use `examples/people.py` (`Person(name, WHO)`), not the old heads in cast.py. Head width about 0.68 of its height, widest above the ears, narrowing through a jaw corner to a chin; the jaw line climbs from chin to ear. Flat clean skin with no grain, one hard shadow across the face, crisp lids, one ink line down the shaded side of the nose. Hair is thick tapered locks with a few shine marks, never a cap or strings. Clothes need cut and objects (lapels, badge, vials). Close-ups: `look_frames.py` shots p_KILN, p_HALE, p_SAMI, p_HUSH. The user liked these ("really good"). Spare character made on request, not tied to a story: Zeph the storm chaser (shots p_ZEPH close-up, f_ZEPH full body).
+
+## Buildings (the user: "bland with the same colours and shades")
+
+Never use plain boxes with random lit squares. `examples/buildings.py` has nine kinds: brick, glass, deco, concrete, flats with balconies, dark office slab, round tower, mansard, slanted crown. Rules:
+- Neighbours differ in wall colour, height, window shape and roof outline. Mix warm walls (brick, stone, terracotta) with cool glass.
+- Every roof ends in something: crown, tank, hut, mast, sign, garden.
+- Windows show life: curtains, blinds, lamps, people. Whole windows only, never cut at a corner.
+- One side lit, one side in shade; ink lines on the edges; thin haze so far buildings fade without turning everything blue (`haze` .36-.40).
+- Time of day by env `CITYTIME=night|sunset|day` (day not looked at yet). `OLDCITY=1` gives the old city for comparison.
+- Preview shots in `look_frames.py`: `c_roof`, `c_air`, `c_dusk` (needs `CITYTIME=sunset`). No floating specks in city views (`specks=0`).

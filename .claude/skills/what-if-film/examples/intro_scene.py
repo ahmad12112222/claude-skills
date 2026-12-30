@@ -11,6 +11,8 @@ R_=random.Random(5)
 from intro_timing import *
 CUT=(D2,S2,S4,S5,S6,S7,S8,END)
 # ---------------------------------------------------------------- the city and the roof
+OLDCITY=bool(os.environ.get('OLDCITY'));import buildings
+BK=buildings.City(out,os.environ.get('CITYTIME','night'))
 CITY=bpy.data.objects.new('city',None);C.objects.link(CITY);FAR=[];SP0=V((150,108,70));DD=V((-.70,-.42,-.58)).normalized();SPD=1.6;D2D=V((-.66,-.60,-.45)).normalized()
 def far(o):o.visible_shadow=False;o.parent=CITY;FAR.append(o.name);return o
 def box(n,a,b,m,line=0):
@@ -55,6 +57,9 @@ for i in range(-13,14):
         if y<0 and abs(x)<130:h_=min(h_,-22)
         u_=max(0,min(141,(V((x,y,0))-V((SP0.x,SP0.y,0))).dot(DD)/(1-DD.z**2)));c_=SP0+DD*u_
         if math.hypot(x-c_.x,y-c_.y)<30:h_=min(h_,c_.z-R_.uniform(20,34))
+        if not OLDCITY:
+            if y>62 and not(math.hypot(x-c_.x,y-c_.y)<34) and R_.random()<.55:h_=max(h_,R_.uniform(-34,34))
+            BK.tower(x,y,w,q,GZ,h_);continue
         far(box('tw',(x-w,y-q,GZ),(x+w,y+q,h_),R_.choice(TW)));far(box('lip',(x-w-.4,y-q-.4,h_),(x+w+.4,y+q+.4,h_+1.0),LED))
         if R_.random()<.5:far(box('hut',(x-3,y-3,h_),(x+4,y+2,h_+R_.uniform(3,7)),LED))
         if R_.random()<.14:far(box('neon',(x-w*.7,y-q-.7,h_-8),(x+w*.7,y-q-.5,h_-3.5),flat('n',R_.choice(('42D8CF','FF7A5C','F2C45C')))))
@@ -79,6 +84,7 @@ def merge(names,nm):   # one big mesh instead of two thousand small ones
         o=bpy.data.objects[n];b=len(v);m=o.data.materials[0];k=ix.setdefault(m.name,len(ms));k==len(ms) and ms.append(m);v+=[tuple(q.co) for q in o.data.vertices];f+=[tuple(b+i for i in p.vertices) for p in o.data.polygons];mi+=[k]*len(o.data.polygons)
     me=bpy.data.meshes.new(nm);me.from_pydata(v,[],f);[me.materials.append(m) for m in ms];me.polygons.foreach_set('material_index',mi);me.polygons.foreach_set('use_smooth',[len(p.vertices)==4 and ms[p.material_index].name.startswith(('cloud',)) for p in me.polygons]);[bpy.data.objects.remove(bpy.data.objects[n]) for n in names];q=bpy.data.objects.new(nm,me);C.objects.link(q);return q
 _n=list(FAR);FAR.clear();far(merge([n for n in _n],'CITYM'))
+if not OLDCITY:far(BK.done('CITYB',INK))
 ROOFO=[o for o in C.objects if o.type=='MESH' and o.name not in FAR and not o.name.startswith(('te','puffb'))];ROOFO=[o for o in ROOFO if not o.hide_render]
 # ---------------------------------------------------------------- Inky and Hammer
 CAST['HAMMER']=dict(CAST['UNIT7'],k=1.46,g=1.24,hs=1.02,hc=('F4B73A','9A4C46'),coat=('F4B73A','9A4C46'),shoe=('F4B73A','9A4C46'),trim=('3B3950','1D1B2E'),pant=('3B3950','1D1B2E'),sole=('3B3950','1D1B2E'),tint='9A6A7A')

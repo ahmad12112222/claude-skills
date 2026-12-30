@@ -50,7 +50,7 @@ def paint(f,dst):
     tx=lambda a,b:np.asarray(Image.fromarray((r.random((H//a+2,W//b+2))*255).astype('u1')).resize((W,H),Image.BICUBIC)).astype(np.float32)/255
     k=max(1,int(1/u*.0+1));o*=n_(1+((tx(int(60*u)+1,int(140*u)+1)-.5)*.13+(tx(int(10*u)+2,int(55*u)+2)-.5)*.07)*(1-A*.92)*(~town))
     o=o+rgb('FFB066')*n_(.62*rim*(1-ink)*np.where(A>.5,1,.35))*(1-o)*np.clip(n_(lum)*1.6+.2,0,1)
-    fg=np.clip((z-40)/260,0,1);gy=n_(np.clip(Y/H,0,1));hz=rgb(m.get('hz',('3E6E88','6A5A84'))[0])*(1-gy)+rgb(m.get('hz',('3E6E88','6A5A84'))[1])*gy;w=n_(np.where(z<390,fg**.6*.62*(1-.65*br),0));o=o*(1-w)+hz*w
+    fg=np.clip((z-40)/260,0,1);gy=n_(np.clip(Y/H,0,1));hz=rgb(m.get('hz',('3E6E88','6A5A84'))[0])*(1-gy)+rgb(m.get('hz',('3E6E88','6A5A84'))[1])*gy;w=n_(np.where(z<390,fg**.6*m.get('haze',.40)*(1-.65*br),0));o=o*(1-w)+hz*w
     L=o*n_(br);o=o+L*.25
     # background slides, characters stay sharp
     amt=.62;bg=o*(1-n_(A));wgt=1-A
@@ -90,7 +90,7 @@ def paint(f,dst):
     o=scr(o,rgb('DCE6FF'),line(W,H,sg)*(1-.75*A))
     if t>=S6_ and m.get('shaft',1):s_=(X/W+Y/H*.62);p=sum(np.clip(1-np.abs(s_-c0)/w0,0,1)**.7 for c0,w0 in((.55,.05),(.72,.022),(1.12,.08)));o=scr(o,rgb(m.get('shaftc','FFDDB0')),gf(p.astype(np.float32),6*u)*.15*(1-Y/H*.6)*(1-A*.7))
     M=Image.new('L',(W,H));md=ImageDraw.Draw(M)
-    if t>=S4_:
+    if t>=S4_ and m.get('specks',1):
         for i in range(120):x0,y0,v=r.uniform(0,W),r.uniform(0,H),r.uniform(.3,1.2);x=(x0+(t-S4)*v*2.2*u*2)%W;y=(y0+math.sin(t*.05+i)*8*u-(t-S4)*v*.5*u)%H;q=r.choice([1.3,1.9,2.9,5.],p=[.42,.33,.2,.05])*u;md.ellipse([x-q,y-q,x+q,y+q],fill=int(r.uniform(50,200)))
         M=np.asarray(M).astype(np.float32)/255*(1-A*.8);o=scr(scr(o,rgb('FFE2BC'),M*.75),rgb('FFE2BC'),gf(M,4*u)*.7)
     cx,cy=(min(W,max(0,m['c'][0]))+W/2)/2,(min(H,max(0,m['c'][1]))+H/2)/2;v=((X-cx)/W/.74)**2+((Y-cy)/H/.74)**2;o=np.clip(o,0,1)*n_(1-.50*np.clip(v-.18,0,1))*np.array([1,.985,1.03]);o=np.clip(o,0,1);o=o+(o-.5)*.16*(1-np.abs(2*o-1));o=o*np.array([1.0,1,1.01])

@@ -1,7 +1,7 @@
 """Look frames for 'What if your body adapted to everything that tried to kill you?'  args: W H SPP SHOT OUT THREADS"""
 import os,sys,re
 SHOT=sys.argv[4];sys.argv[4]='[]';_src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'intro_scene.py')).read();LN_='# ----------------------------------------------------------------'
-a_=_src.index(LN_+' the city');b_=_src.index(LN_+' Inky and Hammer');CITY_=SHOT in('fire','sunset','cry')
+a_=_src.index(LN_+' the city');b_=_src.index(LN_+' Inky and Hammer');CITY_=SHOT in('fire','sunset','cry') or SHOT[:2]=='c_'
 exec(_src[:a_]);exec(_src[a_:b_] if CITY_ else _src[a_:_src.index('def windows')])
 import smash_parts as SP
 from cast import F,B_IR
@@ -61,6 +61,19 @@ if SHOT=='cast':
     disc=mat('ds','8A84C8','4A4588',None);v=[(5.4*math.cos(a),1.7*math.sin(a),.02) for a in[math.tau*i/80 for i in range(80)]];obj('ds',v,[tuple(range(80))],disc)
     side('KILN',(-3.15,.35,0),22,face={});side('HALE',(-1.55,.25,0),14);inkyset('stand',10,'calm',lw=1.0,px=-.10,wind=(1.2,.3,-.35),sw_=((2,0),(4,0)));side('SAMI',(1.25,-.10,0),-14,face=dict(mood=1.2,by=.6,vis='E'));side('HUSH',(2.95,.25,0),-20)
     camat((-.1,-13,1.40),(-.1,0,1.17),7.9);M.update(foc=.6,hz=('3A3C7A','4A4688'));near=13
+if SHOT[:2]=='c_':
+    if 'dusk' in SHOT:
+        _g=grad('dusk',[(0,'8A4A70'),(.47,'FFD07A'),(.515,'FFB866'),(.555,'F68E60'),(.61,'D8697A'),(.70,'94518A'),(.85,'4E3A7A'),(1,'33305E')],10,0,0);_m=_g.data.materials[0];bpy.data.objects.remove(_g);import smash_parts as SPx
+        cl_=SPx.tone('cloudd',('B0607E','F2957E'),(.10,),(-.5,-.4,.75),'FFE0A0',(.35,-.2,-1),.42)
+        for o in list(C.objects):
+            if o.name.startswith('CITYM'):
+                for i,mm in enumerate(o.data.materials):
+                    if mm.name.startswith('sky'):o.data.materials[i]=_m
+                    elif mm.name.startswith('cloud'):o.data.materials[i]=cl_
+        v=[(-60+52*math.cos(a),540,52+52*math.sin(a)) for a in[math.tau*i/70 for i in range(70)]];ns(obj('su',v,[tuple(range(70))],flat('su','FFF3C0')));M.update(hz=('F0905E','A85A7E'),shaftc='FFE2A0',fog='F0A070',dust=.3)
+    if 'roof' in SHOT or 'dusk' in SHOT:inkyset('stand',-30,'calm',lw=1.6,px=-1.2,wind=(1.6,.3,.2),sw_=((4,0),(10,0)));camat((2.2,-14,1.9),(1.2,0,4.0),17.5,0);near=14
+    else:camat((60,40,78),(112,215,-30),150);near=130
+    M.update(specks=0,foc=0,rain=40 if 'dusk' not in SHOT else 0,shaft=0,haze=.36 if not OLDCITY else .62)
 if SHOT[:2]=='p_':
     w_=SHOT[2:];BG=dict(KILN=('4A1F2C','6E2C30','F08A3C'),HALE=('16404C','1E5A66','BFFCEC'),SAMI=('B8604A','E08A56','FFE0A0'),HUSH=('1E3430','2C4C42','C8F28A'),ZEPH=('262C5C','36407C','BFE8FF'))[w_]
     wall(9,flat('bw',BG[0]))
