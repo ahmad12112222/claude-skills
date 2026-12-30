@@ -118,8 +118,12 @@ def trunk(b,cols,line,grow=.010,hem=-.10,fold=.005,lines=(),neck=.0,face=None):
     x=sw+.10+b['belly']*.3;return Part(f,(-x,-.26-b['belly'],hem-.02),(x,.24,H*1.15),.0058,['hips','chest'],cols,line,L,face=face,w=w)
 def pelvis(b,cols,line):
     f=trunkf(b,.004,-.13,-1.);return Part(lambda p:np.maximum(f(p),p[:,2]+.052),(-.30,-.24-b['belly'],-.16),(.30,.22,.12),.009,['hips'],cols,line)
-def neckp(b,cols,line,r=.054):
-    H=b['H'];n=b['neck'];f=lambda p:U(.03,cone(p,(0,.012,H*.90),(0,-.006,H+n+.03),r*1.12,r),cone(p,(-b['sw']*.45,.012,H*.93),(b['sw']*.45,.012,H*.93),.040,.040),*[cone(p,(s*.010,-r*.80,H*1.0),(s*.050,-.0,H+n+.02),.012,.012) for s in(-1,1)])
+def neckp(b,cols,line,r=.054,name_=''):
+    H=b['H'];n=b['neck']
+    if name_!='inky':   # slim, leaning forward, tucked up behind the jaw so no lump shows beside it
+        f=lambda p:U(.034,cone(p,(0,.022,H*.90),(0,.016,H+n+.045),r*1.22,r*.97),cone(p,(-b['sw']*.45,.012,H*.93),(b['sw']*.45,.012,H*.93),.036,.036))
+        k=lambda x,z:((0,0,z),(x,-1,0));return Part(f,(-.24,-.12,H*.84),(.24,.13,H+n+.11),.0050,['chest','head'],cols,line,[([k(.42,H+n*.30),k(.26,H+n*.06),k(.12,H*.985)],.7),([k(-.42,H+n*.30),k(-.26,H+n*.06),k(-.12,H*.985)],.7)],w=two(2,H+n*.55,.045))
+    f=lambda p:U(.03,cone(p,(0,.012,H*.90),(0,-.006,H+n+.03),r*1.12,r),cone(p,(-b['sw']*.45,.012,H*.93),(b['sw']*.45,.012,H*.93),.040,.040),*[cone(p,(s*.010,-r*.80,H*1.0),(s*.050,-.0,H+n+.02),.012,.012) for s in(-1,1)])
     k=lambda x,z:((0,0,z),(x,-1,0));return Part(f,(-.24,-.12,H*.84),(.24,.12,H+n+.07),.0055,['chest','head'],cols,line,[([k(.55,H+n*.72),k(.28,H+n*.34),k(.12,H*1.0)],.8),([k(-.55,H+n*.72),k(-.28,H+n*.34),k(-.12,H*1.0)],.8)],w=two(2,H+n*.6,.05))
 def coatskirt(b,cols,line,L=.52):   # tails of a long coat, open at the front
     hw=b['hw']

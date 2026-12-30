@@ -37,3 +37,4 @@ Paths at the top of `rig.py`, `setb.py` and `sound3.py` point at a scratch folde
 - Outlines inside the head are pushed back (`push`), or the nose gets a black blob. Glasses throw no shadow (`nosh`).
 - Collars and neckbands are clean sheets laid on the chest (`collar`, `neckband`). Cutting them from the sculpt gives ragged edges.
 - In a group, everyone reacts at a different moment with a different mood (`folkfilm.py` f1). `folksheet.py x|l` makes the sheets.
+- Necks (`neckp`): slim (radius about .035 to .042, big men .060), short, and set back behind the jaw. A neck as wide as the jaw shows a lump beside it.
