@@ -57,6 +57,26 @@ def hair(kind,l=1.):
         for i,x in enumerate(w(-.075,.075,6)):K.append(([(x*.6,.05,.244*l),(x*1.1,.124,.160*l),(x*1.15,.120,.050*l),(x*1.05,.096,-.075-.012*(i%2))],[.014,.022,.022,.003]))
         b=(.007,)
     elif kind=='buzz':return lambda p:cap(p,.0035,l,.184)
+    elif kind=='quiff':   # shaved sides, a big swept-up front like a breaking wave
+        for i,a in enumerate(w(-64,64,9)):K.append(([S(a-6,27,1.03),S(a+2,36,1.24+.03*(i%2)),S(a*.9+16,56,1.36+.05*(i%2)),S(a*.8+34,74,1.34+.04*(i%2)),S(a*.7+62,72,1.25+.10*(i%2))],[.010,.0190,.0190,.0140,.0015]))
+        return lambda p:U(.004,cap(p,.0032,l,.184),*[loop(p,*k) for k in K])
+    elif kind=='beanie':   # knitted hat pulled low, hair poking out
+        for i in range(9):a=-150+i*37.5;K.append(([S(a,24,1.03),S(a+5,4 if abs(a)>60 else 18,1.12),S(a+9,-16 if abs(a)>60 else 9,1.10)],[.012,.0135,.0015]))
+        return lambda p:U(.0022,cap(p,.004,l,.172),*[loop(p,*k) for k in K])
+    elif kind=='bob':   # one blunt shape to the chin, straight fringe
+        def fb(p):
+            e=elp(p,(0,.018,.150*l),(.1010,.118,.108));o=np.maximum(np.minimum(e,np.maximum(np.maximum(np.hypot(p[:,0]/1.0,(p[:,1]-.020)/1.14)-.1015,p[:,2]-.150*l),.030*l-p[:,2])),-np.maximum(np.maximum(np.abs(p[:,0])-.068,p[:,1]+.010),p[:,2]-.176*l));return o
+        for a in(-150,-110,110,150,180):K.append(([S(a,60,1.2),S(a,10,1.24),S(a,-40,1.22)],[.006,.010,.012]))
+        return lambda p:U(.0035,fb(p),*[loop(p,*k) for k in K[:0]])
+    elif kind=='hijab':
+        def hj(p):
+            o=smin(elp(p,(0,.022,.150*l),(.098,.116,.110)),elp(p,(0,.006,.010),(.088,.094,.085)),.05);fo=elp(p,(0,-.110,.098*l),(.0640,.115,.0830));return np.maximum(o,-fo)
+        return lambda p:U(.004,hj(p),loop(p,[(-.060,-.066,.030),(-.010,-.096,-.004),(.060,-.080,-.020),(.088,-.020,.010)],[.006,.016,.016,.004]))
+    elif kind=='pony':   # scraped up tight, a long tail thrown to one side
+        for a in w(-60,60,9):K.append(([S(a,29,1.02),S(a*.9,56,1.10),S(a*.5,88,1.13)],[.006,.0140,.011]))
+        T_=[(0,.045,.255),(.020,.085,.300),(.075,.120,.285),(.125,.125,.215),(.150,.105,.130),(.148,.085,.040),(.165,.070,-.030)]
+        for d,r in((0,1.),(.020,.8),(-.018,.8)):K.append(([(x+d*(j>1),y+d*.5*(j>1),z*l) for j,(x,y,z) in enumerate(T_)],[.014*r,.024*r,.034*r,.036*r,.032*r,.024*r,.002]))
+        b=(.004,)
     elif kind=='locs':   # chin-length twists, each its own rope
         for i in range(30):
             a=-172+i*11.9;fr=abs(a)<52;e=56-14*(i%2);r=.0125
@@ -93,9 +113,13 @@ def glasses(l,k=1.):
         return np.minimum(o,cone(p,(-.0065,-.1060,.108*l),(.0065,-.1060,.108*l),.0021,.0021))
     return f
 def human(b,sk,hr,kind,**_):
-    q=b['q'];l=q.get('long',1.);H=[Part(headf(q),(-.12,-.145,-.045),(.12,.13,.26*l),.0042,['head'],sk,1.,face='human'),Part(hair(kind,l),(-.20,-.19,-.30 if kind=='braid' else -.10),(.20,.22,.40*l),.0046,['head'],hr,1.05)];H[-1].st=.012;H[0].push=.045;H[1].push=.010
+    q=b['q'];l=q.get('long',1.);H=[Part(headf(q),(-.12,-.145,-.045),(.12,.13,.26*l),.0042,['head'],sk,1.,face='human'),Part(hair(kind,l),(-.20,-.19,-.30 if kind=='braid' else -.10),(.22,.22,.40*l),.0046,['head'],hr,1.05)];H[-1].st=.012;H[0].push=.045;H[1].push=.010
     if q.get('tache'):H.append(Part(tache(l),(-.06,-.125,.03),(.06,-.06,.080*l),.0024,['head'],hr,.6))
     if q.get('beard'):hf=headf(q);H.append(Part(lambda p:np.maximum(hf(p)-.0095,smin(p[:,2]-.0215*l,np.maximum(np.maximum(.034-np.abs(p[:,0]),(p[:,2]-.050*l-(np.abs(p[:,0])-.034)*.95)*.72),p[:,1]-.012),.012)),(-.12,-.145,-.06),(.12,.06,.13*l),.0036,['head'],q['beard'],.8));H[-1].push=.006
+    if q.get('hat'):   # ribbed beanie
+        rb=lambda p:.0016*np.cos(np.arctan2(p[:,0],-(p[:,1]-.020))*34);z0=lambda p:(.168+.10*np.clip(p[:,1]+.06,0,.14)*-.35)*l
+        H.append(Part(lambda p:np.maximum(elp(p,(0,.026,.170*l),(.0965,.113,.108))-rb(p),z0(p)-p[:,2]),(-.13,-.13,.10),(.13,.17,.31),.0040,['head'],q['hat'],.9));H.append(Part(lambda p:np.maximum(elp(p,(0,.024,.166*l),(.1045,.121,.170))-rb(p),np.abs(p[:,2]-z0(p)-.018)-.021),(-.14,-.14,.10),(.14,.17,.24),.0040,['head'],q['hat2'],.9))
+    if q.get('gum'):H.append(Part(lambda p:np.linalg.norm(p-A(0,-.148,.034*l),axis=1)-.0430,(-.06,-.20,-.02),(.06,-.09,.09),.0045,['head'],('FF8AC0','D05A98'),.9,gloss=1.))
     if q.get('phones'):H.append(Part(lambda p:np.minimum(np.minimum(*[np.maximum(np.hypot(p[:,1]-.014,p[:,2]-.105*l)-.034,np.abs(p[:,0]-s*.100)-.015) for s in(-1,1)]),np.maximum(np.abs(np.hypot(p[:,0]*.98,p[:,2]-.130*l)-.118)-.006,np.maximum(np.abs(p[:,1]-.014)-.012,.10*l-p[:,2]))),(-.14,-.04,.05),(.14,.07,.29),.0042,['head'],q['phones'],.8))
     if q.get('gl'):H.append(Part(glasses(l),(-.10,-.12,.06),(.10,.03,.145*l),.0021,['head'],q['gl'],.35));H[-1].nosh=1
     if q.get('hoop'):H.append(Part(lambda p:np.minimum(*[np.hypot(np.hypot(p[:,1]-.014,p[:,2]-.052*l)-.0150,p[:,0]-s*.0865)-.0026 for s in(-1,1)]),(-.10,-.02,.02),(.10,.05,.08),.0024,['head'],q['hoop'],.5))
@@ -174,6 +198,25 @@ def chestpaint(kind,H,q):
         b=poly([(-.30,.16),(-.30,-H*.36),(-.105,-H*.40),(-.085,-H*.76),(.085,-H*.76),(.105,-H*.40),(.30,-H*.36),(.30,.16)]);c.drawPath(b,fillp(q['c4']));c.drawPath(b,strk(INK,.0044))
         for s in(-1,1):t=poly([(s*.062,-H*.72),(s*.088,-H*.72),(s*.128,n-.06),(s*.098,n-.06)]);c.drawPath(t,fillp(q['c4']));c.drawPath(t,k);c.drawPath(ell(s*.072,-H*.715,.0105,.0105),fillp('F2C14E'));c.drawPath(ell(s*.072,-H*.715,.0105,.0105),k)
         p=poly([(-.046,-H*.62),(.046,-H*.62),(.042,-H*.42),(0,-H*.38),(-.042,-H*.42)]);c.drawPath(p,k);c.drawLine(-.046,-H*.58,.046,-H*.58,strk('F6E3B0',.0022))
+    if kind=='varsity':   # letterman jacket: big sewn letter, poppers, striped hem
+        for y,cc,w_ in((.024,q['c4'],.052),(.012,q['c3'],.009),(.036,q['c3'],.009)):c.drawLine(-.30,y,.30,y,strk(cc,w_))
+        c.drawLine(0,n-.10,0,.13,strk(INK,.0060));[(c.drawPath(ell(.018,n+.06+.075*i,.0085,.0085),fillp(q['c3'])),c.drawPath(ell(.018,n+.06+.075*i,.0085,.0085),strk(INK,.0030))) for i in range(6)]
+        L=[(.062,n+.105),(.062,n+.245)]
+        for cc,w_ in((INK,.0350),(q['c3'],.0270),(q['c4'],.0120)):
+            c.drawLine(.072,n+.120,.072,n+.232,strk(cc,w_))
+            for y in(n+.148,n+.205):c.drawPath(spline([(.072,y-.028),(.112,y-.024),(.122,y),(.112,y+.026),(.072,y+.028)],False,.6),strk(cc,w_))
+        for s in(-1,1):kk([(s*.150,n+.36),(s*.100,n+.42)],.0100);c.drawPath(spline([(s*.150,n+.36),(s*.100,n+.42)],False),strk(q['c3'],.0055))
+    if kind=='dino':   # hoodie with a dinosaur on it
+        p=poly([(-.30,.16),(-.30,-H*.30),(.30,-H*.30),(.30,.16)]);c.drawPath(p,fillp(q['c4']));kk([(-.30,-H*.30),(.30,-H*.30)],.0040)
+        d=spline([(-.085,n+.235),(-.030,n+.225),(-.020,n+.165),(-.035,n+.140),(-.020,n+.105),(.035,n+.105),(.050,n+.135),(.030,n+.160),(.045,n+.200),(.085,n+.245),(.030,n+.262),(.022,n+.295),(.002,n+.295),(-.004,n+.262),(-.030,n+.262)],True,.6);c.drawPath(d,fillp(q['c3']));c.drawPath(d,k);c.drawPath(ell(.025,n+.125,.006,.006),fillp(INK));[c.drawPath(poly([(-.030-.011*i,n+.140+.024*i),(-.046-.013*i,n+.140+.024*i),(-.030-.013*i,n+.160+.024*i)]),fillp('F2C14E')) for i in range(4)]
+        [kk([(s*.030,n+.020),(s*.032,n+.080)],.0085) for s in(-1,1)];[c.drawPath(spline([(s*.030,n+.020),(s*.032,n+.080)],False),strk('FFFFFF',.0048)) for s in(-1,1)]
+    if kind=='biker':   # cropped jacket, lapels, zip off to one side, strap top under it
+        p=poly([(-.075,n-.10),(.075,n-.10),(.060,n+.10),(.020,n+.30),(-.040,n+.30),(-.070,n+.10)]);c.drawPath(p,fillp(q['c3']));c.drawPath(p,k)
+        for s in(-1,1):L=poly([(s*.066,n-.08),(s*.140,n+.02),(s*.120,n+.09),(s*.135,n+.11),(s*.045,n+.20)]);c.drawPath(L,fillp(q['c4']));c.drawPath(L,k);[c.drawPath(ell(s*(.112-.018*i),n+.055+.03*i,.0045,.0045),fillp('F6F2FF')) for i in range(3)]
+        c.drawLine(.045,n+.20,.075,.14,strk(INK,.0080));c.drawLine(.045,n+.20,.075,.14,strk('E8ECF8',.0036));[(c.drawLine(x,n+.26,x+.055,n+.30,strk(INK,.0075)),c.drawLine(x,n+.26,x+.055,n+.30,strk('E8ECF8',.0034))) for x in(-.150,.115)]
+    if kind=='robe':   # champion's robe, gold trim, bare chest
+        p=poly([(-.088,n-.12),(.088,n-.12),(.076,n+.10),(.022,n+.36),(-.022,n+.36),(-.076,n+.10)]);c.drawPath(p,fillp(q['sk'][0]));c.drawPath(p,k);kk([(0,n+.10),(0,n+.30)],.0036);[kk([(s*.004,n+.165),(s*.034,n+.185),(s*.060,n+.155)],.0036) for s in(-1,1)]
+        for s in(-1,1):L=poly([(s*.070,n-.12),(s*.120,n-.06),(s*.108,n+.12),(s*.042,n+.40),(s*.002,n+.40),(s*.066,n+.10)]);c.drawPath(L,fillp(q['c3']));c.drawPath(L,k)
     if kind=='singlet':
         for s in(-1,1):p=poly([(s*.30,n-.12),(s*.082,n-.12),(s*.078,n+.02),(s*.118,n+.135),(s*.175,n+.21),(s*.30,n+.24)]);c.drawPath(p,fillp(q['sk'][0]));kk([(s*.082,n-.12),(s*.078,n+.02),(s*.118,n+.135),(s*.175,n+.21),(s*.30,n+.24)],.0110);c.drawPath(spline([(s*.082,n-.12),(s*.078,n+.02),(s*.118,n+.135),(s*.175,n+.21),(s*.30,n+.24)],False),strk(q['c4'],.0062))
         y=n+.055;p=poly([(-.079,y),(0,y+.035),(.079,y),(.060,n-.12),(-.060,n-.12)]);c.drawPath(p,fillp(q['sk'][0]));kk([(-.080,y),(0,y+.035),(.080,y)],.0110);c.drawPath(spline([(-.080,y),(0,y+.035),(.080,y)],False),strk(q['c4'],.0062))
@@ -290,3 +333,68 @@ def machine():   # GOLIATH: a boxing robot the size of a van
     fi=lambda p:np.maximum(U(.012,bx(p,(T+.10,0,0),(.095,.105,.115),.045),bx(p,(T+.135,-.095,.030),(.050,.035,.070),.025)),-np.minimum(*[np.maximum(np.abs(p[:,2]-z)-.004,.150-(p[:,0]-T)) for z in(-.040,.040)]));ar.append(Part(fi,(T-.03,-.17,-.15),(T+.23,.14,.15),.0062,['fa'],st,1.1,[([((T+x,0,z),(0,-1,0)) for x in(.09,.13,.17)],.9) for z in(-.040,.040)]))
     lt,LT=b['Lt'],b['Lt']+b['Ls'];lg=[Part(lambda p:np.hypot(p[:,1],p[:,2])-.092-.008*np.cos(p[:,0]*70)+np.maximum(0,np.abs(p[:,0]-lt*.5)-lt*.45)*3,(-.02,-.13,-.13),(lt+.05,.13,.13),.0085,['th'],dk,1.),Part(lambda p:np.maximum(np.hypot(p[:,0]-lt,p[:,1])-.110,np.abs(p[:,2])-.100),(lt-.13,-.13,-.12),(lt+.13,.13,.12),.0078,['sh'],st,1.1),Part(lambda p:U(.02,bx(p,(lt+.25,0,0),(.165,.125,.120),.045)),(lt+.05,-.16,-.16),(LT+.0,.16,.16),.0085,['sh'],ye,1.2)]
     sk=st;b.update(q=D(sk=sk,hr=dk),sk=sk,body=P,arm=[ar,ar],leg=[lg,lg],foot=shoe(2.1,[st,dk],1.1),head=hd,hs=sk,name='goliath',line=1.2);return b
+
+# ---------------------------------------------------------------- the school cast of "You saved every hit for 10 years"
+_bq=D(long=1.0,jaw=1.20,chin=1.26,nose=.74,es=.94,iris='3A8AC0',iris2='A8E4FF',bw=1.45,ba0=4,brow='A8742E',plast=1,tilt=.6)
+PEOPLE.update(
+ brock=D(sk='peach',hr=('F6D06A','B8822E'),hair='quiff',b=D(m=1.42,H=.565,sw=.248,hw=.150,neck=.045,Lu=.315,Ll=.285,Lt=.47,Ls=.455,hk=1.18,fk=1.12,hdk=1.06),nr=.060,q=_bq,tg=.019,top=('C8283E','741A3C'),slv=('F6F0E4','B4A8C4'),chest='varsity',c=D(c3='F2C14E',c4='F6F0E4'),tr=('3A5A9A','1E2E62'),shoe=[('F6F2FF','A69EC4'),('C8283E','741A3C')]),
+ brock10=D(sk='peach',hr=('F6D06A','B8822E'),hair='quiff',b=D(m=1.62,H=.60,sw=.278,hw=.164,neck=.040,Lu=.335,Ll=.300,Lt=.49,Ls=.475,hk=1.26,fk=1.16,hdk=1.08),nr=.066,q=dict(_bq,jaw=1.24,chin=1.34,plast=0,scar=1,old=1,stub='B88A6A',tilt=1.),top=('3A2A6E','1C1440'),long=1,belt=1,chest='robe',c=D(c3='F2C14E',c4='F2C14E',lap='F2C14E'),tr=('F2C14E','A8702A'),shoe=[('F6F2FF','A69EC4'),('F2C14E','A8702A')]),
+ dex=D(sk='pale',hr=('8A4A2E','4E2420'),hair='beanie',b=D(m=.80,H=.52,sw=.168,hw=.114,neck=.072,Lu=.315,Ll=.295,Lt=.51,Ls=.49,hdk=1.0),nr=.034,q=D(long=1.12,jaw=.84,chin=.86,nose=1.38,es=1.0,iris='6A8A3E',iris2='C0E07A',bw=.95,ba0=5,freck=1,gapt=1,bag=.5,hat=('7A8AA8','465478'),hat2=('5A6A8E','303C62')),top=('4E7A4A','284A3A'),chest='hoodie',c=D(c3='F2C14E',c4='3E643E'),hood=('3E643E','1E3A2E'),tr=('5A5060','302A40'),shoe=[('2C2440','151024'),('F6F2FF','A69EC4')]),
+ gia=D(sk='olive' if 'olive' in SKN else 'tan',hr=('2A2036','120C1C'),hair='pony',b=D(m=.90,H=.49,sw=.170,hw=.138,neck=.068,Lu=.285,Ll=.26,Lt=.46,Ls=.445,hdk=1.02),nr=.0345,q=D(long=1.02,jaw=.88,chin=.80,nose=.86,es=1.12,iris='5A3A22',iris2='B07A3A',lash=1,lip='D8406A',tilt=3.0,brow='2A2036',bw=1.0,ba0=3,hoop=('F2C14E','A8702A'),gum=1),top=('2C2640','14101F'),chest='biker',c=D(c3='F06AA8',c4='463C62'),tr=('8A9AC8','4E5A94'),shoe=[('F06AA8','A03A78'),('F6F2FF','A69EC4')]),
+ wren=D(sk='light' if 'light' in SKN else 'pale',hr=('2C2848','14122A'),hair='bob',b=D(m=.84,H=.445,sw=.156,hw=.126,neck=.060,Lu=.255,Ll=.235,Lt=.39,Ls=.375,hdk=1.07),nr=.033,q=D(long=.96,jaw=.90,chin=.76,nose=.70,cheek=1,es=1.14,iris='4A3222',iris2='9A6A3A',lash=1,lip='B8586A',brow='2C2848',bw=.8,rosy=.35,gl=('E2364C','8A1F40')),top=('F2C04A','B07C2C'),chest='cardi',c=D(c3='F6F2FF',c4='5A8AC8'),tr=('4A4E7E','262A50'),shoe=[('8A4A3A','4A2430'),('2A2040','151024')]),
+ nico=D(sk='tan',hr=('B8542E','6E2A26'),hair='messy',b=D(m=.80,H=.37,sw=.136,hw=.108,neck=.042,Lu=.205,Ll=.190,Lt=.29,Ls=.275,hk=.88,fk=.92,hdk=1.13),nr=.030,q=D(long=.92,jaw=.94,chin=.80,nose=.62,cheek=1,es=1.26,gap=1.06,iris='3E8A4E',iris2='A0E08A',freck=1,gapt=1,rosy=.5,brow='8A3A26',bw=1.05),top=('5ABF8A','2A7A66'),chest='dino',c=D(c3='F6F2FF',c4='47A878'),hood=('47A878','246A58'),sm=1,tr=('E8A04A','A0602E'),shoe=[('E2364C','8A1F40'),('F6F2FF','A69EC4')]))
+def machine():   # GOLIATH: iron, soot and fire. arms to the knees, a furnace for a chest, a jaw full of bars
+    ir=('4A4666','1E1A34');st=('7E7A9E','3A3660');dk=('2A2640','100C1E');rd=('A02A34','4A1030');fi=('FFC04A','FF8A2E');fr=('FF6A2E','E03A2A');b=dict(m=2.4,belly=0.,H=.86,sw=.52,hw=.25,neck=-.10,Lu=.58,Ll=.60,Lt=.42,Ls=.42,hk=.02,fk=2.5,hdk=1.5);H=b['H'];P=[];q=lambda f,lo,hi,s,bn,c,l=1.1,L=(),**k:Part(f,lo,hi,s,bn,c,l,L,**k)
+    body=lambda p:U(.09,elp(p,(0,.02,H*.76),(.50,.31,H*.27)),elp(p,(0,.15,H*.96),(.36,.24,.17)),bx(p,(0,-.10,H*.62),(.27,.17,H*.17),.09))
+    fur=lambda p:bx(p,(0,-.32,H*.60),(.170,.14,.115),.045)
+    P.append(q(lambda p:np.maximum(body(p),-fur(p)),(-.60,-.40,H*.34),(.60,.46,H*1.24),.0115,['chest'],ir,1.35,[([((x*s,0,H*z),(0,-1,0)) for x,z in((.05,.985),(.20,.93),(.30,.80),(.33,.62))],1.) for s in(-1,1)]))
+    P.append(q(lambda p:np.maximum(bx(p,(0,-.235,H*.60),(.185,.03,.130),.03),-9),(-.24,-.30,H*.38),(.24,-.16,H*.80),.0090,['chest'],fi,.6,gloss=.0))
+    for i,x in enumerate(np.linspace(-.135,.135,5)):P.append(q(lambda p,x=x:cone(p,(x,-.300,H*.60-.135),(x*1.04,-.315,H*.60+.135),.0155,.0155),(x-.04,-.36,H*.60-.17),(x+.04,-.26,H*.60+.17),.0062,['chest'],dk,.9))
+    P.append(q(lambda p:np.maximum(np.maximum(body(p)-.020,-bx(p,(0,-.32,H*.60),(.180,.30,.125),.045)),bx(p,(0,-.32,H*.60),(.215,.30,.160),.055)),(-.26,-.44,H*.36),(.26,-.05,H*.84),.0085,['chest'],rd,1.2))
+    P.append(q(lambda p:np.maximum(np.hypot(p[:,0],p[:,1]-.02)-.175-.016*np.cos(p[:,2]*95),np.abs(p[:,2]-H*.22)-.20),(-.22,-.22,-.05),(.22,.26,H*.50),.0100,['hips','chest'],dk,1.,w=lambda p:(lambda a:np.stack([1-a,a],-1).astype(np.float32))(np.clip(p[:,2]/H/.40,0,1))))
+    P.append(q(lambda p:U(.03,bx(p,(0,0,-.03),(.240,.175,.085),.045),bx(p,(0,-.12,-.13),(.085,.055,.11),.03)),(-.29,-.23,-.29),(.29,.23,.10),.0095,['hips'],st,1.2))
+    for s in(-1,1):
+        P.append(q(lambda p,s=s:np.maximum(cone(p,(s*.20,.30,H*.90),(s*.27,.38,H*1.42),.062,.052),-cone(p,(s*.262,.37,H*1.36),(s*.29,.40,H*1.55),.036,.036)),(s*.235-.16,.20,H*.80),(s*.235+.16,.50,H*1.50),.0085,['chest'],dk,1.1))
+        for j,(x,y,z,dx,dz) in enumerate(((.30,-.10,1.02,.05,.20),(.40,.03,.99,.10,.21),(.47,.15,.93,.16,.17))):P.append(q(lambda p,s=s,x=x,y=y,z=z,dx=dx,dz=dz:cone(p,(s*x,y,H*z),(s*(x+dx),y-.02,H*z+dz),.052,.004),(s*(x+dx/2)-.14,y-.09,H*z-.07),(s*(x+dx/2)+.14,y+.07,H*z+dz+.03),.0075,['chest'],('E8E0F0','8A80AC'),1.1))
+    O=A(0,-.150,-.020)   # the head hangs forward, low between the shoulders
+    m=lambda f:(lambda p:f(p-O));hb=lambda p:U(.018,bx(p,(0,0,.130),(.098,.105,.070),.040),bx(p,(0,-.030,.045),(.088,.095,.050),.030));mo=lambda p:bx(p,(0,-.120,.036),(.070,.060,.030),.010)
+    ey=lambda p:np.minimum(*[bx(np.stack([(p[:,0]-s*.046)*.94+s*(p[:,2]-.118)*.34,p[:,1]+.112,(p[:,2]-.118)*.94-s*(p[:,0]-s*.046)*.34],1),(0,0,0),(.034,.040,.0135),.005) for s in(-1,1)])
+    hd=[q(m(lambda p:np.maximum(np.maximum(hb(p),-mo(p)),-ey(p))),(-.14,-.32,-.05),(.14,.0,.23),.0052,['head'],ir,1.2),q(m(lambda p:np.minimum(bx(p,(0,-.078,.036),(.072,.012,.032),.004),bx(p,(0,-.084,.118),(.088,.010,.036),.004))),(-.12,-.27,-.04),(.12,-.20,.16),.0045,['head'],fi,.4)]
+    hd+=[q(m(lambda p:np.minimum.reduce([cone(p,(x,-.122,.068 if u else .004),(x,-.128,.030 if u else .040),.0120,.0025) for u in(0,1) for x in np.linspace(-.054+.009*u,.054-.009*u,6-u)])),(-.09,-.31,-.05),(.09,-.24,.07),.0036,['head'],('F2ECF8','9A90B8'),.7),q(m(lambda p:np.maximum(U(.012,bx(p,(0,-.088,.158),(.092,.042,.016),.012),bx(p,(0,-.105,.120),(.013,.030,.040),.010)),-9)),(-.13,-.32,.03),(.13,-.13,.19),.0050,['head'],rd,1.)]
+    for s in(-1,1):hd.append(q(m(lambda p,s=s:np.minimum(cone(p,(s*.085,.02,.165),(s*.165,.02,.205),.030,.024),cone(p,(s*.165,.02,.205),(s*.200,-.03,.310),.024,.003))),(s*.14-.12,-.24,.09),(s*.14+.12,-.05,.34),.0052,['head'],('E8E0F0','8A80AC'),1.1))
+    Lu,T=b['Lu'],b['Lu']+b['Ll'];ar=[q(lambda p:np.maximum(U(.02,elp(p,(.04,0,.02),(.235,.230,.215)),elp(p,(.10,0,.02),(.18,.20,.18))),-(p[:,2]+.13)),(-.22,-.26,-.16),(.31,.26,.27),.0100,['ua'],ir,1.3,[([((.04+.02*j,0,0),(0,-np.cos(a),np.sin(a))) for a in np.linspace(-.5,1.3,7)],1.) for j in(-4,5)]),
+     q(lambda p:np.hypot(p[:,1],p[:,2])-.105-.012*np.cos(p[:,0]*62)+np.maximum(0,np.abs(p[:,0]-Lu*.55)-Lu*.42)*3,(.0,-.15,-.15),(Lu+.07,.15,.15),.0095,['ua'],dk,1.),q(lambda p:np.maximum(np.hypot(p[:,0]-Lu,p[:,1])-.125,np.abs(p[:,2])-.120),(Lu-.15,-.15,-.15),(Lu+.15,.15,.15),.0090,['fa'],st,1.2),
+     q(lambda p:U(.02,cone(p,(Lu+.16,0,0),(T-.10,0,0),.150,.215),np.maximum(np.hypot(p[:,1],p[:,2])-.240,np.abs(p[:,0]-(T-.09))-.040)),(Lu-.02,-.27,-.27),(T+.10,.27,.27),.0110,['fa'],ir,1.3,[([((T-.24,0,0),(0,-np.cos(a),np.sin(a))) for a in np.linspace(-1.2,1.2,7)],.9)]),
+     q(lambda p:np.maximum(np.hypot(p[:,1],p[:,2])-.225,np.abs(p[:,0]-(T-.155))-.014),(T-.20,-.25,-.25),(T-.12,.25,.25),.0085,['fa'],fr,.8)]
+    fist=lambda p:np.maximum(U(.016,bx(p,(T+.13,0,0),(.150,.165,.185),.060),bx(p,(T+.17,-.150,.05),(.080,.055,.110),.035)),-np.minimum.reduce([np.maximum(np.abs(p[:,2]-z)-.006,.215-(p[:,0]-T)) for z in(-.085,0,.085)]))
+    ar.append(q(fist,(T-.05,-.26,-.22),(T+.32,.20,.22),.0090,['fa'],st,1.3,[([((T+x,0,z),(0,-1,0)) for x in(.10,.17,.24)],1.1) for z in(-.085,0,.085)]));ar.append(q(lambda p:np.minimum.reduce([cone(p,(T+.265,.02,z),(T+.355,.02,z),.036,.006) for z in(-.128,-.043,.043,.128)]),(T+.20,-.06,-.19),(T+.38,.10,.19),.0070,['fa'],('E8E0F0','8A80AC'),1.))
+    lt,LT=b['Lt'],b['Lt']+b['Ls'];lg=[q(lambda p:np.hypot(p[:,1],p[:,2])-.120-.012*np.cos(p[:,0]*62)+np.maximum(0,np.abs(p[:,0]-lt*.5)-lt*.45)*3,(-.02,-.17,-.17),(lt+.06,.17,.17),.0100,['th'],dk,1.),q(lambda p:np.maximum(np.hypot(p[:,0]-lt,p[:,1])-.135,np.abs(p[:,2])-.130),(lt-.16,-.16,-.16),(lt+.16,.16,.16),.0090,['sh'],rd,1.2),q(lambda p:U(.03,cone(p,(lt+.14,0,0),(LT-.05,0,0),.125,.175)),(lt+.0,-.21,-.21),(LT+.12,.21,.21),.0100,['sh'],ir,1.3,[([((lt+.24,0,0),(0,-np.cos(a),np.sin(a))) for a in np.linspace(-1.2,1.2,7)],.9)])]
+    b.update(q=D(sk=st,hr=dk),sk=st,body=P,arm=[ar,ar],leg=[lg,lg],foot=shoe(2.5,[st,dk],1.2),head=hd,hs=st,name='goliath',line=1.3);return b
+
+# ---------------------------------------------------------------- the hits show on his body: ink soaks in, climbs, and he gets bigger
+VEINS=[[(.30,8),(.24,30),(.17,18),(.10,40),(.03,24)],[(.36,-30),(.28,-46),(.20,-30),(.12,-52),(.05,-36)],[(.24,30),(.20,58),(.14,74)],[(.40,22),(.34,10),(.30,8)],[(.17,18),(.13,-4),(.08,-14)]]
+def veined(b,s_,sk,sh,stage):
+    f=armf(b);g=lambda t,a:((t,0,0),(0,-np.cos(np.radians(a)),np.sin(np.radians(a))));P=armpart(b,sk,1.5,0);n=[0,0,1,2,4][stage]
+    if n:
+        w=[0,0,1.4,1.9,2.4][stage];X=Part(f,(-.09,-.11,-.11),(b['Lu']+b['Ll']+.03,.11,.11),.02,['ua','fa'],sk,1.5,[([g(t+.012*s_,a) for t,a in v],w*(1 if i<2 else .7)) for i,v in enumerate(VEINS[:n])],w=two(0,b['Lu'],.034));P.L=P.L+X.L
+    e=.138 if b['m']<2 else .118;sf=lambda p:np.maximum(np.maximum(f(p)-.0085-.003*np.clip((p[:,0]-e+.05)/.05,0,1),p[:,0]-e),-(p[:,0]+.045)*.0-1.)
+    return [P,Part(sf,(-.13,-.17,-.17),(e+.015,.17,.17),.0065,['ua','fa'],sh,1.5,[([g(e-.012,a) for a in np.linspace(-80,80,7)],.6)],w=two(0,b['Lu'],.034))]
+def headveins(c,v,flow=0):   # head circle radius 1, y down
+    from rig import taper
+    if not flow:return
+    r=np.random.default_rng(5);c.save();c.clipPath(ell(0,0,.985,.985),skia.ClipOp.kIntersect,True)
+    if flow:   # this hit, on its way: from the cheek, down the jaw and into the neck
+        q=resamp(np.array([(-.60,.30),(-.70,.46),(-.52,.60),(-.44,.76),(-.22,.84),(-.12,1.02)]),34);sp=[(-.60+(.20 if i%2 else .30)*math.cos(i*.5236),.26+(.15 if i%2 else .25)*math.sin(i*.5236)) for i in range(12)];c.drawPath(spline(sp,True,.5),fillp('241D38'));c.drawPath(taper(q,[.150,.110,.100,.130]),fillp('241D38'))
+        for i,(x,y) in enumerate(((-.90,.30),(-.30,.50),(-.62,.86))):c.drawPath(taper(np.array([q[5+9*i],(x,y)]),[.060,.006]),fillp('241D38'))
+        c.drawPath(spline(q,False),strk('8E6AFF',.060));c.drawPath(spline(q,False),strk('E6DCFF',.026))
+    c.restore()
+
+# ---------------------------------------------------------------- faces in the corridor
+PEOPLE.update(
+ amal=D(sk='tan',hr=('4AA8B8','236A86'),hair='hijab',b=D(m=.90,H=.47,sw=.166,hw=.136,neck=.062,Lu=.27,Ll=.25,Lt=.43,Ls=.41,hdk=1.03),nr=.034,q=D(long=1.0,jaw=.90,chin=.80,nose=.90,es=1.14,iris='5A3A22',iris2='B07A3A',lash=1,lip='B8506A',brow='3A2430',bw=.95),top=('B89AE0','6E50A0'),chest='cardi',c=D(c3='F6F2FF',c4='F2C14E'),tr=('3A3A62','1C1C3E'),shoe=[('F6F2FF','A69EC4'),('4AA8B8','236A86')]),
+ omari=D(sk='deep',hr=('2A2030','120C1A'),hair='curls',b=D(m=1.30,H=.50,sw=.212,hw=.166,belly=.085,neck=.045,Lu=.28,Ll=.255,Lt=.41,Ls=.40,hk=1.08,hdk=1.08),nr=.052,q=D(long=.96,jaw=1.06,chin=1.0,nose=1.05,fat=.9,cheek=1,es=1.04,iris='4A2C1C',iris2='9A6A3A',bw=1.2,phones=('F2C14E','A8702A')),top=('3E9AD0','1E5A92'),chest='tee',c=D(c3='F6F2FF'),tr=('6A5A4A','3A2E30'),shoe=[('E2364C','8A1F40'),('F6F2FF','A69EC4')]),
+ kit=D(sk='pale',hr=('6AD85A','2E8A4E'),hair='hawk',b=D(m=.86,H=.485,sw=.168,hw=.116,neck=.066,Lu=.285,Ll=.265,Lt=.46,Ls=.445,hdk=1.02),nr=.034,q=D(long=1.04,jaw=.92,chin=.90,nose=1.0,es=1.08,iris='6A6A8A',iris2='C8C8E8',bw=.9,lash=1,nring=1,tilt=1.5,brow='2A2036',lip='4A2A5A',bag=.7),top=('2A2440','100C1E'),chest='biker',c=D(c3='E2364C',c4='443A60'),tr=('B82E44','6A1632'),shoe=[('1E1A30','0C0816'),('8A94B0','4A5080')]),
+ priya=D(sk='brown',hr=('241C2E','0E0A16'),hair='braid',b=D(m=.88,H=.465,sw=.160,hw=.132,neck=.064,Lu=.265,Ll=.245,Lt=.42,Ls=.405,hdk=1.04),nr=.033,q=D(long=1.0,jaw=.88,chin=.80,nose=.92,es=1.16,iris='4A2C1C',iris2='A06A34',lash=1,lip='A8405A',brow='241C2E',bw=.95,hoop=('F2C14E','A8702A')),top=('F07A4A','A8403E'),chest='hoodie',c=D(c3='4AA8B8',c4='D8603A'),hood=('D8603A','8A3038'),tr=('4A6AA8','243A72'),shoe=[('F6F2FF','A69EC4'),('F07A4A','A8403E')]),
+ sven=D(sk='pale',hr=('E8D8A0','A88E5A'),hair='slick',b=D(m=.92,H=.58,sw=.186,hw=.122,neck=.074,Lu=.34,Ll=.315,Lt=.56,Ls=.54,hdk=1.02),nr=.038,q=D(long=1.12,jaw=.96,chin=1.0,nose=.95,es=.96,iris='3E8AB0',iris2='A8E0F4',bw=1.0,gl=('2C2240','17112A'),brow='A88E5A'),top=('F6F2FF','A8A0C8'),chest='zip',c=D(c3='E2364C'),tr=('2E3866','161C40'),shoe=[('3E8F8A','205458'),('F6F2FF','A69EC4')]),
+ lulu=D(sk='peach',hr=('F08AC0','A84A8E'),hair='puffs',b=D(m=.84,H=.42,sw=.150,hw=.122,neck=.054,Lu=.24,Ll=.22,Lt=.37,Ls=.355,hdk=1.08),nr=.032,q=D(long=.94,jaw=.90,chin=.76,nose=.66,cheek=1,es=1.22,iris='3E9A78',iris2='9ADCA8',lash=1,rosy=.5,tie=('5AC8E8','2A7AA8'),lip='D8507A',bw=.85),top=('F6E9D2','B8A0A8'),chest='dung',c=D(c3='5AC8E8',c4='8A5AB0'),tr=('8A5AB0','523074'),shoe=[('F2C14E','A8702A'),('F6F2FF','A69EC4')],sm=1),
+ jay=D(sk='brown',hr=('2E2230','160F1C'),hair='locs',b=D(m=1.12,H=.53,sw=.210,hw=.136,neck=.056,Lu=.305,Ll=.28,Lt=.48,Ls=.46,hk=1.08,hdk=1.03),nr=.046,q=D(long=1.04,jaw=1.04,chin=1.02,nose=.98,es=1.0,iris='5A3A22',iris2='B07A3A',bw=1.2),top=('2E8FA6','164E68'),slv=('F6F0E4','B4A8C4'),tg=.017,chest='number',c=D(c3='F6F0E4',c4='F2C14E'),tr=('5A5478','2E2A4C'),shoe=[('F6F2FF','A69EC4'),('2E8FA6','164E68')]))

@@ -90,3 +90,9 @@ A film the user sent as a model for the story, not the look. In our own words:
 Same shape, our own events. Dodgeball cracks Inky's head and it heals → chilli → falls through lake ice and breathes water → cousin Sami: "Too easy! Can I do it too?" → live-stream fame → Kiln's fire, lightning → Dr Hale spots the price: heat, cold, then fear are gone → Sami hugs him and he feels nothing → Sami copies him and walks on the ice → Inky pulls him out and is terrified for the first time; his body tries to delete that too and he refuses → "Too easy" → last line: "Your body can forget every pain in the world. You're keeping this one."
 
 Code: `film_scene.py` (engine; args W H SPP SHOT OUT THREADS), `filmacts.py` (acting for each shot), `filmshots.py` (shot list cut to the voice), `film_post.py` (in-between camera frames, impact frame, live overlay, words), `film_sound.py` (effects, score, voice). Draws 12 pictures a second and slides the camera on the frames between.
+
+## Rules the user set (hits film)
+- Facts are never shown on a screen or counter: a white chalk drawing forms from dust in the air beside Inky (`chalk()` in `schoolframes.py`).
+- Power is shown on his body: hits turn to ink and run down into him, and he gets stronger (`stage=1..4`). The drop on his head never changes size.
+- Long stories travel: many different places, not one set. Busy backgrounds with lots of different people.
+- Sets added: `h_wide h_lock h_low` hallway, `h_gym`, `y_site`, `n_aren`.

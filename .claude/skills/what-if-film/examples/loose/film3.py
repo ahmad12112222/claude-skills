@@ -4,8 +4,8 @@ from actor import *;from props import *
 import cv2
 OUT,SC,STEP=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]);W,H=int(1920*SC),int(1080*SC);FPS=30;os.makedirs(OUT,exist_ok=True);G=GL(W,H,1.5 if SC>=.9 else 2.)
 import timing as TM
-LUP={'y':(-.55,-.75,.70),'n':(-.7,-.62,.55),'d':(-.30,-.62,.66)}
-TI={'y':((1.,.99,.97),(1.,1.,1.)),'n':((.93,.90,1.06),(.74,.70,1.12)),'d':((1.,.985,.96),(1.,1.,1.))}
+LUP={'y':(-.55,-.75,.70),'n':(-.7,-.62,.55),'d':(-.30,-.62,.66),'h':(-.80,-.42,.55)}
+TI={'y':((1.,.99,.97),(1.,1.,1.)),'n':((.93,.90,1.06),(.74,.70,1.12)),'d':((1.,.985,.96),(1.,1.,1.)),'h':((1.,.985,.95),(.97,.95,1.03))}
 class Set:
     C={}
     def __init__(s,n):
@@ -45,7 +45,7 @@ class Shot:
             rf=wp(S.r).clip(0,1)
             if figs:
                 q=G.draw(figs,e,tg,l,flip=True,ndc=N,lw=.7,**kw);a=q[...,3:]/255.;rf=rf*(1-a)+q[...,:3]/255.
-            yy,xx=np.mgrid[:H,:W].astype(np.float32);k=np.clip((yy/H-.45)*2,0,1);rf=cv2.remap(rf.astype(np.float32),xx+(np.sin(yy/SC*.115+t*5.2)*3.2+np.sin(yy/SC*.043-t*3.1+xx/SC*.012)*4.2)*k*SC,yy+np.sin(xx/SC*.03+t*4)*1.5*SC,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+            yy,xx=np.mgrid[:H,:W].astype(np.float32);k=np.clip((yy/H-.45)*2,0,1)*(S.m=='n');rf=cv2.remap(rf.astype(np.float32),xx+(np.sin(yy/SC*.115+t*5.2)*3.2+np.sin(yy/SC*.043-t*3.1+xx/SC*.012)*4.2)*k*SC,yy+np.sin(xx/SC*.03+t*4)*1.5*SC*(S.m=='n'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
         if s.pre:im=s.pre(im,t,s)
         occ=None
         if figs:
