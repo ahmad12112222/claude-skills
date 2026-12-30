@@ -95,4 +95,4 @@ Code: `film_scene.py` (engine; args W H SPP SHOT OUT THREADS), `filmacts.py` (ac
 - Facts are never shown on a screen or counter: a white chalk drawing forms from dust in the air beside Inky (`chalk()` in `schoolframes.py`).
 - Power is shown on his body: hits turn to ink and run down into him, and he gets stronger (`stage=1..4`). The drop on his head never changes size.
 - Long stories travel: many different places, not one set. Busy backgrounds with lots of different people.
-- Sets added: `h_wide h_lock h_low` hallway, `h_gym`, `y_site`, `n_aren`.
+- Sets added: `h_wide h_lock h_low` hallway, `h_gym`, `y_site`, `n_aren`, `y_mount` avalanche, `n_mark` night market, `n_train` freight yard, `h_flat`, `n_under` below the stadium, `d_roof`.

@@ -305,7 +305,127 @@ def arena():   # the big night: ring under hard lights, stands packed to the roo
     for y in(3.,9.2):box(C_('2A2448'),(-9,y,10.2),(9,y+.3,10.6));[cyl(C_('FFF6D8',95.),(x,y+.15,9.98),.46,.10,2,20) for x in np.arange(-7.5,8,2.5)]
     box(C_('1E1838'),(-3.6,14.3,8.2),(3.6,14.7,11.2));quad(('s_aren','FFFFFF',2.4,1),[(-3.4,14.28,9.0),(3.4,14.28,9.0),(3.4,14.28,10.3),(-3.4,14.28,10.3)])
     for x,c in((-8.6,'E2364C'),(8.6,'3E6AB8')):box(C_(c,1.5),(x-.12,13.9,1),(x+.12,14.1,9))
-CAM=dict( h_gym=((-.6,-4.6,1.55),(.1,8,1.75),27,gym),y_site=((-.6,-4.6,1.25),(.8,14,5.0),24,site),n_aren=((-.9,-1.9,1.85),(.35,14,3.9),23,arena),h_wide=((.25,-4.4,1.42),(-.10,12,1.50),25,hallway),h_lock=((-1.75,.15,1.42),(2.3,4.0,1.42),29,hallway),h_low=((-1.0,-3.4,.50),(.55,8,1.95),25,hallway),h_back=((.7,9.0,1.5),(-.2,-6,1.45),32,hallway),y_kit=((.0,-3.1,1.72),(.0,4,1.55),29,kitchen),y_door=((-.25,-3.3,1.5),(.05,4,1.62),33,frontdoor),   # where, looking at, lens, set, clock
+def field2(key,x0,x1,y0,y1,nx,ny,f,sc=6.):
+    X,Y=np.meshgrid(np.linspace(x0,x1,nx),np.linspace(y0,y1,ny));Z=f(X,Y);i=np.arange(nx*ny).reshape(ny,nx);F=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4);add(key,np.stack([X,Y,Z],-1).reshape(-1,3),F,np.stack([X/sc,Y/sc],-1).reshape(-1,2))
+def ridge(X,Y,seed,k):   # sharp folded rock
+    r=np.random.default_rng(seed);z=0
+    for o in range(5):
+        a=r.uniform(0,3.14);f=k*1.9**o;u=(X*math.cos(a)+Y*math.sin(a))*f+r.uniform(0,9);v=(-X*math.sin(a)+Y*math.cos(a))*f*.8+r.uniform(0,9);z=z+(1-np.abs(np.sin(u+1.3*np.sin(v))))*.55**o
+    return z
+def mountain():   # snow ledge, rock teeth behind, a wave of snow coming down
+    G0=lambda X,Y:-.02+.10*np.sin(X*.7)*np.sin(Y*.5)+.05*np.sin(X*1.9+Y)-np.clip(np.abs(X)-5,0,99)*.35;field2(C_('F2F6FF'),-26,26,-7,9,150,60,G0)
+    def M(X,Y):
+        h=0
+        for cx,cy,H_,w in((-15,46,27,15),(3,56,40,20),(24,48,30,15),(-34,60,34,18),(44,62,36,19)):h=np.maximum(h,H_*np.clip(1-np.hypot(X-cx,(Y-cy)*.9)/w,0,1)**.92)
+        return h*(.70+.24*ridge(X,Y,3,.16))-3.5+np.clip(Y-10,0,30)*.16
+    X0,X1,Y0,Y1,nx,ny=-60,70,9,84,330,190;X,Y=np.meshgrid(np.linspace(X0,X1,nx),np.linspace(Y0,Y1,ny));Z=M(X,Y);i=np.arange(nx*ny).reshape(ny,nx);F=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4);V=np.stack([X,Y,Z],-1).reshape(-1,3);q=V[F];n=np.cross(q[:,1]-q[:,0],q[:,3]-q[:,0]);n/=np.linalg.norm(n,axis=1)[:,None];rk=(n[:,2]<.40)
+    for key,m in((C_('6E78A8'),rk),(C_('F4F8FF'),~rk)):
+        f=F[m];u,inv=np.unique(f,return_inverse=True);add(key,V[u],inv.reshape(-1,4),np.zeros((len(u),2)),nid=5)
+    r=np.random.default_rng(8)
+    from skimage.measure import marching_cubes   # the avalanche: one boiling wall of snow, not separate balls
+    S=[]
+    for j in range(230):
+        a=r.random()**.9;y=12.5+a*24;x=4.2+a*4.5+r.normal()*(6.4-3.4*a);S.append((x,y,-1.2+a*15+r.uniform(0,3.4)*(1.2-a),(2.3-1.1*a)*r.uniform(.6,1.)))
+    big=list(S)
+    for x,y,z,q in big:
+        for _ in range(6):d=r.normal(size=3);d[1]=-abs(d[1]);d/=np.linalg.norm(d);S.append((x+d[0]*q*.86,y+d[1]*q*.86,z+d[2]*q*.86,q*r.uniform(.26,.44)))
+    h=.17;lo=np.array([-13,8.,-2.5]);n=np.array([200,185,130]);F3=np.full(n,9.,np.float32)
+    for x,y,z,q in S:
+        c=(np.array([x,y,z])-lo)/h;R_=int(q/h)+4;a0=np.maximum((c-R_).astype(int),0);a1=np.minimum((c+R_+1).astype(int),n)
+        if (a1<=a0).any():continue
+        g=np.meshgrid(*[np.arange(a0[k],a1[k])*h+lo[k] for k in range(3)],indexing='ij');d=np.sqrt((g[0]-x)**2+(g[1]-y)**2+(g[2]-z)**2)-q;sl=tuple(slice(a0[k],a1[k]) for k in range(3));o=F3[sl];m=np.clip(.5+.5*(o-d)/.10,0,1);F3[sl]=o*(1-m)+d*m-.10*m*(1-m)
+    v,f,_,_=marching_cubes(F3,0.,spacing=(h,)*3);v=v+lo;f3=np.concatenate([f,f[:,2:]],1);add(C_('FFFFFF'),v,f3,np.zeros((len(v),2)),nid=6)
+    for j in range(60):x,y,z=r.uniform(-7,15),r.uniform(8,13),r.uniform(1.0,9);q=r.uniform(.05,.20);box(C_('FFFFFF'),(x,y,z),(x+q,y+q,z+q*.8))
+    for x,y,s_ in((-4.6,4.,1.),(-6.1,6.4,1.3),(6.2,6.,1.1)):
+        cyl(C_('6A4A44'),(x,y,-.2),.10*s_,1.0*s_,2,8);[(cyl(C_('2E6A6A'),(x,y,.35*s_+k*.52*s_),(.80-.19*k)*s_,.80*s_,2,12,.04),cyl(C_('FFFFFF'),(x,y,.72*s_+k*.52*s_),(.46-.11*k)*s_,.44*s_,2,12,.02)) for k in range(4)]
+    cyl(C_('8A5236'),(-2.6,3.0,0),.055,1.5,2,8);box(('wood','D8A878',0,1.2),(-3.15,2.93,1.0),(-2.0,2.99,1.38));quad(('m_warn','FFFFFF',0,1),[(-3.1,2.92,1.03),(-2.05,2.92,1.03),(-2.05,2.92,1.35),(-3.1,2.92,1.35)])
+def market():   # food stalls under paper lanterns
+    relief(('cobble','FFFFFF',0,2.6),(-7,-7,0),(1,0,0),(0,1,0),(0,0,1),14,42,.035,.06);r=np.random.default_rng(12)
+    for sd in(-1,1):
+        for i in range(8):
+            y=-2.6+i*3.5+(.9 if sd>0 else 0);x=sd*2.35;xo=sd*4.6;c1=['E2364C','2E8FA6','F0963C','8A5AB0','3E9A6A','D84A8A'][(i*2+(sd>0))%6]
+            box(('wood','C08858',0,1.6),(x,y,0),(x+sd*.55,y+2.9,.98));box(C_('E8C89A'),(x-sd*.06,y-.04,.98),(x+sd*.62,y+2.94,1.05));[box(C_('8A5236'),(x+sd*a,y+b,0),(x+sd*(a+.08),y+b+.08,2.55)) for a in(0,2.1) for b in(0,2.82)]
+            for k in range(8):   # striped awning
+                a=y-.15+k*.40;cc=c1 if k%2 else 'F6F0E4';quad(C_(cc),[(x-sd*.60,a,2.18),(x-sd*.60,a+.40,2.18),(xo,a+.40,2.95),(xo,a,2.95)]);quad(C_(cc),[(x-sd*.60,a,2.0),(x-sd*.60,a+.40,2.0),(x-sd*.60,a+.40,2.2),(x-sd*.60,a,2.2)])
+            box(C_('FFD08A',1.5),(xo-sd*.06,y,1.0),(xo,y+2.9,2.9));k=(i*2+(sd>0))%6;q=[(x-sd*.62,y+(.35 if sd>0 else 2.55),2.30),(x-sd*.62,y+(2.55 if sd>0 else .35),2.30),(x-sd*.62,y+(2.55 if sd>0 else .35),2.84),(x-sd*.62,y+(.35 if sd>0 else 2.55),2.84)];quad((f'm_s{k}','FFFFFF',2.1,1),[q[1],q[0],q[3],q[2]])
+            sph(C_('FFF2C0',9.),(x+sd*.7,y+1.45,2.12),.10,10)
+            for j in range(5):   # pots, bowls, piles of food
+                a=y+.30+j*.55;u=(i+j)%4;xx=x+sd*.28
+                if u==0:cyl(C_('8A94B0'),(xx,a,1.05),.20,.26,2,18);cyl(C_('F6E2B8'),(xx,a,1.31),.185,.01,2,18)
+                elif u==1:cyl(C_('F6F2FF'),(xx,a,1.05),.10,.09,2,16,.17);sph(C_('F2C14E'),(xx,a,1.14),.13,10,(1,1,.5))
+                elif u==2:[sph(C_(['E2604A','F0963C','7ABA5E'][(i+m)%3]),(xx+.09*math.cos(m*2.1),a+.09*math.sin(m*2.1),1.12+.09*(m//3)),.085,8) for m in range(5)]
+                else:cyl(C_('C8925A'),(xx,a,1.05),.19,.16,2,20);cyl(C_('C8925A'),(xx,a,1.22),.19,.14,2,20)
+            [cyl(C_(['E2364C','2E8FA6'][j%2]),(x-sd*.75,y+.7+j*1.2,0),.16,.50,2,14,.18) for j in range(2)]
+        for i in range(9):h=r.uniform(6,11);y=-4+i*4.6;box(('brick','FFFFFF',0,2.8),(sd*4.7,y,0),(sd*9,y+4.5,h));[quad((f'win{(i+j)%8}','FFFFFF' if (i+j)%8<4 else '6A78B0',2.2 if (i+j)%8<4 else 0,1),[(sd*4.66,y+.6+j*1.5+(1.0 if sd<0 else 0),z),(sd*4.66,y+.6+j*1.5+(0 if sd<0 else 1.),z),(sd*4.66,y+.6+j*1.5+(0 if sd<0 else 1.),z+1.4),(sd*4.66,y+.6+j*1.5+(1. if sd<0 else 0),z+1.4)]) for j in range(3) for z in np.arange(3.3,h-1.5,2.3)]
+    for i in range(9):
+        y=-1.6+i*2.9;wire(C_('2A2440'),(-4.6,y,4.4),(4.6,y+.7,4.4),.55,.012,20)
+        for j in range(6):k=(j+.5)/6;p=np.array([-4.6+9.2*k,y+.7*k,4.4-.55*4*k*(1-k)-.30]);c=['FF5A4A','FFB04A','FF7A8A'][(i+j)%3];sph(C_(c,2.6),p,.20,12,(1,1,.92));[cyl(C_('3A2036'),(p[0],p[1],p[2]+q),.085,.04,2,10) for q in(.165,-.205)]
+    towers(70,18,13)
+def trains():   # freight yard at night, one great red engine nose-on
+    relief(('slab','8A86A8',0,1.6),(-14,-7,0),(1,0,0),(0,1,0),(0,0,1),28,50,.05,.06);r=np.random.default_rng(4)
+    for cx in(-5.2,0.,5.2):
+        [box(('wood','A88A78',0,1.2),(cx-1.25,y,.0),(cx+1.25,y+.26,.09)) for y in np.arange(-6,40,.62)];[(box(C_('B8C0D8'),(cx+a-.045,-6,.09),(cx+a+.045,42,.24)),box(C_('7A5A5A'),(cx+a-.09,-6,.09),(cx+a+.09,42,.12))) for a in(-.72,.72)]
+    y=8.2;rd,cr='C8283E','F2D49A'   # engine
+    box(C_(rd),(-1.55,y,1.05),(1.55,y+13,3.3));box(C_(cr),(-1.57,y-.02,1.95),(1.57,y+13.02,2.30));box(C_(rd),(-1.40,y+1.3,3.3),(1.40,y+4.6,4.35));box(C_('3A3458'),(-1.65,y-.25,.55),(1.65,y+13,1.05));box(C_('8A94B0'),(-1.0,y-.55,.62),(1.0,y-.2,.92));[cyl(C_('3A3458'),(x,y-.75,.78),.16,.5,1,14) for x in(-.95,.95)]
+    [quad(C_('FFE6A8',2.2),[(x-.5,y+1.28,3.45),(x+.5,y+1.28,3.45),(x+.5,y+1.28,4.1),(x-.5,y+1.28,4.1)]) for x in(-.66,.66)];quad(('m_loco','FFFFFF',0,1),[(-1.2,y-.03,2.42),(1.2,y-.03,2.42),(1.2,y-.03,2.98),(-1.2,y-.03,2.98)])
+    [cyl(C_('FFF6D8',14.),(x,y-.10,1.52),.20,.09,1,22) for x in(-1.05,1.05)];cyl(C_('FFF6D8',14.),(0,y+1.18,4.55),.20,.10,1,20);[box(C_('E8ECF8'),(x,y-.2,1.05),(x+.05,y-.15,2.0)) for x in(-.55,-.20,.20,.50)];[cyl(C_('2A2440'),(x,y+1.6+k*2.0,.10),.0,.0) for x in() for k in()]
+    for k in range(5):[cyl(C_('4A4666'),(sx*.86-.08,y+1.0+k*2.6,.62),.40,.16,0,18) for sx in(-1,1)]
+    CC=['2E8FA6','F0963C','8A5AB0','3E9A6A','D8503E','4A6AB8']
+    for sd in(-1,1):
+        for i in range(6):
+            for z in range(1+(i+(sd>0))%2+1):
+                c=CC[(i*2+z+(sd>0))%6];x=sd*5.2;yy=5.+i*6.2;box(C_(c),(x-1.2,yy,.9+z*2.4),(x+1.2,yy+5.9,3.2+z*2.4));[box(C_(c),(x-1.24,yy+q,1.0+z*2.4),(x+1.24,yy+q+.10,3.1+z*2.4)) for q in np.arange(.3,5.8,.62)];[box(C_(c),(x+q,yy-.05,1.0+z*2.4),(x+q+.10,yy,3.1+z*2.4)) for q in np.arange(-1.05,1.1,.40)]
+            box(C_('3A3458'),(sd*5.2-1.2,5.+i*6.2,.45),(sd*5.2+1.2,10.9+i*6.2,.9))
+    for y0 in(6.2,20.):   # signal gantry
+        [box(C_('4A5080'),(x-.10,y0,0),(x+.10,y0+.2,6.2)) for x in(-7.6,7.6)];box(C_('4A5080'),(-7.7,y0,5.9),(7.7,y0+.2,6.2));[(box(C_('1E1A34'),(x-.18,y0-.15,4.7),(x+.18,y0+.02,5.85)),cyl(C_('FF4A4A',9.),(x,y0-.20,5.55),.115,.06,1,14),cyl(C_('2E6A4A'),(x,y0-.20,5.0),.115,.06,1,14)) for x in(-5.2,0.,5.2)]
+    for x,yy in((-7.9,1.5),(7.9,3.),(-8,14),(8,17)):cyl(C_('4A5080'),(x,yy,0),.09,8.4,2,10);box(C_('FFF2D0',30.),(x-.5,yy-.25,8.3),(x+.5,yy+.25,8.42))
+    towers(110,22,13)
+def flat():   # his place: small, sunny and slowly being destroyed
+    relief(('wood','D8A070',0,1.9),(-4,-5,0),(1,0,0),(0,1,0),(0,0,1),8,9,.04,.014);wl='E8B8A0';box(C_(wl),(1.75,4,0),(4,4.2,3.4));box(C_(wl),(-4,4,0),(-1.35,4.2,3.4));box(C_(wl),(-1.35,4,0),(1.75,4.2,.95));box(C_(wl),(-1.35,4,2.75),(1.75,4.2,3.4));box(C_('D89A88'),(3.9,-5,0),(4.1,4.2,3.4));W_='F6F0E4'
+    box(C_(W_),(-4,3.93,0),(3.9,4,.18));[box(C_(W_),(x,3.9,.95),(x+.10,4.1,2.75)) for x in(-1.40,.15,1.70)];box(C_(W_),(-1.55,3.78,.86),(1.95,4.1,.96));box(C_(W_),(-1.45,3.9,2.72),(1.85,4.1,2.84));[box(C_('F2C14E'),(x+j*.11,3.80+.04*(j%2),.55),(x+j*.11+.10,3.86+.04*(j%2),2.98)) for x in(-1.95,1.85) for j in range(5)]
+    for i in range(9):   # town outside
+        x=-14+i*3.4;h=2.5+(i*37%5)*1.1;box(C_(['C8A0B8','A8A0D0','D8B0A8'][i%3]),(x,18,-6),(x+3.1,20,h));[quad(C_('FFF0C0'),[(x+.5+j*.9,17.9,z),(x+1.0+j*.9,17.9,z),(x+1.0+j*.9,17.9,z+.6),(x+.5+j*.9,17.9,z+.6)]) for j in range(3) for z in np.arange(-3,h-1,1.2)]
+    # the bed, folded in the middle
+    for s_,x in((1,-3.7),(-1,-1.75)):
+        a=.33*s_;f=lambda u,z:(x+(u if s_>0 else -u)*math.cos(.33),0,z+(.62-u*math.sin(.33)))
+        for y0,y1,z0,z1,c in((1.6,3.7,-.12,.0,'8A5236'),(1.65,3.65,.0,.22,'F6F2FF'),(1.62,3.1,.20,.28,'4A6AB8')):
+            p=[f(0,z0),f(1.0,z0),f(1.0,z1),f(0,z1)];A_=[(q[0],y0,q[2]) for q in p];B_=[(q[0],y1,q[2]) for q in p];n=NID[0]+500+len(G);[quad(C_(c),k,nid=n) for k in(A_,B_[::-1],[A_[3],A_[2],B_[2],B_[3]],[A_[0],B_[0],B_[3],A_[3]],[A_[1],A_[2],B_[2],B_[1]])]
+    box(C_('8A5236'),(-3.8,3.7,0),(-1.65,3.82,1.05));sph(C_('F6F2FF'),(-3.2,3.35,.78),.30,14,(1.2,.8,.45))
+    box(C_('8A5A3A'),(2.35,3.3,0),(3.8,3.95,.95));box(('wood','C08858',0,1.3),(2.3,3.25,.95),(3.85,3.98,1.02));[box(C_('6E4428'),(x,3.28,z),(x+.62,3.31,z+.36)) for x in(2.44,3.12) for z in(.10,.52)];cyl(C_('E2604A'),(2.7,3.6,1.02),.13,.24,2,18);cyl(C_('F6F2FF'),(3.3,3.55,1.02),.07,.13,2,16)
+    quad(('m_calm','FFFFFF',0,1),[(2.55,3.97,1.65),(3.45,3.97,1.65),(3.45,3.97,2.85),(2.55,3.97,2.85)])
+    for i in range(9):   # floor caved under his favourite spot
+        a=i*.698;r0,r1=.34,.62+.16*(i%2);w=.17;P=lambda r_,t:(1.05+r_*math.cos(t),1.75+r_*.9*math.sin(t));z=.012;quad(C_('5A3428'),[(*P(r0*.3,a),z),(*P(r1*.6,a+w),z),(*P(r1*1.35,a+.02),z),(*P(r1*.6,a-w),z)])
+    for x,y,a in((1.6,2.6,.4),(.4,2.4,1.9),(1.5,1.1,2.7)):   # a chair in pieces
+        u=np.array([math.cos(a),math.sin(a)]);[wire(C_('3E8F8A'),(x,y,.06+k*.05),(x+u[0]*.55+k*.1,y+u[1]*.55,.05+k*.12),0,.028,3) for k in range(2)]
+    cyl(C_('3E8F8A'),(1.05,2.45,.02),.25,.05,2,20);box(C_('FFE8C0',22.),(-1.3,4.35,2.9),(1.7,4.45,3.3));box(C_('FFE8C0',16.),(-4.7,-.6,.9),(-4.6,1.3,2.7));sph(C_('FFF2C0',30.),(-.2,1.2,2.60),.11,12);cyl(C_('2C2440'),(-.2,1.2,2.9),.010,.6);cyl(C_('E2604A'),(-.2,1.2,2.62),.28,.22,2,24,.07)
+    box(C_('F2ECE0'),(-4.2,-5,3.4),(4.1,4.2,3.5));box(C_('E0A890'),(-4.2,-5,0),(-4,-.6,3.4));box(C_('E0A890'),(-4.2,1.3,0),(-4,4.2,3.4));box(C_('E0A890'),(-4.2,-.6,0),(-4,1.3,.9));box(C_('E0A890'),(-4.2,-.6,2.7),(-4,1.3,3.4));[box(C_(W_),(-4.25,y,.9),(-3.95,y+.09,2.7)) for y in(-.62,.30,1.24)]
+def under():   # under the stadium: concrete ribs, pipes, chains, and a gate the size of a house
+    relief(('slab','9088B0',0,2.6),(-7,-7,0),(1,0,0),(0,1,0),(0,0,1),14,24,.05,.05);cc='7A74A0'
+    for sd in(-1,1):
+        box(('plaster',cc,0,3.6),(sd*6,-7,0),(sd*6.4,16,7.5))
+        for y in np.arange(-3,15,3.4):box(('plaster','8A84B0',0,3.),(sd*5.2,y,0),(sd*6,y+.9,7.0));box(('plaster','8A84B0',0,3.),(min(sd*6,0),y,6.3),(max(sd*6,0),y+.9,7.2))
+        for z,c in((4.3,'C8503A'),(4.75,'8A94B0'),(5.1,'3E8F8A')):cyl(C_(c),(sd*5.05,-6,z),.13,21,1,12);[cyl(C_(c),(sd*5.05,y,z),.18,.16,1,12) for y in np.arange(-3,14,2.3)]
+    box(C_('4A4470'),(-6,-7,7.3),(6,16,7.6));Y=12.
+    box(('plaster','8A84B0',0,3.),(-6,Y+1.4,0),(-3.5,Y+2,7.3));box(('plaster','8A84B0',0,3.),(3.5,Y+1.4,0),(6,Y+2,7.3));box(('plaster','8A84B0',0,3.),(-3.5,Y+1.4,6.0),(3.5,Y+2,7.3));box(C_('FF5A2A',1.3),(-3.5,Y+4.0,0),(3.5,Y+4.1,6.0))
+    [cyl(C_('3A3458'),(x,Y+1.5,0),.10,6.0,2,12) for x in np.arange(-3.0,3.1,.75) if abs(x-.375)>.6];wire(C_('3A3458'),(.0,Y+1.5,0),(-.25,Y+.8,3.0),.0,.09,4);wire(C_('3A3458'),(.75,Y+1.5,0),(1.25,Y+.6,2.8),.0,.09,4);[box(C_('3A3458'),(-3.4,Y+1.42,z),(3.4,Y+1.58,z+.14)) for z in(5.0,)]
+    quad(('m_warn','FFFFFF',1.0,1),[(-5.9,Y+1.36,2.6),(-3.9,Y+1.36,2.6),(-3.9,Y+1.36,3.35),(-5.9,Y+1.36,3.35)])
+    for x in(-3.2,3.2):[ (sph(C_('5A5684'),(x+.03*(k%2),Y-1.0,7.2-k*.20),.10,8,(1,.5,1.2) if k%2 else (.5,1,1.2))) for k in range(17)]
+    for sd in(-1,1):
+        for y in(0.4,7.2):box(C_('FF4A3A',7.),(sd*5.12,y+.25,3.2),(sd*5.2,y+.65,3.45));box(C_('2A2440'),(sd*5.08,y+.2,3.45),(sd*5.2,y+.7,3.52))
+    for y in(1.6,8.4):box(C_('FFF0D0',26.),(-.7,y,7.12),(.7,y+.3,7.22))
+    box(C_('C8503A'),(-4.6,5.4,0),(-3.1,6.4,1.25));[box(C_('8A3A2E'),(-4.5,5.36,z),(-3.2,5.40,z+.24)) for z in(.15,.52,.90)];cyl(C_('F0963C'),(3.9,4.6,0),.36,1.05,2,20);cyl(C_('F0963C'),(4.5,5.4,0),.36,1.05,2,20);[box(C_('8A94B0'),(-4.5+k*.4,5.5,1.25),(-4.2+k*.4,5.9,1.33+.1*k)) for k in range(3)]
+def rooftop():   # flat roof, water tank, washing, the whole town below
+    relief(('slab','C8A8C0',0,2.6),(-8,-7,0),(1,0,0),(0,1,0),(0,0,1),16,13.6,.05,.03);p=('brick','FFFFFF',0,2.1);box(p,(-8,6.4,0),(8,6.75,.95));box(C_('F4ECE4'),(-8.1,6.32,.95),(8.1,6.85,1.08));box(p,(-8.3,-7,0),(-8,6.75,.95));box(p,(8,-7,0),(8.3,6.75,.95))
+    for x,y in((-6.3,3.),(-4.7,3.),(-6.3,4.6),(-4.7,4.6)):box(C_('6A4A54'),(x-.07,y-.07,0),(x+.07,y+.07,1.9))
+    cyl(('wood','C88A5A',0,1.4),(-5.5,3.8,1.9),1.15,2.0,2,26);[cyl(C_('4A4470'),(-5.5,3.8,z),1.17,.07,2,26) for z in(2.2,2.9,3.6)];cyl(C_('8A4A54'),(-5.5,3.8,3.9),1.32,.85,2,26,.05)
+    box(p,(4.4,2.6,0),(7.6,5.4,2.9));box(C_('F4ECE4'),(4.3,2.5,2.9),(7.7,5.5,3.05));box(C_('2E8FA6'),(5.4,2.54,0),(6.5,2.62,2.2));sph(C_('F2C14E'),(5.55,2.50,1.05),.05,8);[box(C_('8A94B0'),(x,3.6,3.05),(x+.9,4.4,3.7)) for x in(4.8,6.3)]
+    for x in(-2.9,3.2):cyl(C_('6A4A54'),(x,5.3,0),.05,2.4,2,8)
+    wire(C_('F6F2FF'),(-2.9,5.3,2.3),(3.2,5.3,2.3),.18,.012,16)
+    for i,(x,w,h,c) in enumerate(((-2.4,.55,.62,'E2604A'),(-1.6,.8,1.0,'F6F2FF'),(-.5,.45,.75,'3E8F8A'),(1.7,.85,1.05,'F2C14E'),(2.6,.4,.6,'8A5AB0'))):z=2.3-.18*4*((x+3)/6.1)*(1-(x+3)/6.1);quad(C_(c),[(x,5.28,z-h),(x+w,5.24,z-h),(x+w,5.3,z),(x,5.3,z)])
+    G2={k:(list(v['V']),) for k,v in G.items()};n0={k:len(v['V']) for k,v in G.items()};roofs();towers(200,30,13)
+    for k,v in G.items():   # everything after the roof sits far below
+        for j in range(n0.get(k,0),len(v['V'])):v['V'][j]=v['V'][j]+np.array([0,26,-22],np.float32)
+CAM=dict( y_mount=((-.9,-5.2,1.35),(1.6,14,5.2),23,mountain),n_mark=((.2,-4.6,1.45),(-.05,12,2.0),25,market),n_train=((-1.5,-4.4,1.2),(.25,14,3.0),24,trains),h_flat=((.1,-4.2,1.5),(-.10,4,1.42),25,flat),n_under=((-.8,-4.6,1.25),(.2,12,3.1),23,under),d_roof=((.3,-5.0,1.6),(-.1,14,2.1),25,rooftop),h_gym=((-.6,-4.6,1.55),(.1,8,1.75),27,gym),y_site=((-.6,-4.6,1.25),(.8,14,5.0),24,site),n_aren=((-.9,-1.9,1.85),(.35,14,3.9),23,arena),h_wide=((.25,-4.4,1.42),(-.10,12,1.50),25,hallway),h_lock=((-1.75,.15,1.42),(2.3,4.0,1.42),29,hallway),h_low=((-1.0,-3.4,.50),(.55,8,1.95),25,hallway),h_back=((.7,9.0,1.5),(-.2,-6,1.45),32,hallway),y_kit=((.0,-3.1,1.72),(.0,4,1.55),29,kitchen),y_door=((-.25,-3.3,1.5),(.05,4,1.62),33,frontdoor),   # where, looking at, lens, set, clock
  y_wide=((.2,-6.4,1.65),(.0,4,2.15),30,yard),y_mid=((-2.8,-3.0,1.75),(-1.2,4,2.1),34,yard),y_win=((.35,.6,2.5),(.0,4,2.62),40,yard),y_back=((0,-3.5,1.6),(0,9,2.2),36,field),
  n_wide=((.6,-4.6,1.45),(-.25,14,2.5),27,lambda:street(0)),n_low=((-2.6,-3.6,.42),(1.4,12,2.1),25,lambda:street(0)),n_left=((2.6,3.2,1.65),(-7,9.6,2.35),32,lambda:street(6,6)),n_right=((-2.2,2.2,1.6),(7,10.5,2.4),34,lambda:street(6,6)),
  d_up=((.0,-5.0,.55),(-.1,14,6.6),23,lambda:street(0)),d_foot=((-2.9,-3.4,.75),(.6,4.6,.45),32,lambda:street(0,6)),d_face=((-1.2,5.2,5.6),(7,9.0,6.2),30,lambda:street(6,6)),d_sky=((0,-46,34),(0,60,17),32,roofs))
