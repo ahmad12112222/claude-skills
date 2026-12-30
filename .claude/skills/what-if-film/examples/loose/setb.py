@@ -425,11 +425,96 @@ def rooftop():   # flat roof, water tank, washing, the whole town below
     G2={k:(list(v['V']),) for k,v in G.items()};n0={k:len(v['V']) for k,v in G.items()};roofs();towers(200,30,13)
     for k,v in G.items():   # everything after the roof sits far below
         for j in range(n0.get(k,0),len(v['V'])):v['V'][j]=v['V'][j]+np.array([0,26,-22],np.float32)
-CAM=dict( y_mount=((-.9,-5.2,1.35),(1.6,14,5.2),23,mountain),n_mark=((.2,-4.6,1.45),(-.05,12,2.0),25,market),n_train=((-1.5,-4.4,1.2),(.25,14,3.0),24,trains),h_flat=((.1,-4.2,1.5),(-.10,4,1.42),25,flat),n_under=((-.8,-4.6,1.25),(.2,12,3.1),23,under),d_roof=((.3,-5.0,1.6),(-.1,14,2.1),25,rooftop),h_gym=((-.6,-4.6,1.55),(.1,8,1.75),27,gym),y_site=((-.6,-4.6,1.25),(.8,14,5.0),24,site),n_aren=((-.9,-1.9,1.85),(.35,14,3.9),23,arena),h_wide=((.25,-4.4,1.42),(-.10,12,1.50),25,hallway),h_lock=((-1.75,.15,1.42),(2.3,4.0,1.42),29,hallway),h_low=((-1.0,-3.4,.50),(.55,8,1.95),25,hallway),h_back=((.7,9.0,1.5),(-.2,-6,1.45),32,hallway),y_kit=((.0,-3.1,1.72),(.0,4,1.55),29,kitchen),y_door=((-.25,-3.3,1.5),(.05,4,1.62),33,frontdoor),   # where, looking at, lens, set, clock
+def bigb(s,y0,L,fl,tint,wall,k,x=12.,z0=0.,hole=None):   # one tall building on the avenue, s=-1 left, 1 right
+    r=np.random.default_rng(900+k);fh=3.5;H0=5.2+fl*fh;X=x*s;D_=16;tr=['2E4A88','8A3A5A','2A3A90','A05A48','4A3490','7A2E60','206A78','6A4490'][k%8]
+    box(('plaster' if wall else 'slab',tint,0,5.),(X,y0,0),(X+s*D_,y0+L,H0));nw=max(3,int(L/2.6));dy=L/nw
+    for f in range(fl):
+        z=5.2+f*fh+.8
+        if hole and hole[0]<=f<hole[1]:continue
+        box(C_(tr),(X-s*.18,y0,z-.42),(X,y0+L,z-.22))
+        for i in range(nw):
+            c=y0+dy*(i+.5);w=dy*.66;lit=r.random()<.50;t_=r.integers(0,4) if lit else r.integers(4,8);a,b=(c-w/2,c+w/2) if s>0 else (c+w/2,c-w/2);Q=X-s*.05
+            quad((f'win{t_}','FFFFFF' if lit else '6A78B0',WG if lit else 0,1),[(Q,b,z),(Q,a,z),(Q,a,z+2.),(Q,b,z+2.)] if s>0 else [(Q,a,z),(Q,b,z),(Q,b,z+2.),(Q,a,z+2.)])
+        for i in range(nw+1):box(C_(tr),(X-s*.26,y0+dy*i-.13,5.2+f*fh),(X,y0+dy*i+.13,5.2+f*fh+fh))
+    # the front end that faces the crossing
+    for f in range(fl):
+        z=5.2+f*fh+.8
+        for i in range(5):
+            for Y,g in((y0-.05,1),(y0+L+.05,-1)):
+                lit=r.random()<.45;c=X+s*(1.8+i*3.);t_=r.integers(0,4) if lit else r.integers(4,8);p=[(c-1.,Y,z),(c+1.,Y,z),(c+1.,Y,z+2.),(c-1.,Y,z+2.)];quad((f'win{t_}','FFFFFF' if lit else '6A78B0',WG if lit else 0,1),p if g>0 else p[::-1],((0,0),(1,0),(1,1),(0,1)) if g>0 else ((1,1),(0,1),(0,0),(1,0)))
+    box(C_(tr),(X-s*.7,y0-.3,H0-.2),(X+s*D_,y0+L+.3,H0+.7))
+    m=max(1,int(L/6));e=L/m   # shops along the pavement
+    for i in range(m):
+        a,b=y0+i*e+.5,y0+(i+1)*e-.5;Q=X-s*.12;u=(b-a)/5.4;p=[(Q,b,.7),(Q,a,.7),(Q,a,3.4),(Q,b,3.4)] if s>0 else [(Q,a,.7),(Q,b,.7),(Q,b,3.4),(Q,a,3.4)];quad((f'shop{(k+i)%4}','FFFFFF',WG*1.15,1),p,[(0,0),(u,0),(u,1),(0,1)])
+        [box(C_('1E1836'),(X-s*.35,y_-.1,0),(X,y_+.1,3.6)) for y_ in(a,(a+b)/2,b)];box(C_(['C8405A','2E8F9A','D88A3A','6A4AB0'][(k+i)%4]),(X-s*1.5,a-.2,3.5),(X,b+.2,3.75));g=min(b-a,4.2);c=(a+b)/2;p=[(X-s*.4,c+g/2,3.95),(X-s*.4,c-g/2,3.95),(X-s*.4,c-g/2,4.85),(X-s*.4,c+g/2,4.85)] if s>0 else [(X-s*.4,c-g/2,3.95),(X-s*.4,c+g/2,3.95),(X-s*.4,c+g/2,4.85),(X-s*.4,c-g/2,4.85)];quad((f'sign{(k*3+i)%8}','FFFFFF',SGL,1),p)
+    if k%2==0:   # neon standing out over the pavement, readable from both ends
+        n_=(k//2)%4;Y=y0+1.2;xa,xb=sorted((X-s*.4,X-s*2.6));box(C_('1A1430'),(xa,Y,8.),(xb,Y+.35,19.));quad((f'neon{n_}','FFFFFF',SGL*1.1,1),[(xa+.05,Y-.02,8.1),(xb-.05,Y-.02,8.1),(xb-.05,Y-.02,18.9),(xa+.05,Y-.02,18.9)]);quad((f'neon{n_}','FFFFFF',SGL*1.1,1),[(xb-.05,Y+.37,8.1),(xa+.05,Y+.37,8.1),(xa+.05,Y+.37,18.9),(xb-.05,Y+.37,18.9)])
+    if r.random()<.7:   # water tank and aerials
+        cx,cy=X+s*5,y0+L/2;[cyl(C_('2A2440'),(cx+a,cy+b,H0+.6),.12,2.4,2,6) for a in(-1,1) for b in(-1,1)];cyl(('wood','C88A5A',0,2.),(cx,cy,H0+3.),1.7,3.4,2,18);cyl(C_('5A3040'),(cx,cy,H0+6.4),1.9,1.4,2,18,.1)
+    cyl(C_('2A2A5A'),(X+s*9,y0+2,H0),.12,9,2,6);sph(C_('FF4A5A',6),(X+s*9,y0+2,H0+9),.3,8);return H0
+def city(wreck=0):   # downtown at night: a wide wet avenue, a crossing, neon, one very big poster of Brock
+    TT=['5FB4D0','F0806A','5A86E8','F2B85C','A878E0','E8688A','46B89A','D898E0'];k=0
+    for s in(-1,1):
+        for y0,L,fl in(((-34,17,8),(-16.6,18,12),(1.8,19,7),(44,18,14),(62.4,19,9),(82,20,16),(102.4,22,12)) if s<0 else ((-34,18,13),(-15.6,19,7),(3.8,17,10),(44,20,9),(64.4,17,15),(82,21,10),(103.4,20,18))):
+            bigb(s,y0,L,fl,TT[(k*3)%8],k%2,k,hole=(3,6) if wreck and k in(2,10) else None);k+=1
+    for a,b in((-60,130),):quad(('slab','54507A',0,6.),[(-8,a,0),(8,a,0),(8,b,0),(-8,b,0)],[(-8/6,a/6),(8/6,a/6),(8/6,b/6),(-8/6,b/6)])
+    for s in(-1,1):
+        quad(('slab','54507A',0,6.),[(8*s if s>0 else -60,21.6,0),(60 if s>0 else -8,21.6,0),(60 if s>0 else -8,43.4,0),(8*s if s>0 else -60,43.4,0)],[(0,0),(9,0),(9,3.6),(0,3.6)])
+        for a,b in((-60,21),(44,130)):box(('slab','A8A0C8',0,3.),(s*8,a,0),(s*12.2,b,.20));box(C_('C8C0DC'),(s*7.8,a,0),(s*8.05,b,.23))
+    ln=lambda x0,y0,x1,y1,c='F0ECFA':quad(('',c,0,.001),[(x0,y0,.012),(x1,y0,.012),(x1,y1,.012),(x0,y1,.012)])
+    for y in np.arange(-50,128,6.):
+        if not 17<y<46:ln(-.12,y,.12,y+3.,'FFD75A')
+    for y0 in(17.2,44.4):[ln(x,y0,x+.7,y0+3.) for x in np.arange(-7.4,7.,1.45)]
+    for y in(-22,-6,9,50,66,84):[lamp(s*8.6,y+(s>0)*4) for s in(-1,1)]
+    for s,y in((-1,20.6),(1,44.2)):   # traffic lights on long arms
+        cyl(C_('2A2440'),(s*8.7,y,0),.12,6.6,2,10);box(C_('2A2440'),(s*8.7,y-.08,6.3),(s*2.6,y+.08,6.5));[(box(C_('1A1430'),(s*q-.28,y-.2,5.1),(s*q+.28,y+.2,6.3)),[sph(C_(c,g),(s*q,y-.2,6.0-j*.38),.14,8) for j,(c,g) in enumerate((('FF4A5A',6),('5A4A2A',0),('2A5A3A',0)))]) for q in(3.,5.6)]
+    # the poster
+    X=11.2;box(C_('1A1430'),(X,46,13.2),(X+.5,61,22.2));quad(('billA','FFFFFF',1.5,1),[(X-.05,60.8,13.4),(X-.05,46.2,13.4),(X-.05,46.2,22.),(X-.05,60.8,22.)]);X=-11.2;box(C_('1A1430'),(X-.5,3,13.2),(X,17,21.2));quad(('billB','FFFFFF',1.5,1),[(X+.05,3.2,13.4),(X+.05,16.8,13.4),(X+.05,16.8,21.),(X+.05,3.2,21.)])
+    CR=[(-5.4,-3,'E2A03A',1),(5.2,3,'C8405A',-1),(-5.2,12,'3E8FA8',1),(5.6,15,'E8E4F2',-1),(-2.4,28,'7A6AC0',1),(5,50,'E2A03A',-1),(-5.2,54,'5AA87A',1),(-5.4,70,'C8405A',1),(5.4,74,'3E8FA8',-1),(5.2,-12,'5A7AC0',-1),(-5.4,-18,'E8E4F2',1)]
+    for i,(x,y,c,d) in enumerate(CR):
+        if wreck and i%3==0:continue
+        car(x,y,c,d,1.05)
+    if wreck:
+        r=np.random.default_rng(4)
+        for i in range(150):   # what used to be the front of somebody's flat
+            q=r.random();x=r.normal()*3+(-9 if i%2 else 9.5);y=(r.normal()*5+12) if i%2 else (r.normal()*6+54);z=r.uniform(.25,1.5)*(1.6 if i%9==0 else 1);w=r.uniform(.5,1.2,3)*z;p=np.array([x,y,z*.25]);R=np.linalg.qr(r.normal(size=(3,3)))[0];V=np.array([[a,b,c_] for a in(-1,1) for b in(-1,1) for c_ in(-1,1)])*w/2@R.T+p;add(C_(['7A6AA0','9A8AB0','5A4E80','B87A80'][i%4]),V,[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]],np.zeros((8,2)))
+    quad(('','2C2858',0,.001),[(-260,-160,-.06),(260,-160,-.06),(260,260,-.06),(-260,260,-.06)])
+    r=np.random.default_rng(31)
+    for s in(-1,1):   # the rest of town, for the view from above
+        for i in range(5):
+            for y in(-70,-46,-22,2,50,74,98,122):
+                if i==0 and False:continue
+                x=s*(40+i*25);w=r.uniform(14,20);d=r.uniform(15,20);h=r.uniform(12,44);kk=int(r.integers(6));box((f'tower{kk}','FFFFFF',.9,30.),(x-w/2,y,0),(x+w/2,y+d,h));box(C_(['3A3478','4A3A78','2E3C78'][kk%3]),(x-w/2-.3,y-.3,h),(x+w/2+.3,y+d+.3,h+.7))
+                if kk%2:cyl(C_('5A3A58'),(x,y+d/2,h+.7),1.8,4.2,2,12,1.7)
+        for y in range(-60,140,9):[sph(C_('FFE6A8',7.),(s*(29.5+25*i),y,3.),.35,6) for i in range(4)]
+    towers(136,30,12,9);[box(C_('2A2650'),(s*12,-60,0),(s*30,-34.4,30)) for s in(-1,1)]
+def lounge():   # Brock's place: gold, purple, and pictures of Brock
+    W_,Y0,Y1,Z=3.7,-3.0,3.4,2.95;wl=C_('7A5AB8')
+    for s in(-1,1):quad(wl,[(s*W_,Y0,0),(s*W_,Y1,0),(s*W_,Y1,Z),(s*W_,Y0,Z)],[(0,0),(2,0),(2,1),(0,1)])
+    for Y in(Y0,Y1):quad(wl,[(-W_,Y,0),(W_,Y,0),(W_,Y,Z),(-W_,Y,Z)],[(0,0),(2,0),(2,1),(0,1)])
+    quad(('wood','B88A78',0,1.8),[(-W_,Y0,0),(W_,Y0,0),(W_,Y1,0),(-W_,Y1,0)],[(0,0),(4,0),(4,3.5),(0,3.5)]);quad(C_('4A3A7A'),[(-W_,Y0,Z),(W_,Y0,Z),(W_,Y1,Z),(-W_,Y1,Z)]);g=C_('E8B84A');box(C_('C84A6A'),(-1.9,-1.4,.0),(1.9,.7,.025));box(g,(-2.0,-1.5,.0),(2.0,.8,.015))
+    for Y,s in((Y0,1),(Y1,-1)):box(g,(-W_,Y,2.72),(W_,Y+s*.06,2.80));box(C_('3A2A6A'),(-W_,Y,0),(W_,Y+s*.05,.16))
+    # the sofa
+    so=C_('3E2E8A');sd=C_('5A44B8');box(so,(-1.55,1.15,.12),(1.55,2.15,.46));box(so,(-1.55,1.95,.4),(1.55,2.35,1.12));[box(so,(a,1.10,.12),(b,2.3,.74)) for a,b in((-1.85,-1.5),(1.5,1.85))];[box(sd,(a+.03,1.12,.46),(a+.99,1.95,.60)) for a in(-1.5,-.5,.5)];[box(sd,(a+.03,1.82,.60),(a+.99,2.0,1.06)) for a in(-1.5,-.5,.5)];[box(g,(x,1.2,0),(x+.1,1.3,.12)) for x in(-1.7,1.6)];sph(C_('F2C14E'),(1.2,1.72,.80),.24,12,(1,.5,1));sph(C_('F06AA8'),(-1.22,1.72,.80),.24,12,(1,.5,1))
+    # wall behind him
+    box(g,(-1.35,3.30,1.35),(1.35,3.38,2.62));quad(('billA','FFFFFF',.55,1),[(-1.27,3.29,1.42),(1.27,3.29,1.42),(1.27,3.29,2.55),(-1.27,3.29,2.55)])
+    for x in(-2.55,2.55):
+        box(g,(x-.62,3.30,1.55),(x+.62,3.36,2.25));box(C_('1E1838'),(x-.55,3.28,1.62),(x+.55,3.31,2.18));cyl(C_('F6D06A'),(x,3.24,1.90),.20,.03,1,20);[cyl(C_('F6D06A'),(x+q,3.25,1.90),.11,.02,1,14) for q in(-.36,.36)];box(C_('A83A4A'),(x-.5,3.265,1.84),(x+.5,3.28,1.96))
+        box(('wood','8A5A4A',0,1.),(x-.75,3.0,.95),(x+.75,3.38,1.02))
+        for j,q in enumerate((-.5,-.1,.35)):h=.22+.08*(j%2);cyl(g,(x+q,3.18,1.02),.07,.05,2,12);cyl(g,(x+q,3.18,1.07),.02,h*.4,2,8);cyl(C_('F6D06A'),(x+q,3.18,1.07+h*.4),.05,h*.6,2,14,.11)
+    cyl(C_('2A2050'),(-2.75,2.5,0),.16,.03,2,14);cyl(g,(-2.75,2.5,.03),.02,1.5,2,8);cyl(C_('FFE0A0',4.),(-2.75,2.5,1.5),.24,.34,2,18,.15);cyl(C_('2A2050'),(2.85,-2.6,0),.16,.03,2,14);cyl(g,(2.85,-2.6,.03),.02,1.5,2,8);cyl(C_('FFE0A0',4.),(2.85,-2.6,1.5),.24,.34,2,18,.15)
+    # the telly wall
+    box(C_('14102A'),(-1.42,-2.99,.86),(1.42,-2.90,2.46));quad(C_('8AB8FF',3.2),[(-1.34,-2.89,.94),(1.34,-2.89,.94),(1.34,-2.89,2.40),(-1.34,-2.89,2.40)]);box(('wood','8A5A4A',0,1.),(-1.6,-2.95,.12),(1.6,-2.45,.52));[box(C_('3A2A5A'),(x-.45,-2.46,.18),(x+.45,-2.44,.46)) for x in(-1.,0,1.)]
+    for x in(-2.35,2.2):box(g,(x-.42,-2.99,1.3),(x+.42,-2.94,2.3));box(C_('D84A7A'),(x-.36,-2.95,1.36),(x+.36,-2.93,2.24));sph(C_('F6D06A'),(x,-2.92,1.9),.16,12,(1,.2,1));box(C_('F6D06A'),(x-.2,-2.93,1.45),(x+.2,-2.915,1.70))
+    box(('wood','A86A4A',0,1.),(-.8,-.55,.34),(.8,.15,.42));[box(C_('2A2050'),(x,y,0),(x+.06,y+.06,.34)) for x in(-.74,.68) for y in(-.5,.04)];cyl(C_('F6F2FF'),(-.45,-.2,.42),.10,.12,2,16,.16);cyl(C_('E2364C'),(.4,-.25,.42),.045,.15,2,14)
+    for i in range(4):   # window over the town
+        pass
+CAMC=dict(n_brA=((0,-2.55,1.45),(0,3,1.42),17,lounge),n_brB=((.55,3.1,1.75),(-.05,-3,1.45),19,lounge),n_cfwd=((0,-17,2.2),(0,20,11.4),14,city),n_cback=((0,58,2.2),(0,20,11.0),14,city),n_wfwd=((0,-17,2.2),(0,20,11.4),14,lambda:city(1)),n_wair=((-6,-58,64),(0,32,0),17,lambda:city(1)))
+CAM=dict( y_mount=((-.9,-5.2,1.35),(1.6,14,5.2),23,mountain),n_mark=((.2,-4.6,1.45),(-.05,12,2.0),25,market),n_train=((-1.5,-4.4,1.2),(.25,14,3.0),24,trains),h_flat=((.1,-4.2,1.5),(-.10,4,1.42),25,flat),n_under=((-.8,-4.6,1.25),(.2,12,3.1),23,under),d_roof=((.3,-5.0,1.6),(-.1,14,2.1),25,rooftop),h_gym=((-.6,-4.6,1.55),(.1,8,1.75),27,gym),y_site=((-.6,-4.6,1.25),(.8,14,5.0),24,site),n_aren=((-.9,-1.9,1.85),(.35,14,3.9),23,arena),h_wide=((.25,-4.4,1.42),(-.10,12,1.50),25,hallway),h_lock=((-1.75,.15,1.42),(2.3,4.0,1.42),29,hallway),h_walk=((.10,-3.9,.95),(.0,12,1.75),17,hallway),h_side=((-1.75,.15,1.12),(2.3,4.0,1.42),17,hallway),h_over=((-.75,5.15,1.80),(2.2,2.55,1.10),17,hallway),h_rev=((1.86,1.05,1.05),(-1.0,5.2,1.72),17,hallway),h_low=((-1.0,-3.4,.50),(.55,8,1.95),25,hallway),h_back=((.7,9.0,1.5),(-.2,-6,1.45),32,hallway),y_kit=((.0,-3.1,1.72),(.0,4,1.55),29,kitchen),y_door=((-.25,-3.3,1.5),(.05,4,1.62),33,frontdoor),   # where, looking at, lens, set, clock
  y_wide=((.2,-6.4,1.65),(.0,4,2.15),30,yard),y_mid=((-2.8,-3.0,1.75),(-1.2,4,2.1),34,yard),y_win=((.35,.6,2.5),(.0,4,2.62),40,yard),y_back=((0,-3.5,1.6),(0,9,2.2),36,field),
  n_wide=((.6,-4.6,1.45),(-.25,14,2.5),27,lambda:street(0)),n_low=((-2.6,-3.6,.42),(1.4,12,2.1),25,lambda:street(0)),n_left=((2.6,3.2,1.65),(-7,9.6,2.35),32,lambda:street(6,6)),n_right=((-2.2,2.2,1.6),(7,10.5,2.4),34,lambda:street(6,6)),
  d_up=((.0,-5.0,.55),(-.1,14,6.6),23,lambda:street(0)),d_foot=((-2.9,-3.4,.75),(.6,4.6,.45),32,lambda:street(0,6)),d_face=((-1.2,5.2,5.6),(7,9.0,6.2),30,lambda:street(6,6)),d_sky=((0,-46,34),(0,60,17),32,roofs))
-loc,tgt,lens,build=CAM[NAME];T0=time.time();build()
+CAM.update(CAMC);loc,tgt,lens,build=CAM[NAME];T0=time.time();build()
 for key,g in G.items():
     m=mat(key)[0];V=np.concatenate(g['V']);F=np.concatenate(g['F']);me=bpy.data.meshes.new('m');tri=F[:,2]==F[:,3];me.from_pydata(V.tolist(),[],[f[:3] if q else f for f,q in zip(F.tolist(),tri)]) if tri.any() else None
     if not tri.any():
@@ -454,13 +539,16 @@ def shoot(w_,spp,flt=1.5,dn=False,emi=False):
 def link(mode):
     for m,o,E,D,L,g in MATS.values():m.node_tree.links.new((E if mode=='col' else (L if g else D)).outputs[0],o.inputs[0])
 def beauty(w_,spp):link('col');c=shoot(w_,8,1.5,emi=True);link('lit');l=shoot(w_,spp,1.5,True);return c,l
-aim(loc,tgt);c,l=beauty(W,SPP);print('beauty',round(time.time()-T0,1),flush=True)
+MIR=os.environ.get('MIR');RAW=dict(np.load(f'{P}/pl/{NAME}_raw.npz')) if MIR else None
+if not MIR:aim(loc,tgt);c,l=beauty(W,SPP)
+print('beauty',round(time.time()-T0,1),flush=True)
 geo=[]
-for k in('id','pos','nrm'):VL.material_override=ov(k);geo.append(shoot(W*2,1,.05,emi=True))
+for k in(() if MIR else('id','pos','nrm')):VL.material_override=ov(k);geo.append(shoot(W*2,1,.05,emi=True))
 VL.material_override=None;print('geo',round(time.time()-T0,1),flush=True)
 rc=rl=np.zeros((2,2,3),np.float32)
 if NIGHT or HALL:
     for o in S.objects:
         if o.get('ground'):o.hide_render=True
     aim((loc[0],loc[1],-loc[2]),(tgt[0],tgt[1],-tgt[2]));rc,rl=beauty(W//2,max(12,SPP//2));rc,rl=rc[::-1],rl[::-1]
+if MIR:RAW.update(rc=rc.astype(np.float16),rl=rl.astype(np.float16));np.savez(f'{P}/pl/{NAME}_raw.npz',**RAW);print('MIRROR',round(time.time()-T0,1),flush=True);sys.exit()
 np.savez(f'{P}/pl/{NAME}_raw.npz',c=c.astype(np.float16),l=l.astype(np.float16),i=geo[0][...,0].astype(np.float32),p=geo[1],n=geo[2].astype(np.float16),rc=rc.astype(np.float16),rl=rl.astype(np.float16),cam=np.array([*loc,*tgt,lens]));print('SET',NAME,round(time.time()-T0,1),flush=True)

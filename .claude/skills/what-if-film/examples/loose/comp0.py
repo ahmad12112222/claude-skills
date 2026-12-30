@@ -12,12 +12,13 @@ def sky(w,h,cam,mood,flip=False):
     if mood=='n':
         for _ in range(170):x,q=r.integers(4,w-4),r.integers(4,int(h*.55));cv2.circle(S,(int(x),int(q)),int(r.choice([1,1,2])),(1,1,1),-1,cv2.LINE_AA)
     return S.astype(np.float32)
+CITY=[0]
 def light(l,mood):   # hard steps, colour of the light kept
     L=np.clip(l,0,None);v=L.max(-1,keepdims=True)+1e-5;hue=L/v
-    if mood=='n':q=.30*sm(.03,.06,v)+.24*sm(.16,.21,v)+.30*sm(.42,.52,v)+.35*sm(1.0,1.25,v);return hexc('4A4890')*1.05+hue*q*1.25
+    if mood=='n':q=.30*sm(.03,.06,v)+.24*sm(.16,.21,v)+.30*sm(.42,.52,v)+.35*sm(1.0,1.25,v);return hexc('4A4890')*(1.62 if CITY[0] else 1.05)+hue*q*1.25
     a=sm(.70,.82,v) if mood=='h' else sm(.44,.52,v);b=sm(.24,.32,v) if mood=='h' else sm(.15,.21,v);return (hexc('7C70B4')*(1-b)+hexc('ACA0DA')*b)*(1-a)+hexc('FFF6E4')*1.10*a
 def finish(name,out=None):
-    R=np.load(f'pl/{name}_raw.npz');mood=name[0];c,l=R['c'].astype(np.float32),R['l'].astype(np.float32);H,W=c.shape[:2];p,n,i=R['p'],R['n'].astype(np.float32),R['i'];cam=R['cam'];bg2=(np.abs(n).sum(-1)<.1);d=np.linalg.norm(p-cam[:3],axis=-1);d[bg2]=900
+    CITY[0]=name[:3] in('n_c','n_w') and name!='n_wide';R=np.load(f'pl/{name}_raw.npz');mood=name[0];c,l=R['c'].astype(np.float32),R['l'].astype(np.float32);H,W=c.shape[:2];p,n,i=R['p'],R['n'].astype(np.float32),R['i'];cam=R['cam'];bg2=(np.abs(n).sum(-1)<.1);d=np.linalg.norm(p-cam[:3],axis=-1);d[bg2]=900
     def edges(d,n,i,bg):   # at twice the size
         ld=np.log(d);e=np.zeros_like(d)
         for ax in(0,1):
@@ -29,14 +30,14 @@ def finish(name,out=None):
     D=cv2.resize(d.astype(np.float32),(W,H),interpolation=cv2.INTER_NEAREST);sk=cv2.resize(bg2.astype(np.float32),(W,H),interpolation=cv2.INTER_AREA)[...,None];SK=sky(W,H,cam,mood)
     glow=(l.max(-1,keepdims=True)>1.7)&(mood=='n')
     def paint(c,l,sk,SK,D):
-        a=srgb(np.clip(c,0,1));emi=(np.abs(l-c*2.2).max(-1,keepdims=True)<.0) ;x=a*light(l,mood);g=sm(1.35,1.9,l.max(-1,keepdims=True)) if mood=='n' else 0;x=x*(1-g)+a*.96*g;fog=(sm(60,300,D) if name=='d_sky' else sm(24,170,D))[...,None]*(.50 if name=='d_sky' else .62);x=x*(1-fog)+hexc({'n':'5A4AA8','d':'C4DAF4','y':'CDE4F6','h':'FFEFD0'}[mood])*fog;return x*(1-sk)+SK*sk,g
+        a=srgb(np.clip(c,0,1));emi=(np.abs(l-c*2.2).max(-1,keepdims=True)<.0) ;x=a*light(l,mood);g=sm(1.35,1.9,l.max(-1,keepdims=True)) if mood=='n' else 0;x=x*(1-g)+a*.96*g;fog=(sm(60,300,D) if name=='d_sky' else sm(24,170,D))[...,None]*(.50 if name=='d_sky' else .62);x=x*(1-fog)+hexc({'n':'7A5AD0' if CITY[0] else '5A4AA8','d':'C4DAF4','y':'CDE4F6','h':'FFEFD0'}[mood])*fog;return x*(1-sk)+SK*sk,g
     x,g=paint(c,l,sk,SK,D);x=x*(1-e*.92)+hexc('1A1330')*e*.92
     wet=np.zeros((H,W),np.float32);ref=x
     if mood=='n':
-        P=cv2.resize(p,(W,H),interpolation=cv2.INTER_NEAREST);N=cv2.resize(n,(W,H),interpolation=cv2.INTER_NEAREST);gr=((P[...,2]<.24)&(P[...,2]>-.2)&(np.abs(P[...,0])<6.99)&(D<150)&(sk[...,0]<.5)).astype(np.float32);gr=cv2.morphologyEx(gr,cv2.MORPH_OPEN,np.ones((3,3)))
+        P=cv2.resize(p,(W,H),interpolation=cv2.INTER_NEAREST);N=cv2.resize(n,(W,H),interpolation=cv2.INTER_NEAREST);gr=((P[...,2]<.24)&(P[...,2]>-.2)&(np.abs(P[...,0])<(0 if name=='n_wair' else 60 if name[:3] in('n_c','n_w') and name not in('n_wide',) else 0 if name[:4]=='n_br' else 6.99))&(D<150)&(sk[...,0]<.5)).astype(np.float32);gr=cv2.morphologyEx(gr,cv2.MORPH_OPEN,np.ones((3,3)))
         r=np.random.default_rng(12);q=np.zeros((512,512),np.float32)
         for j,f in enumerate((6,14,30)):q+=cv2.resize(np.pad(r.random((f,f)).astype(np.float32),2,mode='wrap'),(512,512),interpolation=cv2.INTER_CUBIC)*.55**j
-        q=(q-q.min())/np.ptp(q);z=cv2.remap(q,((P[...,0]/14*.8)%1*511).astype(np.float32),((P[...,1]/14*.55)%1*511).astype(np.float32),cv2.INTER_LINEAR);pu=sm(.50,.515,z);fr=np.clip(.62+D/45,0,1);wet=gr*(pu*.86*fr+(1-pu)*.30*fr);rim=gr*np.clip(1-np.abs(z-.507)/.006,0,1)*np.clip(1-D/26,0,1)
+        q=(q-q.min())/np.ptp(q);z=cv2.remap(q,((P[...,0]/14*.8)%1*511).astype(np.float32),((P[...,1]/14*.55)%1*511).astype(np.float32),cv2.INTER_LINEAR);pu=sm(.50,.515,z);fr=np.clip(.62+D/45,0,1);fr=np.clip(fr+.22*CITY[0],0,1);wet=gr*(pu*.92*fr+(1-pu)*(.62 if CITY[0] else .30)*fr);rim=gr*np.clip(1-np.abs(z-.507)/.006,0,1)*np.clip(1-D/26,0,1)
         rc,rl=R['rc'].astype(np.float32),R['rl'].astype(np.float32);h2,w2=rc.shape[:2];rs=(np.abs(rl).sum(-1,keepdims=True)<1e-3)|(rc.sum(-1,keepdims=True)<1e-5);SR=sky(w2,h2,cam,mood)[::-1];yh=1-np.linspace(0,1,h2)[:,None,None];ref=paint(rc,rl,rs.astype(np.float32),SR,np.full((h2,w2),30.))[0];ref=cv2.resize(cv2.bilateralFilter(ref.astype(np.float32),7,.12,3),(W,H))
         x=x*(1-gr[...,None]*pu[...,None]*.35);x=x+rim[...,None]*hexc('B8C8FF')*.30
     if mood=='h':

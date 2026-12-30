@@ -183,3 +183,7 @@ A 28 second gym film of whole-body moves: scarf off, star jumps and a tuck jump,
 - Compare two pictures with the same pose: anything that differs (shadow, cloth, light) will flicker.
 - Check what is in front of what in the first test pictures. Check that every spoken line can be heard over the effects.
 - Too much blur turns the background to mud. Keep one clear thing to look at.
+
+## Live 3D city (best quality so far, use for every action scene)
+`citygeo.py` builds the block once, `city3.py` draws it live per frame: any lens position, sharp ink lines, true planar mirror in the wet road, about 0.2 s a frame. Painted plates (`setb.py` + `cam3.Set3`) go blurry when the camera leaves the spot they were painted from, so keep those for near-still talking shots.
+User's wishes: sharp, bright, colourful; reflections only where a floor is wet or polished; no news broadcasts and no Brock reaction shots during the fight; hero and bully face each other when they talk. Smoke stays low on the ground and never covers the hero. Hero draws at up to 2x size in the air so he still reads.

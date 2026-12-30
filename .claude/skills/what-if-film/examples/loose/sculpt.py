@@ -51,6 +51,7 @@ def handf(kind,sp=1.):
         for j,(k,l) in enumerate(zip(P[i],(.46,.31,.23))):
             a+=k;ln=L*l;d=A(np.cos(np.radians(a))*np.cos(np.radians(spr)),-np.sin(np.radians(a)),np.sin(np.radians(spr))*abs(np.cos(np.radians(a))));q=p+d*ln;sg.append((p,q,[.0098,.0092,.0084][j],[.0092,.0084,.0074][j]));p=q
     up,inn,fl=P[4];p=A(.022,-.012,.026);a=np.radians(up);b=np.radians(inn);d=A(np.cos(a)*np.cos(b),np.sin(b),np.sin(a)*np.cos(b));q=p+d*.040;th=[(p,q,.0145,.0115)];a2=np.radians(up-fl);d=A(np.cos(a2)*np.cos(b*1.2),np.sin(b*1.2),np.sin(a2)*np.cos(b*1.2));q2=q+d*.032;th+=[(q,q2,.0112,.0104)];q3=q2+d*.022;th+=[(q2,q3,.0104,.0086)]
+    if kind in('fist','point'):t_=[A(.020,-.010,.028),A(.050,-.036,.036),A(.076,-.050,.016),A(.081,-.050,-.006)];th=[(t_[0],t_[1],.0145,.0120),(t_[1],t_[2],.0118,.0108),(t_[2],t_[3],.0108,.0092)]   # thumb folded over the fingers
     def f(p):
         palm=U(.012,bx(p,(.045,.0,.0),(.044,.0145,.040),.0135),cone(p,(-.035,0,0),(.02,0,0),.0225,.021),elp(p,(.030,-.010,.020),(.030,.016,.020)));o=palm
         for i in range(4):
