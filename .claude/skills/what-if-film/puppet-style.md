@@ -65,4 +65,4 @@ Wide to set the place, then line, reaction, line. Punch straight in on the same 
 
 ## Voices for this film
 
-Narrator Titan, Dad "Miller" (dry, weary American dad), Mum "Lena" (warm, tired, funny). The user rejected the first British pair. Record all a person's lines in one take, then put the times in the `CUE` table; shot lengths follow the voices by themselves.
+**Chosen by the user:** narrator Titan, Dad "Miller" (dry, weary; `pCL8Ua4MoAGISUaDmw69`), Mum "Dot" (dry, sarcastic; `VWH2c3eNaWZMOIq4VMUS`). The user rejected the first British pair. Record all a person's lines in one take, then put the times in the `CUE` table; shot lengths follow the voices by themselves.

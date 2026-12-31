@@ -1,9 +1,9 @@
 """DAD NINJA, the first minute.   first.py - shot.frame,..  (sheet)   |   first.py run"""
 import re
 exec(open('lamp.py').read().split("def s1(c,t):")[0].replace("from puppet import *","from puppet import *",1))
-CAST=os.environ.get('CAST','A')
-CUE=dict(A=dict(click=('dadA',.15,.87),since=('dadA',2.28,3.48),lamp=('dadA',4.63,5.43),wrap=('dadA',6.57,7.39),socks=('dadA',8.32,9.03),dog=('dadA',10.01,11.58),nocart=('dadA',12.50,13.68),martin=('mumA',.14,.74),long=('mumA',2.55,3.80),what=('mumA',4.71,5.78),good=('mumA',7.86,8.62)),
- B=dict(click=('dadB',.10,.80),since=('dadB',2.47,3.55),lamp=('dadB',4.96,5.79),wrap=('dadB',7.05,7.81),socks=('dadB',8.98,9.73),dog=('dadB',10.81,12.56),nocart=('dadB',13.69,14.96),martin=('mumB',.19,.96),long=('mumB',2.26,3.57),what=('mumB',4.41,5.37),good=('mumB',6.24,6.92)))[CAST]
+CAST=os.environ.get('CAST','C')   # C: Dad = Miller, Mum = Dot (the user's choice)
+CUE_=dict(A=dict(click=('dadA',.15,.87),since=('dadA',2.28,3.48),lamp=('dadA',4.63,5.43),wrap=('dadA',6.57,7.39),socks=('dadA',8.32,9.03),dog=('dadA',10.01,11.58),nocart=('dadA',12.50,13.68),martin=('mumA',.14,.74),long=('mumA',2.55,3.80),what=('mumA',4.71,5.78),good=('mumA',7.86,8.62)),
+ B=dict(click=('dadB',.10,.80),since=('dadB',2.47,3.55),lamp=('dadB',4.96,5.79),wrap=('dadB',7.05,7.81),socks=('dadB',8.98,9.73),dog=('dadB',10.81,12.56),nocart=('dadB',13.69,14.96),martin=('mumB',.19,.96),long=('mumB',2.26,3.57),what=('mumB',4.41,5.37),good=('mumB',6.24,6.92)));CUE_['C']={k:CUE_['B' if CUE_['A'][k][0]=='mumA' else 'A'][k] for k in CUE_['A']};CUE=CUE_[CAST]
 CL_={k:v[2]-v[1] for k,v in CUE.items()}
 def cue(k,at,t,*a):f,x,y=CUE[k];return say(f,x,y,at,t,*a)
 from gait import gait

@@ -1,6 +1,6 @@
 """Sound for the first minute."""
 import numpy as np,subprocess,wave,re,math,sys
-import os,json;CAST=os.environ.get('CAST','A');TL=json.load(open(f'tl_{CAST}.json'));CUE=TL['CUE'];T0={};c=0.
+import os,json;CAST=os.environ.get('CAST','C');TL=json.load(open(f'tl_{CAST}.json'));CUE=TL['CUE'];T0={};c=0.
 for a,b in TL['L']:T0[a]=c;c+=b
 At=lambda n,d=0.:T0[n]+d
 sr=44100;N=int((c+.02)*sr);fx=np.zeros(N+sr*3);mu=fx.copy();vo=fx.copy();r=np.random.default_rng(4);
