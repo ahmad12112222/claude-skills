@@ -45,3 +45,12 @@ Wide to set the place, then line, reaction, line. Punch straight in on the same 
 2. Write each shot as a function of time with `K([(t, pose), ...], t)` pops. See `examples/puppet/lamp.py`.
 3. For a close-up, crop and blur the wide picture; draw the puppet two to three times bigger.
 4. Sound with `lamps.py`: footsteps, pops on every look, whooshes on every arm, music that stops dead for the joke.
+
+## Lessons from the first full minute (`examples/puppet/first.py`, 44 shots)
+
+- `at(cam, x, y)` turns a place in the 3D room into a screen position and a size, so puppets stand on the floor properly. Draw people **furthest first**.
+- Props that people touch (cot, lampshade, bowl, remote, notebook, bricks) are drawn in 2D with the same line, never modelled.
+- Decorate rooms for the story: bunting and balloons on the first day home, bricks four years later. Wallpaper, cushions, photos, toys and flowers stop a room looking empty.
+- Big jokes are cheap here: Dad as a Christmas tree, a coat stand and a stone statue took one short function each.
+- Check every shot for: head cut off at the top, arm across the mouth, somebody hidden behind somebody else, feet not touching the floor or sofa.
+- Drawing is about 7 frames a second here, so a ten-minute film is well under two hours plus roughly two minutes for each room picture.
