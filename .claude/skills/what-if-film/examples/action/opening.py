@@ -110,7 +110,7 @@ def s5(T):
     return cam([a],bl,c,(-5,25,120),post=post,key=KEY(lambda t:a.p if hasattr(a,'p') else A(0,0,0)))
 @shot('s6',.43)
 def s6(T):
-    a=runblade(26,24,[(0,'bored'),(.14,D(look=1) if 0 else 'smirk')],7);a.a.K=[(0,dict(RUN,ht=-30)),(.13,dict(RUN,ht=16,hr=6),2.2)]
+    a=runblade(26,24,[(0,'bored'),(.14,D(look=1) if 0 else 'smirk')],7);a.a.K=[(0,dict(RUN,ht=-30,ly=.34,lz=-.30,lx=-.42,ry=-.30,rz=-.34,rx=.40)),(.13,dict(RUN,ht=16,hr=6,ly=.30,lz=-.34,lx=-.42,ry=.28,rz=-.36,rx=.42),2.2)]
     def bl(t):return giant(t,BU,turn=0,body=(16,0,8),**SWH).meshes()+still('b','c','f')+[GATES()]
     def cm(t):p=HEAD(a,t);u=t/T;return p+A(-.95+.35*u,1.75,-.16),p+A(.10,0,-.06),36+8*u,-9+5*u
     def post(im,t,s):return look_(zoom(im,s,t,P2(s,a.head)[0],1.,60,560,21,.6,w=1.3))
@@ -239,7 +239,9 @@ DOOR=GO+A(0,-7.2,42.8)
 @shot('s16',.57)
 def s16(T):   # straight at us
     p=path3([(0,DOOR[0]+.95,DOOR[1]-6.6,DOOR[2]+3.0),(.30,DOOR[0]+.6,DOOR[1]-3.9,DOOR[2]+1.4),(.57,DOOR[0]+.15,DOOR[1]-1.55,DOOR[2]+.25)])
-    a=Free([(0,COIL,2.),(.40,HIT,2.6)],[(0,'bored'),(.36,'angry')],lambda t:(p(t),aim(A(-.12,1,-.25)),p(t+.02)-p(t),1.12),seed=26)
+    fl=lambda t:math.radians(330*(1-S01(t/.24)))   # one somersault, then the arm goes back, then it comes
+    def up(t):q=fl(t);f=nrm(A(-.12,1,-.25));u=nrm(A(0,.25,1));return f*math.cos(q)-u*math.sin(q),f*math.sin(q)+u*math.cos(q)
+    a=Free([(0,TUCK,3.),(.16,WIDE,3.),(.25,COIL,2.6),(.44,HIT,3.)],[(0,'bored'),(.30,'angry')],lambda t:(p(t),aim(*up(t)),p(t+.02)-p(t),1.25),seed=26,scarf='wrap')
     def cm(t):return DOOR+A(.35,1.1,.2),p(t)+A(0,0,.25),44-20*S01(t/T),-10+16*t/T
     def post(im,t,s):q=P2(s,a.p);return look_(zoom(im,s,t,q[0] if q else (960,540),1.25,84,360,95,.66,w=1.7))
     return cam([a],lambda t:still('a','b','c','f','g'),quake(cm,[],.010),(0,20,90),post=post,pre=lambda im,t,s:trail(im,s,a.P,t,.36,.22),key=lambda t:(tuple(DOOR+A(-2.4,2.,3.)),tuple(p(t)),40,22,(1.,.95,.9)))
@@ -339,6 +341,36 @@ def rim_():
     for i in range(9):b.box((r.uniform(-7,7),r.uniform(-4.6,-1.4),r.uniform(-.1,.15)),(r.uniform(.25,.8),r.uniform(.25,.7),r.uniform(.15,.4)),[CRM_,PLM,SCA][i%3],yaw=r.uniform(0,90))
     return b.done().mesh()
 RIM_=once(rim_)
+def cellar_():   # where it lived: a hundred years counted on the wall, the works that moved the giant, and one toy
+    r=np.random.default_rng(11);b=Blk();LI=('B49BEE',0.);LG=('FFE08A',2.)
+    def slab(c,h,ro,col,g=None):   # a flat bar in the plane of the back wall
+        q=np.array([(-1,-1,-1),(1,-1,-1),(1,1,-1),(-1,1,-1),(-1,-1,1),(1,-1,1),(1,1,1),(-1,1,1)],float)*np.array(h,float);b.add([q@RY(ro).T+A(*c)],col,g)
+    for row in range(4):   # days, in fives
+        x=-3.0+r.uniform(-.1,.1)
+        while x<2.9:
+            z=1.15+row*.72+r.uniform(-.04,.04);far=abs(x+.25)<.62 and row==0
+            if not far:
+                for k in range(4):slab((x+k*.105,4.285,z),(.017,.012,.19*r.uniform(.85,1.1)),r.uniform(-7,7),LI)
+                slab((x+.16,4.272,z),(.017,.012,.29),58+r.uniform(-6,6),LI)
+            x+=.74+r.uniform(-.03,.05)
+    def gear(c,R,n,col,ro=0.):
+        for i in range(n):a=ro+360*i/n;q=math.radians(a);slab((c[0]+math.sin(q)*R*.86,c[1],c[2]+math.cos(q)*R*.86),(R*3.1416/n*.62,.10,R*.20),a,col)
+        for i in range(12):a=360*i/12;q=math.radians(a);slab((c[0]+math.sin(q)*R*.70,c[1]-.02,c[2]+math.cos(q)*R*.70),(R*.20,.09,R*.10),a,col)
+        for i in range(3):slab((c[0],c[1]-.01,c[2]),(R*.07,.07,R*.68),ro+60*i,col)
+        slab((c[0],c[1]-.10,c[2]),(R*.16,.10,R*.16),45,GLD_)
+    gear((-2.75,3.7,3.55),1.35,16,PLM,6);gear((-3.0,3.4,1.35),.80,11,PL2,0);gear((2.85,3.6,3.0),1.55,18,PLM,3);gear((2.55,3.2,1.0),.55,9,SCA,8)
+    for sg in(-1,1):   # ribs
+        for y in(1.0,2.35,3.7):b.box((sg*3.05,y,2.3),(.16,.17,2.0),PL2);b.box((sg*2.6,y,4.35),(.62,.17,.16),PL2)
+    for x,y,z in((-1.35,3.1,3.05),(1.30,2.6,3.35)):b.box((x,y,z+.62),(.012,.012,.55),PL2);b.ring((x,y,0),8,.17,.17,z-.16,z+.10,LG);b.ring((x,y,0),8,.21,.13,z+.10,z+.18,SCA,ri=.01);b.ring((x,y,0),8,.13,.19,z-.22,z-.16,SCA,ri=.01)
+    return b.done().mesh()
+CELL_=once(cellar_)
+def toy_():   # the giant, as he made it, out of scraps
+    b=Blk();x,y,z=.62,1.38,.42;B=lambda c,h,col,**k:b.box((x+c[0],y+c[1],z+c[2]),h,col,yaw=14,**k)
+    for sg in(-1,1):B((sg*.055,0,.06),(.036,.045,.06),CRM_);B((sg*.155,-.01,.19),(.030,.036,.075),CRM_)
+    B((0,0,.19),(.115,.062,.075),PLM);B((0,-.06,.20),(.036,.008,.036),SCA);B((0,0,.283),(.15,.08,.018),PL2,tap=.8);B((0,0,.335),(.045,.045,.036),PLM);B((0,-.044,.337),(.026,.006,.011),SCA)
+    for sg in(-1,1):B((sg*.045,0,.40),(.010,.010,.036),GLD_,shx=sg*.02,tap=.4)
+    return b.done().mesh()
+TOY_=once(toy_)
 SIT=D(hz=-.70,bend=30,hp=12,lx=-.10,rx=.10,ly=-.44,ry=-.44,lz=-.46,rz=-.50,lax=-.10,rax=.10,lay=-.40,ray=-.40,shr=.03)
 SEAT=O2+A(0,1.55,-1.62)
 def little(F,K=(),seed=40):return Free([(0,SIT)]+list(K),F,lambda t:(SEAT+A(0,0,.93*.60),aim((0,-1,0))),seed=seed,k=.60,scarf=False,lively=.35)
@@ -352,12 +384,12 @@ def s21(T):   # he goes to look
 def s22(T):   # what they put in it
     b=little([(0,'closed'),(.86,'bored'),(1.0,'worry')],[(.74,dict(SIT,hp=-14,bend=16),.9)]);a=Free([(0,dict(CALM_))],[(0,'bored')],lambda t:(A(.1,-2.75,.95),aim((0,1,0))),seed=35,wind=(3.2,.8,.3),sp=1.)
     c=C((0,(.95,-4.6,1.95),(.05,1.4,1.3),28,2),(.62,(.62,-1.9,1.55),(.0,1.5,.98),33,1),(T,(.12,-.05,1.12),(0,1.55,.92),35,0))
-    return cam([a,b],lambda t:[RIM_()],c,(0,0,40),post=lambda im,t,s:look_(im),key=lambda t:((-1.6,-5.2,5.4),tuple(SEAT+A(0,0,.5)),38,18,(1.05,.98,.85)),hk=.9)
+    return cam([a,b],lambda t:[RIM_(),CELL_(),TOY_()],c,(0,0,40),post=lambda im,t,s:look_(im),key=lambda t:((-1.6,-5.2,5.4),tuple(SEAT+A(0,0,.5)),38,18,(1.05,.98,.85)),hk=.9)
 @shot('s23',1.97)
 def s23(T):   # and for the first time all day, his face moves
     a=Free([(0,dict(CALM_)),(.50,dict(CALM_,hp=-6,bend=-7,lx=-.24,rx=.24,ly=-.12,ry=-.12,lz=.12,rz=.12,shr=.03),1.5)],[(0,'bored'),(.48,'shock'),(1.35,'worry')],lambda t:(A(.1,-2.75,.95),aim((0,1,0))),seed=35,wind=(3.2,.8,.3),sp=1.)
     b=little([(0,'worry')]);c=quake(C((0,(-1.0,4.1,1.75),(.1,-2.75,1.55),21,-3),(.46,(-.95,3.2,1.75),(.1,-2.75,1.6),23,-2),(1.1,(-.55,.2,1.7),(.1,-2.75,1.68),27,-1),(T,(-.05,-1.35,1.7),(.1,-2.75,1.74),31,0)),[(.48,.018,8)],0.)
-    return cam([a,b],lambda t:[RIM_()],c,(0,0,40),post=lambda im,t,s:look_(im),key=lambda t:((.6,1.4,2.4),(.1,-2.75,1.5),30,14,(.62,.58,.66)),hk=.8)
+    return cam([a,b],lambda t:[RIM_(),TOY_()],c,(0,0,40),post=lambda im,t,s:look_(im),key=lambda t:((.6,1.4,2.4),(.1,-2.75,1.5),30,14,(.62,.58,.66)),hk=.8)
 ORDER='s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 s22 s23'.split()
 if __name__=='__main__':
     import traceback

@@ -73,8 +73,9 @@ for t,a,b_ in LN:
     x=V_[int(a*sr):int(b_*sr)].copy();q=int(.015*sr);x[:q]*=np.linspace(0,1,q);x[-q:]*=np.linspace(1,0,q);w_=int(.11*sr);e=np.sqrt(np.convolve(x*x,np.ones(w_)/w_,'same'))+1e-6;pk=np.percentile(e,92);g=np.where(e<pk*.04,1.,np.clip(pk/e,1,5)**.75);g=np.convolve(g,np.ones(2205)/2205,'same');x*=g;x*=.150/np.sqrt((x[np.abs(x)>.02]**2).mean());p=int(t*sr);vo[p:p+len(x)]+=x[:N-p]
 e=np.convolve(np.abs(vo),np.ones(5200)/5200,'same');duck=1/(1+e*17);duck=np.convolve(np.pad(duck,(3000,3000),'edge'),np.ones(6000)/6000,'same')[3000:-3000][:N]
 mt=mt[:N]+mu[:N]*.5;rr=np.random.default_rng(5);tt=np.arange(int(1.7*sr))/sr;out=[]
-dry=fx[:N]*.40*(.45+.55*duck)+mt*1.55*(.42+.58*duck);wetin=fx[:N]*.40*.22+mt*.30
-for ch in(0,1):ir=rr.normal(size=len(tt))*np.exp(-tt*3.4);ir=flt(ir,120,6500);ir/=np.sqrt((ir**2).sum());z=dry+fftconvolve(wetin,ir)[:N]*(.35+.65*duck)+vo*2.15;out.append(z)
+dry=.36*(fx[:N]*.40*(.38+.62*duck)+mt*1.55*(.34+.66*duck));wetin=.36*(fx[:N]*.40*.22+mt*.30)
+_t=np.arange(N)/sr;hush=np.interp(_t,[0,A('s11',.80),A('s11',1.05),A('s13',.15),A('s13',.60),A('s14')-.02,A('s14'),A('s20',.9),A('s21',.2),END],[1,1,.16,.16,.8,1,1,1,.62,.62])
+for ch in(0,1):ir=rr.normal(size=len(tt))*np.exp(-tt*3.4);ir=flt(ir,120,6500);ir/=np.sqrt((ir**2).sum());z=(dry+fftconvolve(wetin,ir)[:N]*(.35+.65*duck))*hush+vo*1.02;out.append(z)
 z=np.stack(out,1);pk=np.abs(z).max(1);w_=int(.004*sr);en=np.maximum.reduceat(pk,np.arange(0,len(pk),w_));en=np.repeat(en,w_)[:len(pk)];g=np.minimum(1,.95/np.maximum(en,1e-6));g=np.minimum(g,np.convolve(np.pad(g,(3000,3000),'edge'),np.ones(6001)/6001,'valid'));z=np.tanh(z*g[:,None]*1.05)/np.tanh(1.05)*.93;k=int(.30*sr);z[-k:]*=np.linspace(1,0,k)[:,None]
 import wave;w=wave.open('opening.wav','wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(sr);w.writeframes((np.clip(z,-1,1)*32000).astype('<i2').tobytes());w.close()
-db=lambda x:round(float(20*np.log10(np.sqrt((x**2).mean())+1e-6)),1);print('len',N/sr,'peak',round(float(np.abs(z).max()),2));print(' '.join(f'{s}:{db(z[int(T0[s]*sr):int(E_(s)*sr)])}' for s in O));print('voice over rest',[round(db(vo[int(t*sr):int((t+b_-a)*sr)]*1.95)-db((out[0]-vo*1.95)[int(t*sr):int((t+b_-a)*sr)]),1) for t,a,b_ in LN])
+db=lambda x:round(float(20*np.log10(np.sqrt((x**2).mean())+1e-6)),1);print('len',N/sr,'peak',round(float(np.abs(z).max()),2));print(' '.join(f'{s}:{db(z[int(T0[s]*sr):int(E_(s)*sr)])}' for s in O));print('voice over rest',[round(db(vo[int(t*sr):int((t+b_-a)*sr)]*1.02)-db((out[0]-vo*1.02)[int(t*sr):int((t+b_-a)*sr)]),1) for t,a,b_ in LN])
