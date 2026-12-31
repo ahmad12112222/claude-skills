@@ -1,6 +1,7 @@
 """Part five: the biggest crossing in the city, four ways.  Every screen on; every screen off; the road turned to a mirror; and the morning after."""
 from worlds_part4 import *
 import worlds_part1 as W1
+import worlds_town as WT
 from worlds_town import walls,rooftop,F_,tank,skyline
 CX=(0.,0.);RW=10.5   # half the width of a road
 ON=[1.]   # is the electricity on?
@@ -33,13 +34,26 @@ def _x(w,mode):
     # ---- the four corners.  Every one of them is shouting something
     k=0
     def tower(x0,x1,y0,y1,h,k,z0=0.):walls(k,x0,y0,x1,y1,z0,h,gl(1.05) if on else 0.,3.);box(C_('4A527E' if not day else 'C8A8B8'),(x0-.25,y0-.25,h),(x1+.25,y1+.25,h+.8))
-    def shop(x0,x1,y,sy,k,c):   # glass and light at street level
-        n=int((x1-x0)/3.2);[box(C_(['FFF2D8','E8F4FF','FFE0E8'][(i+k)%3],gl(1.7)) if on else C_('5A6290' if not day else 'F0D8D8'),(x0+.3+i*3.2,y-.08 if sy<0 else y-.02,.3),(x0+2.9+i*3.2,y+.02 if sy<0 else y+.08,3.3)) for i in range(n)];box(C_(c),(x0-.1,y-(1.1 if sy<0 else 0),3.5),(x1+.1,y+(0 if sy<0 else 1.1),4.1))
-        if on:[w.lamp((x0+1.5+i*3.2,y+sy*1.6,2.),['FFE2B0','CFE4FF','FFC0D8'][(i+k)%3],4.5) for i in range(0,n,2)]
+    def shops(p,q,yaw,k):   # a row of real shops along a wall: window, door, name, blind, and somebody's bicycle
+        p,q=np.array(p,float),np.array(q,float);L=np.linalg.norm(q-p);n=max(1,int(L/3.7));u=(q-p)/L;R=Rz(yaw);o=R@np.array([0,-1.,0]);o=o[:2]
+        for i in range(n):
+            m=p+u*(L*(i+.5)/n);W_=L/n-.25;sh,nm,bg,ac=WT.shopday(k*3+i);c3=lambda d,z:(m[0]+o[0]*d,m[1]+o[1]*d,z);card(T_(sh,'FFFFFF',gl(1.55) if on else 0.),c3(.06,1.62),W_,2.95,yaw);box_=lambda c,d,z,b,h,t_:obox(c,c3(d,z),(b,t_,h),yaw);box_(C_(ac),.16,3.62,W_+.1,.95,.34)
+            t2=tex('nm5%d'%((k*3+i)%8),220,60,lambda c,nm=nm,ac=ac:words(c,nm,110,30,44,'FFFFFF' if ac not in('F2E2C0','F2C04A','F2D27A') else '3A2A4A'),ac);card(T_(t2,'FFFFFF',gl(1.3) if on else 0.),c3(.35,3.62),min(W_-.3,3.1),.82,yaw)
+            cl=[('E8505A','FFF6E8'),('3E9A6A','FFF6E8'),('F2B03E','FFF6E8'),('4A7AB8','FFF6E8')][(k+i)%4];m7=8;a=np.array([m[0],m[1]])
+            for z in range(m7):   # striped blind
+                e=lambda f,d,h:(a[0]+u[0]*(W_*(f-.5))+o[0]*d,a[1]+u[1]*(W_*(f-.5))+o[1]*d,h);V=[e(z/m7,1.35,2.65),e((z+1)/m7,1.35,2.65),e((z+1)/m7,.10,3.2),e(z/m7,.10,3.2)];quad(C_(cl[z%2]),V if yaw in(0,) or 1 else V[::-1]);quad(C_(cl[z%2]),[e(z/m7,1.36,2.42),e((z+1)/m7,1.36,2.42),e((z+1)/m7,1.35,2.65),e(z/m7,1.35,2.65)])
+            if on and i%2==0:w.lamp((*c3(1.9,2.2)[:2],2.2),['FFE2B0','CFE4FF','FFC0D8'][(i+k)%3],4.8)
+            if mode!='mirror':
+                b=(k*5+i)%6
+                if b==0:place(w,lambda:bike(['C84A4A','4A8AB8','3E9A7A'][i%3]),yaw+8,c3(1.0,.14))
+                elif b==1:obox(C_(['D83A4A','3A6AC8'][k%2]),c3(.75,1.1),(1.05,.8,1.95),yaw);card(C_('E8FAFF',2.2 if on else .0),c3(1.17,1.35),.8,1.0,yaw)
+                elif b==2:[(cyl(C_('B8603E'),(c3(.7,.14)[0]+u[0]*d,c3(.7,.14)[1]+u[1]*d,.14),.24,.42,.30,9),ball(C_(['4E9A5E','3E8A72'][z%2]),(c3(.7,.14)[0]+u[0]*d,c3(.7,.14)[1]+u[1]*d,.92),.36,(1,1,1.1),7)) for z,d in enumerate((-1.1,-.3,.5))]
+                elif b==3:obox(C_('F6F2E4'),c3(1.6,.62),(.7,.08,.95),yaw,-14);obox(C_('C8384A'),c3(1.66,.80),(.5,.03,.30),yaw,-14)
+                elif b==4:[obox(T_('wood','B8784E',0,1),(c3(.9,.34)[0]+u[0]*d,c3(.9,.34)[1]+u[1]*d,.34+z*.42),(.62,.5,.38),yaw) for d,z in((-.8,0),(-.1,0),(-.45,1))]
     SG=[('カラオケ','E0203A','FFFFFF'),('薬','F4F6FA','E0203A'),('本','1A2A5A','FFFFFF'),('ラーメン','F2B81E','1A1638'),('麻雀','2A7A5A','FFFFFF'),('ホテル','F4F6FA','2A3A8A'),('居酒屋','C8321E','FFE8B0'),('歯科','3AA8C8','FFFFFF')]
     for sx in(-1,1):
         for sy in(-1,1):
-            a=RW+4.4;H_=[26,34,22,30][k];x0,x1=sorted((sx*a,sx*(a+15)));y0,y1=sorted((sy*a,sy*(a+13)));tower(x0,x1,y0,y1,H_,[7,2,11,4][k],4.2);box(C_('39406A' if not day else 'C09AAA'),(x0,y0,0),(x1,y1,4.2));fy=y0 if sy>0 else y1;shop(x0,x1,fy,-sy,k,['E0203A','2A6AC8','2AA87A','F2B81E'][k]);rooftop(w,15,13,H_+.8,[3,6,0,5][k],x0,y0) if mode!='mirror' else 0
+            a=RW+4.4;H_=[26,34,22,30][k];x0,x1=sorted((sx*a,sx*(a+15)));y0,y1=sorted((sy*a,sy*(a+13)));tower(x0,x1,y0,y1,H_,[7,2,11,4][k],4.2);box(C_('39406A' if not day else 'C09AAA'),(x0,y0,0),(x1,y1,4.2));fy=y0 if sy>0 else y1;fx=x0 if sx>0 else x1;shops((x0,fy),(x1,fy),0 if sy>0 else 180,k);shops((fx,y0),(fx,y1),-90 if sx>0 else 90,k+4);rooftop(w,15,13,H_+.8,[3,6,0,5][k],x0,y0) if mode!='mirror' else 0
             for j in range(4):   # signs up the corner
                 s,b,c=SG[(k*3+j)%8];h=.62*len(s)*1.5;z=7.5+j*4.6
                 if z+h/2<H_:turned(lambda:(box(C_('1A1E3A'),(-.62,-.12,-h/2-.1),(.62,.12,h/2+.1)),card(T_(signv(str((k*3+j)%8),s,b,c),'FFFFFF',gl(1.25)),(0,-.14 if sy>0 else 0,0),1.1,h),turned(lambda:card(T_(signv(str((k*3+j)%8),s,b,c),'FFFFFF',gl(1.25)),(0,0,0),1.1,h),Rz(180),(0,.14,0))),Rz(0),(sx*(a+(1.4 if j%2 else 13.4)),fy-sy*.75,z))
@@ -47,7 +61,10 @@ def _x(w,mode):
             for i in range(3):   # and the road going back from it, never the same thing twice
                 for ax in(0,1):
                     d=a+15+2+i*12.5;h=g.uniform(12,30)+i*4;kk=int(g.integers(12));u0,u1=sorted((sx*d,sx*(d+10.5))) if ax==0 else sorted((sx*a,sx*(a+11)));v0,v1=sorted((sy*a,sy*(a+11))) if ax==0 else sorted((sy*(d-2),sy*(d+8.5)));tower(u0,u1,v0,v1,h,kk);[tank(u0+3,v0+4,h+.8,1.)] if i%2 else 0
+            if mode!='mirror':   # trees with lights in, along the kerb
+                for q in(5.5,12.,19.,27.):WT.tree(sx*(RW+2.6),sy*(RW+q),.14,.95,('3E9A6A','2E7A5A') if not day else ('F2A8B8','E88AA0'),4,q);[ball(C_('FFE8A8',gl(3.6)),(sx*(RW+2.6)+.8*math.cos(b*2.4+q),sy*(RW+q)+.8*math.sin(b*2.4+q),1.9+.25*(b%3)),.07,(1,1,1),5) for b in range(6)] if on else 0
             k+=1
+    for i,x in enumerate((-26.,-13.5,-1.5,10.,22.)):h=[24,34,28,40,22][i];tower(x,x+11.2,-104.+3*(i%2),-92.+3*(i%2),h,[3,8,1,6,10][i]);[tank(x+4,-98.,h+.8,1.3)] if i%2 else box(C_('5A6290' if not day else 'D8B4C0'),(x+2,-101,h+.8),(x+8,-95,h+5.))
     # ---- two faces of the same man, looking down on everybody
     for sx in(-1,1):
         a=RW+4.4;x=sx*(a+6.8);y=a-.35;z=17.5;box(C_('14182E'),(x-6.3,y-.1,z-8.6),(x+6.3,y+.4,z+8.6))
@@ -59,6 +76,14 @@ def _x(w,mode):
     yv=44.;c1='4A5488' if not day else 'D0A8B4';box(C_(c1),(-90,yv-3,7.),(90,yv+3,8.4));box(C_('5E68A0' if not day else 'F0C8C8'),(-90,yv-3.2,8.4),(90,yv-2.9,9.3));[box(C_('3A4274' if not day else 'B08AA0'),(q-.9,yv-2.2,0),(q+.9,yv+2.2,7.)) for q in(-60,-46,-32,-18,18,32,46,60)];[box(C_('C8D0E8'),(-90,yv+q-.08,8.4),(90,yv+q+.08,8.6)) for q in(-1.2,1.2)]
     for q in range(-84,85,14):pipe(C_('2A3060' if not day else '8A6A88'),[(q,yv+2.6,8.4),(q,yv+2.6,14.6),(q,yv-1.5,14.9)],.13,6,1)
     wire(C_('1A1E3A'),(-90,yv,14.2),(90,yv,14.2),.0,.04,4)
+    cA,cB,cC=dict(on=('5A66A2','3E4880','8A96D0'),off=('262E60','1C2350','343E78'),mirror=('222A5C','182048','303A72'),day=('E0B4BC','B88898','F6D4CC'))[mode]
+    for x0,x1 in((-13.,13.),(18.,32.),(32.,46.),(46.,60.),(-32.,-18.),(-46.,-32.),(-60.,-46.)):   # arches
+        n=15;X=np.linspace(x0,x1,n);zc=lambda x:2.6+4.4*math.sqrt(max(0,1-((2*x-x0-x1)/(x1-x0))**2));[quad(C_(cA),[(a,yv-3.05,zc(a)),(b,yv-3.05,zc(b)),(b,yv-3.05,7.05),(a,yv-3.05,7.05)]) for a,b in zip(X[:-1],X[1:])];pipe(C_(cC),[(x,yv-3.1,zc(x)) for x in X],.16,6,1);[quad(C_(cB),[(a,yv-3.05,zc(a)),(a,yv+3,zc(a)),(b,yv+3,zc(b)),(b,yv-3.05,zc(b))]) for a,b in zip(X[:-1],X[1:])]
+        if abs(x0)>14 and on:quad(C_('FFD08A',1.5),[(x0+2,yv-2.4,.3),(x1-2,yv-2.4,.3),(x1-2,yv-2.4,3.0),(x0+2,yv-2.4,3.0)]);w.lamp(((x0+x1)/2,yv-5,2.),'FFC27A',7.)
+    for q in np.arange(-88,89,2.2):box(C_(cC),(q-.10,yv-3.32,7.1),(q+.10,yv-3.05,9.25))
+    box(C_(cC),(-90,yv-3.36,9.2),(90,yv-2.8,9.42));box(C_(cB),(-90,yv-3.34,7.0),(90,yv-3.0,7.22))
+    for q in np.arange(-42,43,7.):ball(C_('FFF0C8',gl(3.8)),(q,yv-3.2,9.75),.20,(1,1,1),7);pipe(C_(cB),[(q,yv-3.2,9.4),(q,yv-3.2,9.7)],.05,5,1)
+    box(C_('E8C83A' if on or day else '3A3A60'),(-3.4,yv-3.5,7.35),(3.4,yv-3.36,8.75));card(T_(tex('low',220,50,lambda c:(c.drawRect(skia.Rect.MakeWH(220,50),fillp('F2C83A')),[c.drawPath(poly([(x,50),(x+10,50),(x+30,0),(x+20,0)]),fillp('2A2440')) for x in(-10,12,188,210)],words(c,'高さ 4.5m',110,26,30,'2A2440'))),'FFFFFF',gl(.9) if on else 0.),(0,yv-3.56,8.05),6.4,1.25)
     CL=dict(on=['2E3666','3A4278','283058'],off=['1A2050','222A5E','161B44'],mirror=['181E4A','20275A','141840'],day=['D8A0B8','C48EB0','E8B4BC'])[mode]
     skyline(74,-110,-22,3,CL,'FFE6B0' if on else CL[1],(18,46),.20 if on else 0.);skyline(74,22,112,5,CL,'FFE6B0' if on else CL[1],(18,46),.20 if on else 0.);skyline(80,-24,24,9,CL,'FFE6B0' if on else CL[1],(5,11),.14 if on else 0.);skyline(130,-160,160,11,[CL[1],CL[0]],'FFD27A' if on else CL[0],(14,40),.14 if on else 0.)
     ON[0]=1.
@@ -69,7 +94,14 @@ def _dark(c):   # nobody's home in any of the windows
 def _morn(c):   # night paint seen by the first sun
     c=np.asarray(c,float)
     if c.ndim==1:return c
-    m=c.max(-1,keepdims=True);k=np.clip((m-.62)*5,0,1);d=np.clip(c*1.05*.62+np.array([.90,.70,.74])*.36,0,1);return d*(1-k)+np.array([.99,.90,.84])*k
+    m=c.max(-1,keepdims=True);k=np.clip((m-.62)*5,0,1);d=np.clip(c*.92+np.array([.96,.78,.72])*.24,0,1);return d*(1-k)+np.array([.99,.90,.84])*k
+def litter(w):   # what fourteen million people leave behind
+    g=RG(71);wt=scr('want',_want)
+    for i in range(46):
+        x,y=g.uniform(-9.5,9.5),g.uniform(-9,34);a=g.uniform(0,6.28);s_=g.uniform(.30,.46);u=np.array([math.cos(a),math.sin(a)])*s_;v=np.array([-u[1],u[0]])*.66;z=.016+.002*(i%5)
+        if math.hypot(x,y-1.5)<1.6:continue
+        quad(T_(wt,'FFFFFF',0.) if i%3 else C_(['F6F2E4','F2C04A','E8505A'][i%9//3]),[(x-u[0]-v[0],y-u[1]-v[1],z),(x+u[0]-v[0],y+u[1]-v[1],z+.03),(x+u[0]+v[0],y+u[1]+v[1],z),(x-u[0]+v[0],y-u[1]+v[1],z+.05)])
+    for i in range(9):x,y=g.uniform(-9,9),g.uniform(4,28);obox(C_('2A2E4E'),(x,y,.07),(.34,.09,.09),g.uniform(0,180))
 @world
 def kessen(w):   # EVERY SCREEN ON.  Blue-black and white and one red.  Nowhere in it to stand that isn't lit
     w.sky=('3A3F86','1E2360','0C0F34');w.stars=.6;w.cloud=('4A4C96',.8);w.moon=((.03,1,.36),.12,'F4F2FF');w.shade,w.light=(.52,.54,.92),(.98,1.0,1.26);w.sun=(-.35,.45,.72);w.fog=(50,230,.62,'343A86');w.fig=((.98,.99,1.10),(.56,.56,.92));w.box=(0,5,46);_x(w,'on');w.pal=drained(.72,(.96,.98,1.08),.98)
@@ -81,7 +113,7 @@ def kagami(w):   # THE ROAD IS A MIRROR.  And mirrors only show what's there
     w.sky=('2A3480','141B58','060A2C');w.stars=1.;w.cloud=('26307A',.35);w.moon=((.03,1,.36),.12,'DCE6FF');w.shade,w.light=(.40,.42,.80),(.74,.80,1.22);w.sun=(-.20,.62,.60);w.fog=(40,200,.62,'1C2468');w.fig=((.84,.90,1.14),(.42,.44,.80));w.box=(0,5,46);w.pal=_dark;_x(w,'mirror')
 @world
 def yoake(w):   # THE SAME, WITH THE SUN COMING.  Rose and gold, everything wet, shadows a street long
-    w.sky=('FFD890','FF9A8E','7A78C8');w.stars=.0;w.cloud=('FFD0B0',1.);w.moon=None;w.shade,w.light=(.66,.54,.86),(1.28,1.08,.90);w.sun=(.10,.90,.30);w.fog=(40,210,.70,'FFB89A');w.fig=((1.12,1.03,.95),(.84,.70,.90));w.box=(0,5,46);w.pal=_morn;_x(w,'day');a=np.linspace(0,2*math.pi,49);mesh_(C_('FFF8DC',4.6),[(0,160,24)]+[(19*math.cos(q),160,24+19*math.sin(q)) for q in a],[[0,i+1,i+2,0] for i in range(48)])
+    w.sky=('FFD890','FF9A8E','7A78C8');w.stars=.0;w.cloud=('FFC8A8',.25);w.moon=None;w.shade,w.light=(.66,.56,.82),(1.34,1.12,.88);w.sun=(.62,.52,.44);w.fog=(60,260,.55,'FFC2A0');w.fig=((1.12,1.03,.95),(.84,.70,.90));w.box=(0,5,46);w.pal=_morn;_x(w,'day');a=np.linspace(0,2*math.pi,49);mesh_(C_('FFF8DC',4.6),[(0,160,24)]+[(19*math.cos(q),160,24+19*math.sin(q)) for q in a],[[0,i+1,i+2,0] for i in range(48)]);litter(w)
 @world
 def karappo(w):   # THE RED ROOM, when they've all gone
     o=WLG.tex

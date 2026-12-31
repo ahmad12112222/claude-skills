@@ -34,7 +34,7 @@ def ringof(n,r0,r1,seed,gap=(),c=(0.,0.),face=None,sq=1.,dy=1.):   # people pack
     return L
 class Crowd:
     def __init__(s,P,tint=(.80,.82,1.08),lights=.5,h=1.72,sat=.62):s.P=P;s.ti=tint;s.li=lights;s.h=h;s.sat=sat
-    def pre(s,im,t,sc,mood=lambda i,t:'a',move=None,tint=None,lights=None,far=(26,120,(.20,.22,.52)),turnto=None,bounce=.03,mir=.55,sat=None):
+    def pre(s,im,t,sc,mood=lambda i,t:'a',move=None,tint=None,lights=None,far=(26,120,(.20,.22,.52)),turnto=None,bounce=.03,mir=.55,sat=None,rock=1.6):
         e=sc.e;fl=sc.l/18*960;Q=[];ti=np.array(tint or s.ti,float);li=s.li if lights is None else lights;sat=s.sat if sat is None else sat
         for i,(x,y,tn,n,sd) in enumerate(s.P):
             z=0.
@@ -55,7 +55,7 @@ class Crowd:
             L=[]
             def f(c,fl_=0):
                 for d,x,y,z,tn,n,sd,i in b:
-                    dr=(math.sin(i*1.7+t*(2.+.5*(i%3)))*.5+.5)*bounce;p0=pj(sc,(x,y,(z+dr)*(1 if not fl_ else -1)));p1=pj(sc,(x,y,(z+dr+s.h)*(1 if not fl_ else -1)))
+                    dr=(math.sin(i*1.7+t*(2.+.5*(i%3))*(1. if rock<3 else 5.))*.5+.5)*bounce;p0=pj(sc,(x,y,(z+dr)*(1 if not fl_ else -1)));p1=pj(sc,(x,y,(z+dr+s.h)*(1 if not fl_ else -1)))
                     if p0 is None or p1 is None:continue
                     a,bb=p0[0],p1[0];hh=math.hypot(bb.x()-a.x(),bb.y()-a.y()) if hasattr(a,'x') and callable(getattr(a,'x',None)) else math.hypot(bb[0]-a[0],bb[1]-a[1])
                     if hh<3:continue
@@ -63,7 +63,7 @@ class Crowd:
                     fo=min(1,max(0,(d-far[0])/(far[1]-far[0])));Lm=np.array([.30,.55,.15]);M=np.zeros((4,5))
                     for r_ in range(3):M[r_,:3]=((1-sat)*Lm+sat*np.eye(3)[r_])*ti[r_]*(1-fo*.8);M[r_,3]=far[2][r_]*fo*.8
                     M[3,3]=1;P_=skia.Paint(AntiAlias=True,ColorFilter=skia.ColorFilters.Matrix([float(q) for q in M.flatten()]));ax,ay=(a.x(),a.y()) if callable(getattr(a,'x',None)) else (a[0],a[1]);bx_,by_=(bb.x(),bb.y()) if callable(getattr(bb,'x',None)) else (bb[0],bb[1])
-                    c.save();c.translate(ax,ay);c.rotate(math.degrees(math.atan2(bx_-ax,-(by_-ay)))+(1.6*math.sin(t*2.3+i) if bounce else 0));of=(448-HP)*.36/448;c.drawImageRect(sprite(n,m,v,lv),skia.Rect.MakeLTRB(-W_/2,-H_*(1-of*0-.055),W_/2,H_*.055),skia.SamplingOptions(skia.FilterMode.kLinear),P_);c.restore()
+                    c.save();c.translate(ax,ay);c.rotate(math.degrees(math.atan2(bx_-ax,-(by_-ay)))+((rock*math.sin(t*(2.3 if rock<3 else 13.)+i*1.7)) if bounce else 0));of=(448-HP)*.36/448;c.drawImageRect(sprite(n,m,v,lv),skia.Rect.MakeLTRB(-W_/2,-H_*(1-of*0-.055),W_/2,H_*.055),skia.SamplingOptions(skia.FilterMode.kLinear),P_);c.restore()
                     if not fl_ and li and m=='a' and i%3!=1 and v!=180 and d>5.5 and e[2]<11+d*.4:L.append((ax+W_*(-.20 if v==0 else -.10),ay-H_*.66,min(H_,420.),i))
             dn=min(q[0] for q in b);oc=np.clip((sc.dep-dn+.6)/.3,0,1)[...,None].astype(np.float32)
             if mk is not None and dn<60:o=over(im,lambda c:f(c,1));im=im+(o-im)*mk*mir*np.clip((sc.dep-dn*.45)/.5,0,1)[...,None].astype(np.float32)

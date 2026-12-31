@@ -58,3 +58,10 @@ The user marked these times; each is a rule now.
 - **Vehicles** need real parts: windows, rails, lettering, lights, wakes, rotor blur.
 - **Far cities** need rooftops, signs, cranes and lit windows, not boxes with dots.
 - `motion_check.py` compares two versions of a shot for stillness and sudden jolts.
+
+## Lessons from checking Part 5
+- **Front-row extras** must not share one pose. Give each a different idle (folded arms, clasped hands, thinking, hand on hip) and let them shift about.
+- **City streets need life at ground level**: shopfronts with names and blinds, trees, bikes, vending machines, litter, and something at both ends of every road.
+- **Rings on water** are thin lines, not filled discs, especially in the first few frames.
+- **Reflected clouds** go only where the ground mirrors open sky, never over reflected buildings.
+- After building a set, look at it from every direction the cameras face.
