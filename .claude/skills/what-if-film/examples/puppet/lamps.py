@@ -37,6 +37,6 @@ def voice(f,a,e,t,g=1.):
     while e0<len(y)/sr-.02 and e0-e<.22 and np.sqrt((y[int(e0*sr):int(e0*sr)+400]**2).mean())>.006:e0+=.01
     y=y[int(a0*sr):int(e0*sr)].astype(float).copy();k=int(.012*sr);y[:k]*=np.linspace(0,1,k);y[-k:]*=np.linspace(1,0,k);w=int(.11*sr);q=np.sqrt(np.convolve(y*y,np.ones(w)/w,'same'))+1e-6;pk=np.percentile(q,92);gg=np.clip(pk/q,1,5)**.6;gg=np.where(q<pk*.04,1.,gg);y*=np.convolve(gg,np.ones(2200)/2200,'same');y*=.13*g/np.sqrt((y[np.abs(y)>.02]**2).mean());add(y,t-(a-a0),1.,vo);SP.append((f,round(t,2),round(t+e0-a,2)))
 SP=[]
-voice('mum',.20,.96,At(2,.34));voice('dad10',1.48,2.12,At(5,.30));voice('mum',2.26,3.82,At(6,.05));voice('dad10',3.55,4.47,At(7,.07));voice('mum',4.69,5.58,At(8,.07));voice('dad10',5.81,6.76,At(9,.08))
+voice('mum',.20,.96,At(2,.34));voice('dad10',1.48,2.12,At(5,.30),1.6);voice('mum',2.26,3.82,At(6,.05));voice('dad10',3.55,4.47,At(7,.07));voice('mum',4.69,5.58,At(8,.07));voice('dad10',5.81,6.76,At(9,.08))
 e=np.convolve(np.abs(vo),np.ones(4410)/4410,'same');dk=1/(1+e*10);m=(vo*1.75+fx*1.5*(.6+.4*dk)+mu*1.35*(.42+.58*dk))[:N];m=np.tanh(m*1.1);k=int(.25*sr);m[-k:]*=np.linspace(1,0,k)**.7;w=wave.open('a_.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(sr);w.writeframes((m.clip(-1,1)*32000).astype('<i2').tobytes());w.close()
 subprocess.run(['ffmpeg','-v','error','-y','-i','v_.mp4','-i','a_.wav','-c:v','copy','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',sys.argv[1]]);print('secs',round(c,2))

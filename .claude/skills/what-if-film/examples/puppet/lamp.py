@@ -37,10 +37,10 @@ def lampman(c,x,y,h,t,jit=0,**k):dad.draw(c,x+jit,y,h,lid=.02,mouth='flat',**{**
 MX=lambda t:K([(0,-120.)],t)
 def s1(c,t):   # in comes Mum, not a care in the world.  then a second look.
     lampman(c,1408,842,568,t);tw=1.62;x=-90+min(t,tw)*(1000+90)/tw;v=t<tw;ph=min(t,tw)*2.0
-    kid2(c,t,560,900,430,turn=K([(0,-.5),(.55,0),(.95,.5)],t,.2),look=(K([(0,-.6),(.5,.3),(.9,.8)],t,.12),0),lid=.8)
     w=walk(ph) if v else {};d=t-tw
     if v:mum.draw(c,x,850,540,turn=.55,lid='happy',mouth='smile',sway=.10*math.sin(ph*12.6-.8),**w)
     else:mum.draw(c,x,850,540,turn=K([(0,.55),(.02,.35),(.42,.75)],d,.13),lid=K([(0,1.),(.42,.42)],d),mouth=St([(0,'smile'),(.10,'dot'),(.45,'flat')],d),look=(K([(0,0),(.40,.6)],d),0),brow=K([(0,.3),(.42,-.3)],d),lean=K([(0,-7),(.12,0)],d,.2),sway=K([(0,.35),(.05,-.2),(.25,0)],d,.2),tilt=K([(0,0),(.42,6)],d))
+    kid2(c,t,560,900,430,turn=K([(0,-.5),(.55,0),(.95,.5)],t,.2),look=(K([(0,-.6),(.5,.3),(.9,.8)],t,.12),0),lid=.8)
 def kid2(c,t,x,y,h,**k):
     q=k.pop('look',(0,0));kid.draw(c,x,y,h,look=q,mouth=k.pop('mouth','flat'),sway=.05*math.sin(t*3),bob=.002*math.sin(t*3.4),**k)
 def s2(c,t):mum.draw(c,900,1980,1720,turn=K([(0,-.1),(.10,.55)],t,.18),lid=bl(t,(.0,),K([(0,1.),(.30,.40)],t)),ang=K([(0,0),(.30,14)],t),brow=K([(0,.4),(.30,-.55)],t),look=(K([(0,0),(.10,.55)],t),0),mouth=say('mum',.20,.96,.34,t,-.5,'flat'),tilt=K([(0,-3),(.10,2),(.34,5)],t),sway=K([(0,0),(.10,.4),(.24,0)],t,.2))
