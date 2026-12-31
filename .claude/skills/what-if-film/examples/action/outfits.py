@@ -4,9 +4,9 @@ PI=math.pi
 def tri(nu,nv,close=False):
     i=np.arange(nu*nv).reshape(nu,nv);q=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4);return np.concatenate([q[:,[0,1,2]],q[:,[0,2,3]]]).astype(np.int32)
 class Tailor:
-    def __init__(s,R,p,piv):s.R=np.asarray(R,float);s.p=np.asarray(p,float);s.piv=np.asarray(piv,float);s.out=[]
+    def __init__(s,R,p,piv):s.R=np.asarray(R,float);s.p=np.asarray(p,float);s.piv=np.asarray(piv,float);s.out=[];s.kf=1.
     def grid(s,G,cols,line=1.2,flip=False,gloss=0.,ref=None,edge=None,crease=0):   # G (nu,nv,3) in his own space.  outside is away from ref (his middle, unless told)
-        nu,nv=G.shape[:2];n=np.cross(np.gradient(G,axis=0),np.gradient(G,axis=1));n/=np.linalg.norm(n,axis=-1,keepdims=True)+1e-9;o=G-(np.stack([G[...,0]*0,G[...,1]*0,G[...,2]],-1) if ref is None else ref);fl=(n*o).sum()<0;n=-n if fl else n
+        G_=G;G=G*s.kf;ref=None if ref is None else ref*s.kf;nu,nv=G.shape[:2];n=np.cross(np.gradient(G,axis=0),np.gradient(G,axis=1));n/=np.linalg.norm(n,axis=-1,keepdims=True)+1e-9;o=G-(np.stack([G[...,0]*0,G[...,1]*0,G[...,2]],-1) if ref is None else ref);fl=(n*o).sum()<0;n=-n if fl else n
         W_=lambda x:((x-s.piv)@s.R.T+s.p).astype(np.float32);Nn=lambda x:(x@s.R.T).astype(np.float32);V=W_(G.reshape(-1,3));N=Nn(n.reshape(-1,3));T0=tri(nu,nv);P=PM(nu*nv,T0 if fl else T0[:,::-1].copy(),cols,line);P.v=V;P.n=N;P.gloss=gloss;L=[]
         ed=(line>.5) if edge is None else edge
         if ed:
@@ -16,7 +16,7 @@ class Tailor:
         r=np.random.default_rng(nu*nv)
         for _ in range(crease):   # folds, drawn up from the hem
             k=int(r.integers(4,nv-4));a=int(nu*r.uniform(.45,.8));b=nu-1-int(r.integers(0,3));0 if b-a<3 else L.append((W_(G[a:b,k]+n[a:b,k]*.004),Nn(n[a:b,k]),1.0))
-        s.out.append(dict(part=P,v=V,n=N,lines=L,k=1.,vivid=1));return G
+        s.out.append(dict(part=P,v=V,n=N,lines=L,k=1.,vivid=1));return G_
     def wrap(s,K,cols,a0=-PI/2,a1=1.5*PI,na=72,nz=40,fold=0.,fk=9,tear=0.,seed=0,line=1.2,sway=(0,0),crease=None):   # K: (z, half width, half depth, y shift) from top to bottom, round the body from angle a0 to a1; -90 deg is his front
         r=np.random.default_rng(seed);z=np.array([k[0] for k in K]);t=np.linspace(0,1,nz);tt=np.linspace(0,1,len(K));f=lambda j:np.interp(t,tt,[k[j] for k in K]);a=np.linspace(a0,a1,na);Z,RX_,RY_,CY=f(0),f(1),f(2),f(3);ph=r.uniform(0,6);w=t**1.6
         m=1+fold*w[:,None]*(np.cos(a*fk+ph)+.5*np.cos(a*fk*1.7+ph*2))[None];te=tear*np.interp(a,np.linspace(a0,a1,34),r.uniform(-1,1,34))*1.;G=np.zeros((nz,na,3));G[...,0]=np.cos(a)[None]*RX_[:,None]*m+sway[0]*(w**1.2)[:,None];G[...,1]=np.sin(a)[None]*RY_[:,None]*m+CY[:,None]+sway[1]*(w**1.2)[:,None];G[...,2]=Z[:,None]+te[None]*(t**6)[:,None];return s.grid(G,cols,line,crease=(8 if fold>.02 else 0) if crease is None else crease)
@@ -26,7 +26,7 @@ class Tailor:
         g=G[:,j0:j1] if axis==1 else G[j0:j1];n=np.cross(np.gradient(G,axis=0),np.gradient(G,axis=1));n/=np.linalg.norm(n,axis=-1,keepdims=True)+1e-9;o=G-np.stack([G[...,0]*0,G[...,1]*0,G[...,2]],-1);n=n if (n*o).sum()>0 else -n;n=n[:,j0:j1] if axis==1 else n[j0:j1];return s.grid(g+n*off,cols,line)
 BLK,WHT,BONE,IND,GRY,RED_,STRAW,BRN=('2C2740','120E20'),('F3EEE6','A99FBE'),('E6D7BC','A08A86'),('39406E','1B1D3E'),('6B6478','383248'),('E2263C','8A0F2E'),('D9B36C','8E6238'),('7A5238','43292A')
 def dress(n,a,F):
-    B=a.a.B;T=Tailor(a.R,a.p0,a.piv);AR={h:[np.asarray(q,float) for q in B.arms[h][:3]] for h in('l','r')};ex=[]
+    B=a.a.B;T=Tailor(a.R,a.p0,a.piv);kf=T.kf=a.k/1.02;AR={h:[np.asarray(q,float)/kf for q in B.arms[h][:3]] for h in('l','r')};ex=[]
     rec=lambda i,c:F[i].update(cols=c)
     TEE,JEAN,SL=(2,3),(1,7,8,13,19),(11,17);belt=(4,5,6)
     def hide(*ii):[F[i].update(hid=1) for i in ii]
@@ -53,7 +53,7 @@ def dress(n,a,F):
     if n==1:   # the wanderer
         rec(2,BLK);rec(3,BLK);hakama(GRY,.20,(.105,.118,.128,.118));sash(RED_,tail=False)
         T.wrap([(1.205,.085,.080,0),(1.16,.200,.150,.0),(1.05,.262,.205,.01),(.90,.292,.235,.02),(.66,.322,.262,.03)],BRN,fold=.055,tear=.055,seed=4,na=110,nz=44);G=T.wrap([(1.235,.088,.086,0),(1.19,.150,.128,0),(1.155,.170,.135,0)],GRY,fold=.03,nz=10)
-        H_=np.asarray(B.at['head'][1],float)+A(0,0,.23*1.02);t_=math.radians(-9);u=np.linspace(0,1,20);aa=np.linspace(0,2*PI,72);g=np.zeros((20,72,3));rr=.012+.395*u;zz=.300-.205*u**.82;g[...,0]=rr[:,None]*np.cos(aa);g[...,1]=rr[:,None]*np.sin(aa);g[...,2]=zz[:,None]+.004*np.cos(aa*36)*u[:,None];g=g@rx(t_).T+H_+A(0,.01,-.03);T.grid(g,STRAW,1.5,ref=H_+A(0,0,-.3),edge=False);T.grid(g[-3:]+A(0,0,.004),BRN,1.,ref=H_+A(0,0,-.3))
+        H_=np.asarray(B.at['head'][1],float)/kf+A(0,0,.23*1.02);t_=math.radians(-9);u=np.linspace(0,1,20);aa=np.linspace(0,2*PI,72);g=np.zeros((20,72,3));rr=.012+.395*u;zz=.300-.205*u**.82;g[...,0]=rr[:,None]*np.cos(aa);g[...,1]=rr[:,None]*np.sin(aa);g[...,2]=zz[:,None]+.004*np.cos(aa*36)*u[:,None];g=g@rx(t_).T+H_+A(0,.01,-.03);T.grid(g,STRAW,1.5,ref=H_+A(0,0,-.3),edge=False);T.grid(g[-3:]+A(0,0,.004),BRN,1.,ref=H_+A(0,0,-.3))
     if n==2:   # street ronin: a long open coat over a white tee
         rec(2,WHT);rec(3,WHT);rec(11,WHT);rec(17,WHT);[rec(i,IND) for i in JEAN]
         G=T.wrap([(1.205,.098,.088,.012),(1.165,.176,.118,.006),(1.06,.203,.146,.006),(.90,.208,.158,.008),(.70,.226,.180,.012),(.42,.262,.220,.03)],BLK,a0=-PI/2+.62,a1=1.5*PI-.62,fold=.045,seed=2,na=90,nz=46,tear=.012);T.band(G,0,5,BONE);T.band(G,-5,None,BONE);T.band(G,-4,None,RED_,axis=0);sleeves(BLK,(.066,.074,.080,.092,.112),1.92,trim=BONE)
@@ -61,7 +61,7 @@ def dress(n,a,F):
         vneck(WHT,BONE,.62,flare=.018);hide(*TEE);[rec(i,WHT) for i in SL];sleeves(WHT,(.066,.076,.082),1.02,fold=.05);[rec(i,WHT) for i in JEAN];hakama(WHT,.16,(.108,.122,.130,.118));sash(BLK);straps('l',BONE,.1);straps('r',BONE,.1)
     if n==4:   # hooded cloak
         rec(2,BLK);[rec(i,('3A3448','1B1628')) for i in JEAN];hide(*())
-        T.wrap([(1.225,.105,.100,.02),(1.165,.205,.150,.01),(1.0,.250,.196,.015),(.70,.285,.232,.03),(.20,.335,.290,.06)],IND,a0=-PI/2+.30,a1=1.5*PI-.30,fold=.055,tear=.07,seed=7,na=120,nz=60);H_=np.asarray(B.at['head'][1],float)+A(0,0,.23*1.02)
+        T.wrap([(1.225,.105,.100,.02),(1.165,.205,.150,.01),(1.0,.250,.196,.015),(.70,.285,.232,.03),(.20,.335,.290,.06)],IND,a0=-PI/2+.30,a1=1.5*PI-.30,fold=.055,tear=.07,seed=7,na=120,nz=60);H_=np.asarray(B.at['head'][1],float)/kf+A(0,0,.23*1.02)
         el=np.linspace(-1.05,1.56,34);az=np.linspace(-PI/2+.98,1.5*PI-.98,60);g=np.zeros((34,60,3));R0=.292;c=np.cos(el)[:,None];g[...,0]=np.cos(az)*c*R0;g[...,1]=np.sin(az)*c*R0*1.05+.030;g[...,2]=np.sin(el)[:,None]*R0*1.05;top=el>1.02;g=g+H_;T.grid(g,IND,1.5,ref=H_);q=g+(g-H_)*.02;T.grid(q[:,:3],RED_,1.,ref=H_);T.grid(q[:,-3:],RED_,1.,ref=H_);T.wrap([(1.255,.10,.095,-.004),(1.20,.150,.125,-.004),(1.16,.155,.128,0)],IND,fold=.03,nz=10)
     if n==5:   # festival yukata with ink drops
         G=vneck(IND,WHT,.70);hide(*TEE);hide(*SL);sleeves(IND,(.068,.084,.096,.118,.150),1.72,fold=.05,trim=WHT);hide(*JEAN);S_=T.wrap([(.82,.176,.128,0),(.60,.186,.142,0),(.35,.184,.146,.004),(.13,.186,.150,.008)],IND,fold=.028,fk=7,nz=40,na=100);sash(RED_,.745,.85,tail=True)
@@ -87,7 +87,7 @@ def dress(n,a,F):
     if n==8:   # Hana's noodle shop
         rec(2,WHT);rec(3,WHT);rec(11,WHT);rec(17,WHT);[rec(i,('3A3448','1B1628')) for i in JEAN];g=np.zeros((30,30,3));u=np.linspace(0,1,30);w=np.interp(u,[0,.12,.32,.36,1],[.070,.080,.105,.158,.176]);x=np.linspace(-1,1,30);g[...,0]=w[:,None]*x;g[...,2]=(1.10-.68*u)[:,None]+.004*np.cos(x*9)*u[:,None];dd=np.interp(u,[0,.2,.45,1],[.118,.136,.142,.160]);g[...,1]=-(dd[:,None]*np.sqrt(np.clip(1-(g[...,0]/.215)**2,.05,1))+.012+.010*np.cos(x*8+1)*u[:,None]);T.grid(g,IND,1.2,flip=True)
         aa=np.linspace(0,2*PI,26);out=np.stack([np.cos(aa),np.zeros(26),np.sin(aa)],1);c=A(0,-.156,.98);T.grid(c+np.stack([np.zeros(26),np.full(26,1.)])[...,None]*out*.042,WHT,.6,edge=False);dq=np.stack([np.cos(aa),np.zeros(26),np.sin(aa)+np.clip(np.sin(aa),0,1)**4*.9],1);T.grid(c+A(0,-.004,-.006)+np.stack([np.zeros(26),np.full(26,1.)])[...,None]*dq*.019,('1A1426','1A1426'),.4,edge=False)
-        H_=np.asarray(B.at['head'][1],float)+A(0,0,.23*1.02);aa=np.linspace(0,2*PI,70);el=np.linspace(.42,.66,5);R0=.243;g=np.stack([np.stack([np.cos(aa)*math.cos(e)*R0,np.sin(aa)*math.cos(e)*R0,np.full(70,math.sin(e)*R0)],1) for e in el]);T.grid(g+H_,RED_,1.,ref=H_)
+        H_=np.asarray(B.at['head'][1],float)/kf+A(0,0,.23*1.02);aa=np.linspace(0,2*PI,70);el=np.linspace(.42,.66,5);R0=.243;g=np.stack([np.stack([np.cos(aa)*math.cos(e)*R0,np.sin(aa)*math.cos(e)*R0,np.full(70,math.sin(e)*R0)],1) for e in el]);T.grid(g+H_,RED_,1.,ref=H_)
         for k in(-1,1):b=np.zeros((10,4,3));u=np.linspace(0,1,10);b[...,0]=(.03*k+.06*k*u)[:,None]+.0;b[...,2]=(.115-.10*u)[:,None]+np.linspace(-.018,.018,4);b[...,1]=(.215+.05*u)[:,None];T.grid(b+H_,RED_,1.,ref=H_)
         for h in'lr':S_,E_,W_=AR[h];T.tube([S_+(E_-S_)*.62,S_+(E_-S_)*.8,E_],(.070,.072,.070),WHT,n=8,line=1.)
     return [q for q in F if not q.get('hid')]+T.out,ex

@@ -29,18 +29,18 @@ def sub(a,b):
 sub("in vec2 t;","in vec2 t;in vec4 t4;uniform float bo;")
 sub("void main(){vec3 n=","""float hat(vec2 p,float an,float px,float sp,float wd){float c=cos(an),s=sin(an);p=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);float lv=exp2(floor(log2(1./max(px*sp,1e-5))));p*=lv;float x=p.x+(vn(p*vec2(.4,.14))-.5)*.75;float f=abs(fract(x)-.5);float w=wd*(.35+1.3*vn(vec2(floor(x)*3.1,p.y*.30)));float k=max(fwidth(x),.02);return (1.-smoothstep(w-k*.6,w+k*.6,f))*step(.34,vn(vec2(floor(x)*7.7,p.y*.16+3.)));}
 void main(){vec3 n=""")
-sub("float f=smoothstep(fc.x,fc.y,d)*fc.z;","""bool bl=glow<=0.&&glow>-.05&&!wt&&t4.z>0.;
+sub("float f=smoothstep(fc.x,fc.y,d)*fc.z;","""float ru=glow<-.15?0.:1.;bool bl=glow<=0.&&(glow>-.05||glow<-.15)&&!wt&&t4.z>0.;
 if(bl){float se=floor(t4.w/1000.+.0005);vec2 sz=vec2(t4.z,t4.w-se*1000.),uv=t4.xy,h=uv+vec2(se*13.7,se*5.3+I*.013);float px=max(length(vec2(dFdx(uv.x),dFdy(uv.x))),length(vec2(dFdx(uv.y),dFdy(uv.y))));px=clamp(px,.0008,3.);
- float lum=dot(b,vec3(.33)),pale=smoothstep(.42,.6,lum),near=1.-smoothstep(.05,.16,px);float ka=dot(n,sun);
+ float lum=dot(b,vec3(.33)),pale=smoothstep(.42,.6,lum),near=(1.-smoothstep(.05,.16,px))*ru;float ka=dot(n,sun);
  float sdw=min(sh(s1,m1,w+n*.035,.0006),sh(s2,m2,w+n*.035,.0012));float lit=min(st(.16,ka),sdw);vec3 ink=vec3(.07,.045,.115);float K=0.;
  float big=fb(h*.16+2.),mid_=fb(h*.7+5.),fi=vn(h*5.3);c*=mix(1.,mix(.80,1.05,smoothstep(.40,.44,big)),pale)*(1.-.10*step(.60,mid_)*pale);                       // washes
- float run=vn(vec2(h.x*2.6,h.y*.16))*smoothstep(sz.y*1.1,0.,sz.y-uv.y)*pale;c*=1.-.26*smoothstep(.60,.63,run);                                               // rain stains from the top
- if(min(sz.x,sz.y)>1.1){float r=floor(uv.y/1.15);float bx=(uv.x+step(.5,fract(r*.5))*1.25)/2.5;float a=min(abs(fract(uv.y/1.15+.5)-.5)*1.15,abs(fract(bx+.5)-.5)*2.5);a+=(vn(h*2.3)-.5)*.10;float on=step(.44,vn(vec2(floor(bx)*3.3+se,r*2.7)+uv*.35));K=max(K,(1.-smoothstep(max(.030,px*.7),max(.05,px*1.6),a))*on*near*.85);float sto=h1(vec2(floor(bx)+se,r));c*=1.-pale*near*.13*step(.70,sto)+pale*near*.06*step(sto,.2);}   // courses of stone, half worn away
- float cr=abs(fb(h*.42+vec2(mid_*1.3,big*2.))-.5);cr/=max(fwidth(cr),2e-5);K=max(K,(1.-smoothstep(.7,1.9+1.2*fi,cr))*step(.50,vn(h*.21+8.))*(1.-smoothstep(.10,.5,px)));                      // cracks
+ float run=vn(vec2(h.x*2.6,h.y*.16))*smoothstep(sz.y*1.1,0.,sz.y-uv.y)*pale;c*=1.-.26*ru*smoothstep(.60,.63,run);                                               // rain stains from the top
+ if(min(sz.x,sz.y)>1.1&&ru>.5){float r=floor(uv.y/1.15);float bx=(uv.x+step(.5,fract(r*.5))*1.25)/2.5;float a=min(abs(fract(uv.y/1.15+.5)-.5)*1.15,abs(fract(bx+.5)-.5)*2.5);a+=(vn(h*2.3)-.5)*.10;float on=step(.44,vn(vec2(floor(bx)*3.3+se,r*2.7)+uv*.35));K=max(K,(1.-smoothstep(max(.030,px*.7),max(.05,px*1.6),a))*on*near*.85);float sto=h1(vec2(floor(bx)+se,r));c*=1.-pale*near*.13*step(.70,sto)+pale*near*.06*step(sto,.2);}   // courses of stone, half worn away
+ float cr=abs(fb(h*.42+vec2(mid_*1.3,big*2.))-.5);cr/=max(fwidth(cr),2e-5);K=max(K,ru*(1.-smoothstep(.7,1.9+1.2*fi,cr))*step(.50,vn(h*.21+8.))*(1.-smoothstep(.10,.5,px)));                      // cracks
  float ed=min(min(uv.x,sz.x-uv.x),min(uv.y,sz.y-uv.y));float nick=(mid_-.34)*.55+(fi-.5)*.16;float wn=step(ed,nick*min(1.,min(sz.x,sz.y)*.5));c=mix(c,c*mix(vec3(.62,.58,.66),vec3(1.18,1.12,1.04),lit),wn*.75*near*pale);K=max(K,(1.-smoothstep(px*.6,px*1.9,abs(ed-nick)))*near*.8*step(.02,nick)*step(.42,vn(h*1.7+4.)));   // chipped edges
  float pd=clamp(2.*d/res.x,.0008,3.);float sp=mix(8.5,7.,pale);float cl_=smoothstep(.0045,.011,px);float tone=lit*(1.-smoothstep(.16,.50,ka+(mid_-.5)*.45));float h1_=hat(h,.72,pd,sp,.17);K=max(K,h1_*smoothstep(.25,.6,tone+.2*(1.-lit)*0.)*lit*.9);                              // hatching where light gives out
  float foot=smoothstep(.45,0.,uv.y/max(sz.y,.1)+(mid_-.5)*.5);K=max(K,hat(h+7.,-.62,pd,sp*1.2,.15)*foot*lit*.8*step(.5,pale)*cl_);
- float nd=1.-smoothstep(.004,.013,px);float pt=fb(h*2.1+1.);c*=1.-.20*step(pt,.33)*nd*pale;K=max(K,(1.-smoothstep(.6,1.7,abs(pt-.33)/max(fwidth(pt),2e-5)))*nd*pale*.75*step(.40,vn(h*1.3+21.)));   // pits and flakes up close
+ float nd=(1.-smoothstep(.004,.013,px))*ru;float pt=fb(h*2.1+1.);c*=1.-.20*step(pt,.33)*nd*pale;K=max(K,(1.-smoothstep(.6,1.7,abs(pt-.33)/max(fwidth(pt),2e-5)))*nd*pale*.75*step(.40,vn(h*1.3+21.)));   // pits and flakes up close
  K=max(K,hat(h+5.,1.22,pd,7.,.12)*step(.50,vn(h*.8+11.)+.12*(fi-.5))*nd*lit*pale*.62);K=max(K,hat(h+9.,.30,pd,8.,.13)*smoothstep(.55,.0,ed)*nd*lit*pale*.8);                              // old scratches, worn rims
  c=mix(c,ink,K*mix(.88,.70,1.-lit));
  float bnc=max(-n.z,0.)*.55+max(0.,.35-w.z*.012)*.5;c+=(1.-lit)*b*fg*bnc*.75;                                                                                          // the glow comes back up off the water
@@ -91,8 +91,8 @@ def kurenai(w):   # the same drowned city, one hour before dark
     quad(('','20173A',-2.,0),[(-1300,-1300,0),(1300,-1300,0),(1300,1300,0),(-1300,1300,0)])
 def _far():return lowtown(7,46,70,260,skyline(3,130,100,560),act._near).done().mesh()
 STAT['kurenai']=_far
-def cam2(a,bl,c,bx=(0,20,120),**k):
-    k.setdefault('hk',.35);k.setdefault('rim',.20);f=ACam('W_kurenai',a,c,blocks=bl,box=bx,seed=5,**k);o=f.frame
+def cam2(a,bl,c,bx=(0,20,120),wn='W_kurenai',**k):
+    k.setdefault('hk',.35);k.setdefault('rim',.20);f=ACam(wn,a,c,blocks=bl,box=bx,seed=5,**k);o=f.frame
     def fr(t):paint.t=t;return o(t)
     f.frame=fr;return f
 # ---------------------------------------------------------------- dust that rolls

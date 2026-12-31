@@ -97,3 +97,15 @@ Code: `film_scene.py` (engine; args W H SPP SHOT OUT THREADS), `filmacts.py` (ac
 - Long stories travel: many different places, not one set. Busy backgrounds with lots of different people.
 - Sets added: `h_wide h_lock h_low` hallway, `h_gym`, `y_site`, `n_aren`, `y_mount` avalanche, `n_mark` night market, `n_train` freight yard, `h_flat`, `n_under` below the stadium, `d_roof`.
 - Moving example: `punchfilm.py` (hallway punch, 10 short shots). Fast key poses with big wind-ups, every frame drawn, head reacts on the frame the fist lands, 2-frame impact, `Swap` changes a body in one pop (bubble bursts, arm gets bigger), `flow` runs the ink down the face.
+
+## Secret-training stories (every silly chore is a lesson)
+A shape that works for long comedy films: one chore for each year of childhood, one short scene a minute.
+1. A tiny opening scene that hints why the hero was chosen, then never mentions it until the end.
+2. Six or seven chores. Each has a rule, a failure, a time jump and a quiet success. The hero never sees the point.
+3. School: the skills show by accident. A friend writes them down and works it out.
+4. The reveal takes one word, then a hidden room.
+5. A test the hero fails.
+6. Real danger that needs every chore again, in order, using the same words as before.
+7. The teacher gives up their secret to save the day.
+8. A quiet talk that answers the opening scene, then the first easy win, then one last surprise.
+Build our own chores, people and jokes on this shape. Never reuse another film's scenes. `examples/action/nana.py` draws a full set of 21 scenes.
