@@ -19,3 +19,16 @@ The look: flat cartoon people with thick navy outlines, standing in sets that ar
 **Moving shots** (`clip.py`, `finish.py`): draw the empty set once per shot, draw only the people for each frame, then lay them over it with a slow push. About 2 to 3 minutes a set and 4 seconds a frame on 4 cores.
 
 Always use our own characters, houses and jokes. Never reuse another channel's cast, sets or lines.
+
+## People, second version (what fixed them)
+
+- **Ages have their own bodies** (`Person.AGES`: man, woman, kid, small, baby). An adult's head is about a third of their height, a nine-year-old's under 40%, a baby's half. Never scale an adult down to make a child.
+- **Arms hang clear of the body** with a sliver of background showing. Legs narrow at the knee, trousers break over the shoe.
+- **Hands**: a closed mitten with the thumb in front when hanging; four round fingers when open; a real pointing finger. Never splayed stubs.
+- **Shoes are a proper object**: coloured upper, white toe, sole, and a laces hint.
+- **Hair is a haircut**: a shell above a drawn hairline (degrees round, degrees up), then one or two big shapes and two or three strand lines. No blobs stuck round a ball.
+- Heads, hair and shoes are sculpted once and reused (`once`), which makes each frame about six times quicker.
+
+## Clip method
+
+`one.py` holds a whole scene: one camera table (`PL`), one function per shot, one time table (`SH`). Reuse about 13 cameras for 27 shots. Each room is painted once per camera; only the people are drawn per frame. Shots run 0.8 to 2.4 seconds, always line, then reaction. `one_end.py` lays people over rooms and builds the sound.

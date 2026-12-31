@@ -1,0 +1,7 @@
+from kit import *
+reset();light((50,0,-34),4.0);box((0,3,-.05),(14,9,.05),mat('E6D6BC'),0)
+L=[(DAD,1.74,dict(eyes=.45,mouth='smile',brow=.4,bc='4A2C20'),dict(rhk='open',rh=(.250,-.07,.545),re=(1,.4,-.8))),(MUM,1.66,dict(eyes='half',mouth='laugh',lash=1,brow=.5,bc='3C1C38'),dict(rhk='open',rh=(.215,-.04,.66),re=(1,.3,-.5))),(dict(INKU,age='baby',topc='E2263C',logo='F6F3FA'),.64,dict(eyes='open',mouth='smile',brow=.6),{}),(dict(INKU,age='small'),1.04,dict(eyes=.45,mouth='smirk',scar=1,nick=1),{}),(dict(INKU,age='kid'),1.36,dict(eyes='half',mouth='flat',scar=1,nick=1),dict(rhk='fist')),(OMARI,1.40,dict(eyes='wide',mouth='open',brow=.6,bc='1E1626'),dict(lhk='open',rhk='open',lh=(-.21,-.09,.47),rh=(.21,-.09,.47))),(WREN,1.36,dict(eyes=.55,mouth='smile',bc='1C2C58'),dict(rhk='point',rh=(.20,-.08,.55),re=(1,.3,-.8))),(PIP,1.0,dict(eyes=.35,mouth='smirk',bc='3A2018'),{}),(NICO,1.08,dict(eyes='open',mouth='laugh',brow=.5,bc='A84420'),dict(lhk='open',lh=(-.21,-.05,.50),le=(-1,.3,-.5))),(GRAN,1.50,dict(eyes=.5,mouth='smile',lash=1,bc='A9A4BC'),dict(lhk='fist',lh=(-.05,-.12,.47),le=(-1,.2,-.6))),(LEN,1.72,dict(eyes='happy',mouth='smile',bc='A9A4BC'),{})]
+X=[-4.02,-3.14,-2.44,-1.82,-1.06,-.24,.62,1.42,2.18,2.98,3.90];ZZ=dict(a=(-2.55,.80,-5.4),b=(1.25,.80,-5.4),all=(-.05,.86,-11.2));v=sys.argv[1]
+for x,(o,h,f,p) in zip(X,L):
+    if v=='all' or abs(x-ZZ[v][0])<2.9:Person((x,0,0),0,h,line=.0062+.0032*(1.74-h),**o,face=f,pose=p)
+x,z,y=ZZ[v];shoot((x,y,z+.12),(x,0,z),38 if v!='all' else 43,f'cast_{v}.png',1920,1000 if v!='all' else 620,int(sys.argv[2]))
