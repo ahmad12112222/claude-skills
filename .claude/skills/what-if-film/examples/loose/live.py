@@ -42,6 +42,7 @@ class GL2(gl3.GL):
         if flip:M=M@np.diag([1,1,-1,1.])
         E=np.array(eye,float)*([1,1,-1] if flip else 1);B=[];Mv=M[3]
         for q,vb,i0,i1 in s.B:   # leave out what is off the picture, and pick the skin by size on screen
+            if q.get('only')==('r' if flip else 'm'):continue   # some things are only in the mirror, and some only out of it
             v=q['v'][::40];x=np.c_[v,np.ones(len(v))]@M.T;w_=x[:,3];o=w_>.05
             if not o.any():continue
             if o.all() and ((x[:,0]>w_*1.15).all() or (x[:,0]<-w_*1.15).all() or (x[:,1]>w_*1.15).all() or (x[:,1]<-w_*1.15).all()):continue
@@ -109,7 +110,7 @@ class LCam(WCam):
         for f in F:   # everybody takes the colour of the lamps beside them
             c_=np.concatenate([q['v'][::60] for q in f]).mean(0);d=np.linalg.norm(P-c_,axis=1);a=np.clip(1-d/Rr,0,1)**1.5 if len(P) else np.zeros(0);tn=np.minimum((Cc*a[:,None]).sum(0)*.34*s.tk,.42) if len(P) else 0
             for q in f:q['tn']=tn
-        G.prep(F,w.sun);w.spot();im,mk=w.draw(s.M,None,0,e);im=im.copy();s.hole=0;s.dep=w.dep;kw=dict(L=w.lup or w.sun,tint=w.fig[0],tsh=w.fig[1],key=w.key)
+        G.prep(F,w.sun);w.spot();im,mk=w.draw(s.M,None,0,e);im=im.copy();s.mk=mk;s.hole=0;s.dep=w.dep;kw=dict(L=w.lup or w.sun,tint=w.fig[0],tsh=w.fig[1],key=w.key)
         if s.blur:   # far things soft, near things sharp
             b=(s.blur(t) if callable(s.blur) else s.blur);nr=s.near or 7.;hb=cv2.resize(cv2.GaussianBlur(cv2.resize(im,(W//2,H//2),interpolation=cv2.INTER_AREA),(0,0),max(.4,b*SC/2)),(W,H));m=cv2.GaussianBlur(np.clip((w.dep-nr)/(nr*.8),0,1).astype(np.float32),(0,0),2*SC)[...,None];im=im*(1-m)+hb*m
         if s.pre:im=s.pre(im,t,s)
