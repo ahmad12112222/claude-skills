@@ -79,7 +79,9 @@ fx.quads_=quads2
 FS_=live.film3.G   # his own light: warm rim, cool dark side
 _paint=FS_.paint;WARM=(1.,.74,.42)
 def paint(*a,**k):
-    flip=k.get('flip');k.setdefault('rimc',WARM);k.setdefault('rimd',(-.86,-.10,.42));q=_paint(*a,**k)
+    flip=k.get('flip')
+    if flip:return np.zeros((H,W,4),np.uint8)   # broken water: nobody's face in it
+    k.setdefault('rimc',WARM);k.setdefault('rimd',(-.86,-.10,.42));q=_paint(*a,**k)
     if flip:return q
     r=np.random.default_rng(int(paint.t*30)//4%7);S=SC;g=lambda s_,am:cv2.resize(cv2.GaussianBlur(r.normal(size=(int(1080/s_)+2,int(1920/s_)+2)).astype(np.float32),(0,0),1.1),(W,H),interpolation=cv2.INTER_CUBIC)*am*S;yy,xx=np.mgrid[:H,:W].astype(np.float32);return cv2.remap(q,xx+g(26,2.7)+g(7,.9),yy+g(26,2.7)+g(7,.9),cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)
 paint.t=0.;FS_.paint=paint

@@ -32,3 +32,13 @@ Import it instead of `opening`: the same shots then draw with a burnt orange to 
 - The hero stands calm in front of it. Turn him over a third of a second, never in one frame, or the scarf cuts through his head.
 - Dust is many small billows, each with a lit and a dark side. One big puff looks like dough, too much speckle looks like sponge.
 - Lines are sized in pixels, not metres, so stone close to the lens keeps the same fine pen.
+
+## Animating a blow so it reads (learnt the hard way, `examples/action/restyle2.py`)
+A shot can look beautiful and still fail because nothing visibly connects.
+- **Film a swing from the side** so it sweeps across the picture. From the front a sword only gets shorter.
+- **Wind-up, hold, swing, contact.** The weapon must be seen arriving on its target in the last frame before the impact drawing.
+- **Something must take the hit:** a hand, the ground, a wall. Tie the weapon to the hand frame by frame so they never drift apart.
+- **Cut on the blow:** wide for the swing, close for the result, then follow the hero.
+- **Nobody freezes in a hold.** The giant leans in harder, the hero's knees give a little, something falls behind him.
+- **Body leads, arm follows, head last,** and the other arm swings the opposite way.
+- **Follow the hero with the camera** when he jumps, and keep him in front of big shapes, never behind them.
