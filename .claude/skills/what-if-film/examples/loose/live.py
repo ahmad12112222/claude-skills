@@ -55,7 +55,7 @@ class GL2(gl3.GL):
         FM.use();FM.clear(0,0,0,0,depth=1.);c.enable(moderngl.DEPTH_TEST);c.disable(moderngl.CULL_FACE);px=(2/s.w,2/s.h);p=s.p;u4(p,'M',M);u4(p,'S',s.SM);p['L']=tuple(L);p['E']=tuple(E);p['tint']=tint;p['tsh']=tsh;p['rimc']=rimc;p['rimd']=tuple(np.array(rimd)/np.linalg.norm(rimd));p['dark']=1.;s.sf['sun'][1].use(1);p['sm']=1;p['face']=0;ss=s.h/1080
         p['kr']=key[3] if key else 0.;p['kp']=tuple(key[0]) if key else (0,0,0);p['kc']=tuple(key[4]) if key else (0,0,0)
         for q,vb,ib in B:
-            P=q['part'];b,h=q.get('cols') or P.cols;mu=1. if q.get('vivid') else s.mute;p['base'],p['shade']=[tuple(z) if mu>=1 else tuple(np.clip((lambda z,y:y+(z-y)*mu)(np.array(z),np.dot(z,(.30,.55,.15))),0,1)) for z in(c4(b),c4(h))];p['gloss']=P.gloss;p['rim']=rim if P.line>=1.5 or rim>.2 else 0.;tn=q.get('tn');p['tint']=tuple(np.array(tint)+(tn if tn is not None else 0));p['tsh']=tuple(np.array(tsh)+(tn*.9 if tn is not None else 0));t=q.get('face');p['hasf']=1. if t else 0.
+            P=q['part'];b,h=q.get('cols') or P.cols;mu=1. if q.get('vivid') else s.mute;p['base'],p['shade']=[tuple(z) if mu>=1 else tuple(np.clip((lambda z,y:y+(z-y)*mu)(np.array(z),np.dot(z,(.30,.55,.15))),0,1)) for z in(c4(b),c4(h))];p['gloss']=P.gloss;p['rim']=0. if getattr(P,'flat',0) else rim if P.line>=1.5 or rim>.2 else 0.;p['kr']=0. if getattr(P,'flat',0) or not key else key[3];tn=q.get('tn');p['tint']=tuple(np.array(tint)+(tn if tn is not None else 0));p['tsh']=tuple(np.array(tsh)+(tn*.9 if tn is not None else 0));t=q.get('face');p['hasf']=1. if t else 0.
             if t:
                 im,bx=t;k=id(P);tx=s.tex.get(k)
                 if tx is None or tx[0]!=im.shape:tx=[im.shape,c.texture((im.shape[1],im.shape[0]),4),None];s.tex[k]=tx

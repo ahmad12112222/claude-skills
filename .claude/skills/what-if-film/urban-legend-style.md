@@ -25,3 +25,14 @@ From studying one 11-minute reference film (sampled frames, full transcript, cut
 The user rejected look-alikes: "i want my own take on them, design them uniquely". Rule: **each legend has turned into the thing it haunts**, and none of them has the usual long black hair and white face. All (except the giant) wear a strip of the stone statue's red bib, because the statue sent them.
 Seamstress (zip mouth full of pins), Last Train (headlamp face, rails for a spine), Number Three (cracked mirror face, water hair), Lost Property (yellow umbrella), Quiet Giant (telegraph-pole antlers, lanterns in his ribs), Lamplighter (torn paper-lantern head), Mrs Nosy (long neck, curlers), Granny Knit (knitting-needle legs, wool-ball body), Red or Blue (two half men), Hand-Me-Down (broken doll), Manhole (iron cover for a shell), Night Watchman (eyes everywhere), the Mayor (takes his face off).
 Code: `legends.py` (tubes, cloth, bony hands, painter), `legends2.py` (the cast), `poster.py`, `legscene.py`.
+
+## Part three lessons (examples/loose/part3.py, worlds_part3.py, part3sound.py)
+- A long track is measured by its length, loops included. Look up the real position before placing anyone on it.
+- `Carry(actor, s(t))` lets somebody act in the train's own space (right, forward, up) while the train rides a loop. `rc()` does the same for the camera.
+- A set piece that needs the moon behind it gets its own piece of track side on to the moon, away from the main line.
+- Knitted or cloth rings: space the points evenly round the hem, or the corners crease.
+- A lamp for a face: small glare when it points at the lens, no beam towards the viewer, or it hides the character.
+- Props with big flat faces take no rim light (`Part.flat=1`), or holes and lids turn white.
+- When someone is spoken to, turn them part of the way to the lens. A round white head from behind says nothing.
+- The ink drop is taller than the head: leave room for it in every close-up.
+- Check a hand-to-mouth pose from the side of the camera; the arm must not cross the face.
