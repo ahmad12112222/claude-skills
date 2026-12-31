@@ -54,3 +54,15 @@ Wide to set the place, then line, reaction, line. Punch straight in on the same 
 - Big jokes are cheap here: Dad as a Christmas tree, a coat stand and a stone statue took one short function each.
 - Check every shot for: head cut off at the top, arm across the mouth, somebody hidden behind somebody else, feet not touching the floor or sofa.
 - Drawing is about 7 frames a second here, so a ten-minute film is well under two hours plus roughly two minutes for each room picture.
+
+## Walking, running, sitting, lying (`gait.py`)
+
+- **Turn the body side-on to walk** (`side=1` or `-1`): slimmer body, one arm behind it, one in front, far leg a shade darker. Sliding a front-facing puppet looks wrong at any speed.
+- `gait(distance, side, run, age=...)` takes the **distance travelled in body heights**, so the planted foot never slides. Heel lands, foot rolls, toe pushes off; knees point forwards, elbows point backwards; the body is lowest when the feet are furthest apart.
+- About 2 steps a second is a normal walk. Running leans in, both feet leave the floor, fists up, hair streams back.
+- Tiptoe: short steps, high knees, hands tucked up.
+- **Sitting:** draw the thighs after the jacket, knees apart, shins foreshortened. **Asleep on a sofa = lying down**: turn the whole puppet 90 degrees and let one arm hang.
+
+## Voices for this film
+
+Narrator Titan, Dad "Miller" (dry, weary American dad), Mum "Lena" (warm, tired, funny). The user rejected the first British pair. Record all a person's lines in one take, then put the times in the `CUE` table; shot lengths follow the voices by themselves.

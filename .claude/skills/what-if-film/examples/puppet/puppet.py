@@ -53,24 +53,30 @@ class Pup:
         hip=V(p.get('hx',0.),a['tb']+.02+bob);tr=lambda v:hip+rot(V(v[0]*(1+sq),(v[1]-a['tb']-.02)*(1-sq)),-lean);s.tr=tr
         if p.get('shadow',1):
             q=s.P((p.get('hx',0),.0));c.drawOval(skia.Rect(q.x()-.17*H,q.y()-.030*H,q.x()+.17*H,q.y()+.034*H),skia.Paint(Color=C('1A1040',.50),MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle,.014*H)))
-        S={'l':tr((-a['sw']*.86,a['sh']-a['arm']*.42)),'r':tr((a['sw']*.86,a['sh']-a['arm']*.42))};s.S=S;al=a['u']+a['l']
+            c.save();c.translate(q.x(),q.y());c.rotate(-7);c.drawOval(skia.Rect(-.04*H,-.030*H,.46*H,.022*H),skia.Paint(Color=C('1A1040',.26),MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle,.016*H)));c.restore()
+        sd=p.get('side',0);s.sd=sd
+        if sd:p=dict(p);far='l' if sd>0 else 'r';near='r' if sd>0 else 'l';p.setdefault(far+'back',1);S={q:tr((sd*(-.010 if q==near else .012),a['sh']-a['arm']*.42)) for q in'lr'}
+        else:S={'l':tr((-a['sw']*.86,a['sh']-a['arm']*.42)),'r':tr((a['sw']*.86,a['sh']-a['arm']*.42))};s.S=S;al=a['u']+a['l']
         def arm(q):
             sg=-1 if q=='l' else 1;h=p.get(q+'h');h=V(*(h if h is not None else (S[q][0]+sg*al*.16,S[q][1]-al*.95)));e,h=s.ik(S[q],h,a['u'],a['l'],p.get(q+'e',sg));s.sleeve(q,S[q],e,h,p.get(q+'k','relax'),p.get(q+'f',1 if q=='l' else -1),p.get(q+'a'))
         for q in'lr':
             if p.get(q+'back'):arm(q)
-        s.legs(p,hip);s.torso(p);
+        if p.get('sit') is not None:s.torso(p);s.legs(p,hip)
+        else:s.legs(p,hip);s.torso(p)
         head=tr((0,a['hc']))+V(*p.get('hd',(0,0)));s.hd=head;s.tilt=p.get('tilt',0.)
         over=[q for q in'lr' if not p.get(q+'back') and p.get(q+'top')];[arm(q) for q in'lr' if not p.get(q+'back') and q not in over]
         s.collar(p);s.head(p);[arm(q) for q in over]
     def legs(s,p,hip):
         o,a=s.o,s.a;w=a['leg'];side=abs(s.t)>.75
         if p.get('nolegs'):return
+        if s.sd:return s.sidelegs(p,hip)
         if p.get('sit') is not None:   # facing us on a seat: thighs come forward, shins hang down
-            d=p['sit'];L=a['tb']-.05
+            d=p['sit'];L=a['tb']-.05;sp=p.get('spread',1.)
             for q in(-1,1):
-                kn=hip+V(q*w*.80,-.045);ft_=kn+V(q*w*.10,-L*.62+d);sh=ft_;c0=o.get('shoe',('E2263C','F6F3FA'))[0 if q<0 else 1];F=a['foot']
-                s.shape(s.path([sh+V(-F*.44,.0),sh+V(-F*.46,F*.40),sh+V(0,F*.78),sh+V(F*.46,F*.40),sh+V(F*.44,.0)],1,1.),c0,edge=.010,hi=.08);s.shape(s.path([sh+V(-F*.48,-.004),sh+V(-F*.47,F*.18),sh+V(F*.47,F*.18),sh+V(F*.48,-.004)],1,.5),'FFFFFF' if c0!='F6F3FA' else 'E2263C',edge=.004,w=.8,hi=0)
-                s.shape(s.tube([kn+V(0,-.004),ft_+V(0,F*.80)],w*.96,0),o['legc'],edge=.016,hi=.05);s.shape(s.path([hip+V(q*w*.16,.012),hip+V(q*w*1.18,.016),kn+V(q*w*.60,-.004),kn+V(q*w*.42,-w*.62),kn+V(-q*w*.42,-w*.62),kn+V(-q*w*.58,-.004)],1,.9),o['legc'],edge=.016,hi=.12,inner=lambda:s.ln([kn+V(-w*.26,-w*.36),kn+V(w*.24,-w*.40)],.5))
+                kn=hip+V(q*w*1.02*sp,-.050);ft_=kn+V(q*w*.30*sp,-L*.60+d);sh=ft_;c0=o.get('shoe',('E2263C','F6F3FA'))[0 if q<0 else 1];F=a['foot']
+                s.shape(s.path([sh+V(-F*.46,.0),sh+V(-F*.50,F*.42),sh+V(0,F*.84),sh+V(F*.50,F*.42),sh+V(F*.46,.0)],1,1.),c0,edge=.010,hi=.08);s.shape(s.path([sh+V(-F*.50,-.004),sh+V(-F*.49,F*.18),sh+V(F*.49,F*.18),sh+V(F*.50,-.004)],1,.5),'FFFFFF' if c0!='F6F3FA' else 'E2263C',edge=.004,w=.8,hi=0)
+                s.shape(s.tube([kn+V(0,-.004),ft_+V(0,F*.80)],w*1.0,0),mix(o['legc'],'14066A',.10),edge=.016,hi=.05,inner=lambda:s.ln([ft_+V(-w*.4,F*1.05),ft_+V(w*.1,F*1.12)],.5))
+                th=s.path([hip+V(q*w*.04,.030),hip+V(q*w*1.10,.040),kn+V(q*w*.60,.026),kn+V(q*w*.66,-w*.30),kn+V(q*w*.30,-w*.70),kn+V(-q*w*.34,-w*.68),kn+V(-q*w*.62,-w*.26),hip+V(q*w*.06,-.030)],1,.9);s.shape(th,mix(o['legc'],'FFFFFF',.07),edge=.018,hi=.14,inner=lambda:(s.ln([kn+V(-w*.34,-w*.30),kn+V(0,-w*.42),kn+V(w*.32,-w*.28)],.6),s.dash(kn+V(-w*.22,w*.16),kn+V(w*.10,w*.20),.007,al=.30)))
             return
         for q in('l','r') if s.t>=0 else('r','l'):
             sg=-1 if q=='l' else 1;h=hip+V(sg*w*(.56 if not side else .12),.0);f=V(*p.get(q+'ft',(hip[0]+sg*w*(.62 if not side else .2),0)));L=a['tb']+.02-.062;kn,an=s.ik(h,f+V(0,.062),L*.52,L*.52,p.get(q+'n',(1 if s.t<0 else -1)*(1 if side or p.get('walk') else sg*-.6)) )
@@ -84,8 +90,18 @@ class Pup:
                 s.ln([kn+n*w*.5*sg,kn+n*w*.12*sg-d*.012],.5);s.ln([kn+n*w*.5*sg+d*.018,kn+n*w*.2*sg+d*.010],.45);s.ln([an-d*.020-n*w*.5,an-d*.010+n*w*.05],.5);s.dash(h+(kn-h)*.35-n*w*.26,h+(kn-h)*.75-n*w*.26,.006,al=.22)
             s.shape(z,o['legc'],inner=fold,edge=.016,hi=.05)
         s.shape(s.path([hip+V(-w*1.10,.05),hip+V(w*1.10,.05),hip+V(w*1.10,-.022),hip+V(0,-.050),hip+V(-w*1.10,-.022)],1,.35),o['legc'],w=.01,hi=0,edge=.001)
+    def sidelegs(s,p,hip):   # seen from the side.  the far leg is drawn first and a shade darker
+        o,a=s.o,s.a;w=a['leg']*1.04;sd=s.sd;L=a['tb']+.02-.062
+        for q in(('l','r') if sd>0 else ('r','l')):
+            fr=q==('l' if sd>0 else 'r');col=mix(o['legc'],'14066A',.24) if fr else o['legc'];h=hip+V(sd*(.010 if fr else -.006),-.004);f=V(*p.get(q+'ft',(hip[0],0)));rl=p.get(q+'fr',0.);piv=f+V(sd*a['foot']*.30,0);ank=piv+rot(V(-sd*a['foot']*.30,.062),rl*sd);kn,an=s.ik(h,ank,L*.522,L*.522,sd)
+            c0=o.get('shoe',('E2263C','F6F3FA'))[0 if q=='l' else 1];c0=mix(c0,'14066A',.18) if fr else c0;Lf=a['foot']*1.22;hf=a['foot']*.74;ft=lambda v:piv+rot(V(sd*(v[0]-a['foot']*.30),v[1]),rl*sd)
+            top=s.path([ft((-Lf*.46,.008)),ft((-Lf*.48,hf*.8)),ft((-Lf*.06,hf*1.25)),ft((Lf*.24,hf*.92)),ft((Lf*.78,hf*.46)),ft((Lf*.84,.008))],1,.8);s.shape(top,c0,edge=.010,hi=.08);s.shape(s.path([ft((-Lf*.52,.002)),ft((-Lf*.52,.018)),ft((Lf*.86,.018)),ft((Lf*.88,.002))],1,.4),'FFFFFF' if o.get('shoe',('','F6F3FA'))[0 if q=='l' else 1]!='F6F3FA' else 'E2263C',edge=.004,w=.8,hi=0);[s.ln([ft((Lf*(.18+.13*j),hf*(.94-.14*j))),ft((Lf*(.30+.13*j),hf*(1.0-.16*j)))],.7,'FFFFFF' if c0[:2]!='F6' else 'B9A9DC') for j in(0,1,2)]
+            d=(an-kn)/(np.linalg.norm(an-kn)+1e-9);n=V(-d[1],d[0])
+            def fold():[s.ln([kn+n*w*.5*sd*-1+d*(.004+.014*j),kn-n*w*.12*sd+d*(.010+.012*j)],.5,mix(col,'0A0440',.5)) for j in(0,1)];s.dash(h+(kn-h)*.30-V(w*.24,0),h+(kn-h)*.75-V(w*.24,0),.006,al=.20);s.ln([an-d*.016-n*w*.5,an-d*.008+n*w*.1],.5,mix(col,'0A0440',.5))
+            k2=kn+(h-kn)*.10;k3=kn+(an-kn)*.10;s.shape(s.tube([h,k2,k3,an+d*.006],w,0),col,inner=fold,edge=.016,hi=.05)
+        s.shape(s.path([hip+V(-w*.62,.05),hip+V(w*.62,.05),hip+V(w*.60,-.020),hip+V(0,-.034),hip+V(-w*.60,-.020)],1,.35),o['legc'],w=.01,hi=0,edge=.001)
     def torso(s,p):
-        o,a=s.o,s.a;tr=s.tr;sw,tw,sh,tb=a['sw'],a['tw'],a['sh'],a['tb'];col=o['topc'];t=o['top'];tu=s.t*.022
+        o,a=s.o,s.a;tr=s.tr;sw,tw,sh,tb=a['sw'],a['tw'],a['sh'],a['tb'];sl_=.70 if s.sd else 1.;sw,tw=sw*sl_*(1.06 if s.sd else 1),tw*sl_*(1.06 if s.sd else 1);col=o['topc'];t=o['top'];tu=s.t*.022 if not s.sd else s.sd*tw*.62
         body=s.path([tr((-sw*.55,sh+.012)),tr((sw*.55,sh+.012)),tr((sw*1.0,sh-.030)),tr((tw*1.06,(sh+tb)/2)),tr((tw*1.10,tb+.020)),tr((tw*.98,tb-.006)),tr((-tw*.98,tb-.006)),tr((-tw*1.10,tb+.020)),tr((-tw*1.06,(sh+tb)/2)),tr((-sw*1.0,sh-.030))],1,.72);X=lambda x,z:tr((x+tu,z));zz=lambda q:tb+(sh-tb)*q;dk=mix(col,'14066A',.45)
         def inn():
             if t=='hoodie':
@@ -115,7 +131,7 @@ class Pup:
         s.shape(s.tube([S,A1,e+(A1-e)*.22+(A2-e)*.22,A2,h-d*.018],w,1),col,dk,inner=fold,edge=.018)
         cc=o.get('cuffc',col);cu=s.poly([h-d*.030+n*w*.46,h+d*.004+n*w*.46,h+d*.004-n*w*.46,h-d*.030-n*w*.46],.012);s.shape(cu,cc,mix(cc,'14066A',.45),edge=.008,w=.85,hi=.04,inner=(lambda:[s.ln([h-d*.026+n*w*x,h-d*.002+n*w*x],.4,mix(cc,'14066A',.55)) for x in(-.28,-.10,.10,.28)]) if o['top'] in('hoodie','cardi') else None)
     def collar(s,p):
-        o,a=s.o,s.a;tr=s.tr;sh=a['sh'];col=o['topc'];tu=s.t*.022;R=a['R'];dk=mix(col,'14066A',.45);t=o['top']
+        o,a=s.o,s.a;tr=s.tr;sh=a['sh'];col=o['topc'];tu=s.t*.022 if not s.sd else s.sd*.016;R=a['R'];a=dict(a,sw=a['sw']*(.80 if s.sd else 1));dk=mix(col,'14066A',.45);t=o['top']
         if t!='hoodie':
             nk=s.tube([tr((tu,sh-.004)),tr((tu,sh+.05))],a['sw']*.56,0);s.shape(nk,SK,SKD,edge=.012,hi=0)
             if t in('tee','cardi'):s.shape(s.tube([tr((-a['sw']*.36+tu,sh+.012)),tr((tu,sh-.006)),tr((a['sw']*.36+tu,sh+.012))],.020),dk if t=='tee' else col,dk,edge=.006,w=.8,hi=.04)
