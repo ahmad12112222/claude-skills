@@ -1,0 +1,47 @@
+# The puppet style (USE THIS ONE)
+
+Worked out from three full reference videos the user supplied (two of about 22 minutes, one of 21). Copy the way it is made, never their characters, places, jokes or scenes.
+
+## The one big secret
+**People are flat 2D puppets. Places are 3D.** Do not model people in 3D. `examples/puppet/puppet.py` draws them with skia in milliseconds; Blender (`examples/toon3d`) only paints rooms, once per camera.
+
+## People
+- Every piece is its own closed shape with the **same navy line** (`1F0A5C`, never black): upper body, each sleeve, cuff, hood, each finger, shoe, clump of hair. Arms lie **on top of** the body, so you see the whole outline of the shoulder.
+- Head: a plain ball, near white. Soft white glow top left, a hard-edged **lilac crescent on the left rim**, lilac fade under the chin. One small white dash near the top.
+- Eyes: tall navy ovals. Big white dot upper left, small one lower right. Ours keep a glow of the person's own colour at the bottom. Lids cut them flat for bored, cross or sly.
+- Brows: thick navy bars floating above the eyes. **They do most of the acting.** Mouth: small, low and simple.
+- Extras do the comedy: sweat drops, blush, red face, steam, tears, wobbly mouth, one eyebrow up.
+- Clothes: strong flat colour, airbrushed dark on the far side, one or two **pale dashes of shine** on each sleeve, three little fold lines at the elbow, ribbed cuffs.
+- Hands: four sausage fingers and a thumb, each outlined. Always doing something. For close-ups of props, a big detailed hand fills the frame.
+- Head is about a third of a child's height, a quarter of an adult's. The hero keeps one strong plain outfit so you find him in any crowd.
+- Everyone else has their own hair shape, hat or prop. Crowds are the same puppets in duller colours, blurred.
+
+## Places
+- Soft 3D with real light: long window shadows on floors, warm sun, worn paint, patterned tiles and wallpaper, lots of small clutter. One clear colour mood for each place (mint and wood classroom, deep red cinema, purple night office, sandy town).
+- Behind a close-up the room goes **out of focus**. Light film grain and a gentle vignette over everything. People are tinted by the room's light.
+
+## Movement
+- Pose, hold, pose. A move takes 3 to 5 frames, goes slightly too far, then settles. Hair, cords and hats follow a beat late.
+- Something always moves: breathing, a blink, eyes sliding, a tilt, sweat, the camera drifting. 84 to 87% of all frames have movement.
+- Walking is simple: feet swing, body bobs, arms counter-swing, and the room slides past.
+- A face changes two or three times inside one shot.
+
+## Cutting (measured)
+| | Town film | Mafia film |
+|---|---|---|
+| Shots | 843 in 23 min | 914 in 22 min |
+| Average shot | 1.6 s | 1.4 s |
+| Middle half | 0.9 to 1.9 s | 0.8 to 1.7 s |
+
+Wide to set the place, then line, reaction, line. Punch straight in on the same angle for a joke. Cut to an object (phone, pot, shoe, receipt) whenever the narrator names it. Roughly one shot in five has nobody's face in it.
+
+## Story
+- One silly rule or secret, stated in the first seconds ("in this town, drinking is forbidden"). Everybody treats it as normal.
+- The narrator talks to "you" in short present-tense lines; characters cut in with one-liners.
+- The person who enforces the rule is close to the hero (here, his dad). The rule turns out to have a kind or sad reason. Everything silly from the first half is needed in the finale. It ends on a quiet, warm scene and one last joke.
+
+## How to make a scene
+1. Paint each room empty in Blender (`EMPTY=1 python3 one.py plate ...`), one picture for each camera.
+2. Write each shot as a function of time with `K([(t, pose), ...], t)` pops. See `examples/puppet/lamp.py`.
+3. For a close-up, crop and blur the wide picture; draw the puppet two to three times bigger.
+4. Sound with `lamps.py`: footsteps, pops on every look, whooshes on every arm, music that stops dead for the joke.

@@ -1,5 +1,7 @@
 # Flat people in a soft real world (Blender)
 
+> **Superseded for people.** Use `puppet-style.md` for characters. This file still applies to rooms, houses, cars and props.
+
 The look: flat cartoon people with thick navy outlines, standing in sets that are lit and textured like real, cosy 3D. The contrast is the style.
 
 **People** (`examples/toon3d/kit.py`, class `Person`)

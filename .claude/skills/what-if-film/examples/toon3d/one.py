@@ -1,4 +1,6 @@
 """CLIP ONE: THE LAMP.   one.py plate DIR SAMPLES p1 p2..  |  one.py people DIR k n step threads [scale]  |  finish in one_end.py"""
+import os as _o,sys as _s
+if len(_s.argv)>2 and _s.argv[1:3]==["people","cf1"] and not _o.path.exists("GO"):_s.exit("held")
 import sys,re,subprocess,os,math
 exec(open('clip.py').read().split("def dad(t,lh")[0].split("import cv2\n")[1].replace("K_=1.08","K_=1.05")) if 0 else None
 from sets import *
@@ -112,9 +114,9 @@ def cam(e,g,l):S=bpy.context.scene;c=bpy.data.cameras.new('c');c.lens=l;o=bpy.da
 if __name__=='__main__':
     m,out=sys.argv[1:3];os.makedirs(out,exist_ok=True)
     if m=='plate':
-        src=open('room.py').read();i=src.index("# the cot");j=src.index("for x,y,p,c in((-2.7");k=src.index("CAMS=dict(");exec(src[:i].replace("from sets import *\n","")+src[j:k]);S=bpy.context.scene;cot()
+        src=open('room.py').read();i=src.index("# the cot");j=src.index("for x,y,p,c in((-2.7");k=src.index("CAMS=dict(");exec(src[:i].replace("from sets import *\n","")+src[j:k]);S=bpy.context.scene;EM=os.environ.get('EMPTY');(0 if EM else cot())
         for n in sys.argv[4:]:
-            e,g,l,fo,fs=PL[n];sh=next(q for q in SH if SH[q][1]==n);a=set(S.objects);SH[sh][2](SH[sh][0]*.5);new=[o for o in S.objects if o not in a]
+            e,g,l,fo,fs=PL[n];sh=next(q for q in SH if SH[q][1]==n);a=set(S.objects);(0 if EM else SH[sh][2](SH[sh][0]*.5));new=[o for o in S.objects if o not in a]
             for o in new:o.visible_camera=False
             t1=time.time();q=float(os.environ.get('Q','1'));shoot(e,g,l,f'{out}/{n}.png',int(W*q),int(H*q),int(sys.argv[3]),fo,fs);print(n,round(time.time()-t1,1),flush=True);[bpy.data.objects.remove(o) for o in new]
     else:
