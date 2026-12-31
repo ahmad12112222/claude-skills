@@ -29,7 +29,7 @@ def sub(a,b):
 sub("in vec2 t;","in vec2 t;in vec4 t4;uniform float bo;")
 sub("void main(){vec3 n=","""float hat(vec2 p,float an,float px,float sp,float wd){float c=cos(an),s=sin(an);p=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);float lv=exp2(floor(log2(1./max(px*sp,1e-5))));p*=lv;float x=p.x+(vn(p*vec2(.4,.14))-.5)*.75;float f=abs(fract(x)-.5);float w=wd*(.35+1.3*vn(vec2(floor(x)*3.1,p.y*.30)));float k=max(fwidth(x),.02);return (1.-smoothstep(w-k*.6,w+k*.6,f))*step(.34,vn(vec2(floor(x)*7.7,p.y*.16+3.)));}
 void main(){vec3 n=""")
-sub("float f=smoothstep(fc.x,fc.y,d)*fc.z;","""bool bl=glow<=0.&&!wt&&t4.z>0.;
+sub("float f=smoothstep(fc.x,fc.y,d)*fc.z;","""bool bl=glow<=0.&&glow>-.05&&!wt&&t4.z>0.;
 if(bl){float se=floor(t4.w/1000.+.0005);vec2 sz=vec2(t4.z,t4.w-se*1000.),uv=t4.xy,h=uv+vec2(se*13.7,se*5.3+I*.013);float px=max(length(vec2(dFdx(uv.x),dFdy(uv.x))),length(vec2(dFdx(uv.y),dFdy(uv.y))));px=clamp(px,.0008,3.);
  float lum=dot(b,vec3(.33)),pale=smoothstep(.42,.6,lum),near=1.-smoothstep(.05,.16,px);float ka=dot(n,sun);
  float sdw=min(sh(s1,m1,w+n*.035,.0006),sh(s2,m2,w+n*.035,.0012));float lit=min(st(.16,ka),sdw);vec3 ink=vec3(.07,.045,.115);float K=0.;
@@ -87,7 +87,7 @@ def paint(*a,**k):
 paint.t=0.;FS_.paint=paint
 @world
 def kurenai(w):   # the same drowned city, one hour before dark
-    w.sky=('F7A046','C2481C','150B24');w.cloud=('E27A36',.9);w.stars=0.;w.sun=(-.80,-.53,.31);w.shade,w.light=(.235,.185,.40),(1.13,.98,.80);w.fog=(70,470,.80,'C9602A');w.fig=((1.10,.99,.86),(.50,.42,.74));w.box=(0,20,120);w.lup=(-.88,-.40,.34)
+    w.sky=('F7A046','C2481C','150B24');w.cloud=('E27A36',.9);w.stars=0.;w.sun=(-.80,-.53,.31);w.shade,w.light=(.235,.185,.40),(1.13,.98,.80);w.fog=(70,470,.80,'C9602A');w.fig=((1.10,.99,.86),(.60,.47,.66));w.box=(0,20,120);w.lup=(-.88,-.40,.34)
     quad(('','20173A',-2.,0),[(-1300,-1300,0),(1300,-1300,0),(1300,1300,0),(-1300,1300,0)])
 def _far():return lowtown(7,46,70,260,skyline(3,130,100,560),act._near).done().mesh()
 STAT['kurenai']=_far
