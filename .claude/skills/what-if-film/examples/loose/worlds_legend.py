@@ -217,7 +217,7 @@ def faces(w):   # THE MAYOR'S PRIVATE ROOM.  Every smile he has ever worn
             for s in(-1,1):c.drawPath(ell(50+s*12.5,57,7.5,4.8),fillp('17112A'));c.drawPath(taper(resamp([(50+s*5,47),(50+s*13,43-3*(i%2)),(50+s*22,48)],10),[3,4,1]),fillp(HR[r.integers(6)]))
             c.drawPath(taper(resamp([(50,60),(47,72),(51,74)],8),[1,2.4,1]),fillp('17112A'));m=skia.Path();m.moveTo(33,82);m.quadTo(50,90,67,82);m.quadTo(62,99,50,99);m.quadTo(38,99,33,82);m.close();c.drawPath(m,fillp('FFFDF4'));c.drawPath(m,strk('17112A',3));[c.drawLine(x,84,x,98,strk('17112A',1.2)) for x in(42,50,58)]
             c.drawRect(skia.Rect.MakeWH(100,130),strk('F2C14E',9));c.drawRect(skia.Rect.MakeLTRB(6,6,94,124),strk('8A4A1A',2.5))
-        return tex('fc%d'%i,100,130,f)
+        return tex('mfc%d'%i,100,130,f)
     FC=[fc(i) for i in range(28)];H_=13.5;m=34   # round wall of framed faces, floor to dark
     for i in range(m):
         a=math.radians(-62+304*i/(m-1));a2=math.radians(-62+304*(i+1)/(m-1));c_=lambda q,r=R:(r*math.cos(q),r*math.sin(q))

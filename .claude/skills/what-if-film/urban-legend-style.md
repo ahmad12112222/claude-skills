@@ -36,3 +36,12 @@ Code: `legends.py` (tubes, cloth, bony hands, painter), `legends2.py` (the cast)
 - When someone is spoken to, turn them part of the way to the lens. A round white head from behind says nothing.
 - The ink drop is taller than the head: leave room for it in every close-up.
 - Check a hand-to-mouth pose from the side of the camera; the arm must not cross the face.
+
+## Lessons from parts four and five
+- **A crowd of thousands** (`crowd.py`): draw each person once as cut-outs (four views, three moods), then place them by the thousand, sorted far to near, hidden by the scenery's depth and mirrored in wet ground. Only the front row are full characters with real expressions. Torch glare must be capped: lights nearer than about 5 m turn the picture white.
+- **A mirror that tells the truth**: mark a figure `only='r'` (real) or `only='m'` (mirror). To make the reflection readable, brighten it, push in and roll the camera 180 degrees so it ends the right way up.
+- **Two sets sharing texture names** will swap pictures without an error. Give every set's textures their own prefix.
+- **Tall characters** (over 2.5 m) need the camera at least 8 m away, or the head goes out of the picture.
+- **Beaten means beaten**: after the villain falls, check his posters and screens are gone from every later shot.
+- **Sunrise from behind** leaves faces dark. Keep the sun behind for the rim, and add a warm light from the front.
+- Check the sound for near-silent moments between scenes; a low bed should run under everything.

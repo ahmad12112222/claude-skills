@@ -6,6 +6,7 @@ for f in glob.glob(D+'/*.py'):   # refresh anything that has moved on since the 
     g=L+'/'+os.path.basename(f)
     if os.path.exists(g) and open(g,errors='ignore').read()!=open(f,errors='ignore').read() and os.path.basename(f) not in('run.py','go.py','join.py','gpu.py','people_first.py'):print('updated',os.path.basename(f));shutil.copy(g,f)
 for f in(f'part{n}.py',f'worlds_part{n}.py'):shutil.copy(f'{L}/{f}',D)
+if n>=5:[shutil.copy(f'{L}/{f}',D) for f in('crowd.py','mkfaces.py')];[shutil.copy(f,D+'/tex/') for p in('w_cr_*','w_fly*','w_mask*') for f in glob.glob(L+'/tex/'+p)]
 for f in glob.glob(L+'/tex/*'):
     g=f'{D}/tex/'+os.path.basename(f)
     if not os.path.exists(g) and os.path.getmtime(f)>os.path.getmtime(L+f'/part{n-1}sound.py'):shutil.copy(f,g)
