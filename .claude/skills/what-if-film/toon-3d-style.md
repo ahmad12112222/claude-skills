@@ -32,3 +32,11 @@ Always use our own characters, houses and jokes. Never reuse another channel's c
 ## Clip method
 
 `one.py` holds a whole scene: one camera table (`PL`), one function per shot, one time table (`SH`). Reuse about 13 cameras for 27 shots. Each room is painted once per camera; only the people are drawn per frame. Shots run 0.8 to 2.4 seconds, always line, then reaction. `one_end.py` lays people over rooms and builds the sound.
+
+## House look (the user's choice)
+
+- **Thick navy outlines** (1.75 times the first version), with thicker face lines and fold lines to match.
+- **Glossy finish on everybody**: a soft bloom, one crisp wet highlight and a thin light rim, all in `toon()`.
+- **Everyone has their own eye colour** (`eye=`): dark at the top, bright at the bottom, a pupil and two white glints. No two leads share one.
+- **A big cast.** 32 people live in `kit.py` (family, street and school, town). Every film adds new ones: pick a hair or hat, a beard, a top, an eye colour. Fill rooms with them; a family is more than three people.
+- If somebody new joins a shot, repaint that shot's room, because the room holds their floor shadow.
