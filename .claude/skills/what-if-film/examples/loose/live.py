@@ -4,7 +4,7 @@ from world import *
 import world as _w,gl3,film3
 c4=gl3.c4
 _FS=gl3.FS.replace("void main(){","uniform sampler2D zs;uniform vec4 oc;uniform vec2 rs;uniform vec3 kp;uniform vec3 kc;uniform float kr;\nvoid main(){if(oc.z>.5){vec2 u=gl_FragCoord.xy/rs;float rd=length(vec3((u*2.-1.)*oc.xy,1.))/gl_FragCoord.w;if(rd>texture(zs,u).b+.10)discard;}",1)
-_FS=_FS.replace("if(gloss>.5){vec3 rt","if(kr>0.){vec3 q=kp-P;float dd=length(q);float g=st(.12,dot(n,q/dd))*max(0.,1.-dd/kr);c+=b*kc*(st(.12,g)*.30+st(.4,g)*.34)*(1.-pa*.3);c=mix(c,kc,st(.62,1.-max(dot(n,e),0.))*st(.0,dot(n,q/dd))*st(.05,g)*.85);}\nif(gloss>.5){vec3 rt",1)
+_FS=_FS.replace("if(gloss>.5){vec3 rt","if(kr>0.){vec3 q=kp-P;float dd=length(q);float g=st(.12,dot(n,q/dd))*max(0.,1.-dd/kr);c+=b*kc*(st(.12,g)*.30+st(.4,g)*.34)*(1.-pa*.97);c=mix(c,kc,st(.62,1.-max(dot(n,e),0.))*st(.0,dot(n,q/dd))*st(.05,g)*.85);}\nif(gloss>.5){vec3 rt",1)
 _HF="#version 330\nuniform vec4 c;uniform sampler2D zs;uniform vec4 oc;uniform vec2 rs;out vec4 o;void main(){if(oc.z>.5){vec2 u=gl_FragCoord.xy/rs;float rd=length(vec3((u*2.-1.)*oc.xy,1.))/gl_FragCoord.w;if(rd>texture(zs,u).b+.14)discard;}o=c;}"
 DV='#version 330\nin vec3 v;uniform mat4 M;void main(){gl_Position=M*vec4(v,1);}';DF='#version 330\nout vec4 o;void main(){o=vec4(1);}'
 u4=lambda p,n,m:p[n].write(np.asarray(m).T.astype('f4').tobytes())

@@ -60,8 +60,8 @@ class Actor:
         if s.t0:s.x=dict(c);s.v={k:0. for k in c};s.t0=False
         for q,x1 in c.items():
             if q in('x','y','z') or (w and q[1:] in('ax','ay','az','ap','aw')):s.x[q]=x1;continue
-            f,z=SP.get(q,(4.,.8));W=2*math.pi*f*sp;x,v=s.x[q],s.v[q];h=dt/5
-            for _ in range(5):v+=(W*W*(x1-x)-2*z*W*v)*h;x+=v*h
+            f,z=SP.get(q,(4.,.8));W=2*math.pi*f*sp;x,v=s.x[q],s.v[q];n_=max(5,int(W*dt*2.4)+1);h=dt/n_   # quick springs need finer steps or they burst
+            for _ in range(n_):v+=(W*W*(x1-x)-2*z*W*v)*h;x+=v*h
             s.x[q],s.v[q]=x,v
         p=dict(s.x)
         if s.air:p=s.air(p,t)
