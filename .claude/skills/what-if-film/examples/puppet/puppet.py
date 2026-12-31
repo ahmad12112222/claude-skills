@@ -56,7 +56,8 @@ class Pup:
             c.save();c.translate(q.x(),q.y());c.rotate(-7);c.drawOval(skia.Rect(-.04*H,-.030*H,.46*H,.022*H),skia.Paint(Color=C('1A1040',.26),MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle,.016*H)));c.restore()
         sd=p.get('side',0);s.sd=sd
         if sd:p=dict(p);far='l' if sd>0 else 'r';near='r' if sd>0 else 'l';p.setdefault(far+'back',1);S={q:tr((sd*(-.010 if q==near else .012),a['sh']-a['arm']*.42)) for q in'lr'}
-        else:S={'l':tr((-a['sw']*.86,a['sh']-a['arm']*.42)),'r':tr((a['sw']*.86,a['sh']-a['arm']*.42))};s.S=S;al=a['u']+a['l']
+        else:S={'l':tr((-a['sw']*.86,a['sh']-a['arm']*.42)),'r':tr((a['sw']*.86,a['sh']-a['arm']*.42))};s.S=S
+        al=a['u']+a['l']
         def arm(q):
             sg=-1 if q=='l' else 1;h=p.get(q+'h');h=V(*(h if h is not None else (S[q][0]+sg*al*.16,S[q][1]-al*.95)));e,h=s.ik(S[q],h,a['u'],a['l'],p.get(q+'e',sg));s.sleeve(q,S[q],e,h,p.get(q+'k','relax'),p.get(q+'f',1 if q=='l' else -1),p.get(q+'a'))
         for q in'lr':
@@ -99,11 +100,16 @@ class Pup:
             d=(an-kn)/(np.linalg.norm(an-kn)+1e-9);n=V(-d[1],d[0])
             def fold():[s.ln([kn+n*w*.5*sd*-1+d*(.004+.014*j),kn-n*w*.12*sd+d*(.010+.012*j)],.5,mix(col,'0A0440',.5)) for j in(0,1)];s.dash(h+(kn-h)*.30-V(w*.24,0),h+(kn-h)*.75-V(w*.24,0),.006,al=.20);s.ln([an-d*.016-n*w*.5,an-d*.008+n*w*.1],.5,mix(col,'0A0440',.5))
             k2=kn+(h-kn)*.10;k3=kn+(an-kn)*.10;s.shape(s.tube([h,k2,k3,an+d*.006],w,0),col,inner=fold,edge=.016,hi=.05)
+            if o.get('well'):s.shape(s.tube([an-d*a['tb']*.24,an-d*.004],w*1.16,1),c0,edge=.014,inner=lambda:s.dash(an-d*a['tb']*.22-n*w*.28,an-d*.01-n*w*.28,.008,al=.6))
+            if o.get('well'):z_=s.path([ft((-Lf*.47,.016)),ft((-Lf*.50,hf*1.1)),ft((-Lf*.10,hf*1.5)),ft((Lf*.26,hf*1.2)),ft((Lf*.78,hf*.78)),ft((Lf*.86,.016))],1,.85);s.shape(z_,c0,edge=.012,hi=.05,inner=lambda:s.dash(ft((Lf*.36,hf*.80)),ft((Lf*.62,hf*.62)),.008,al=.6))
+            if o.get('boxers'):z_=s.tube([h+V(0,.02),h+(kn-h)*.62],w*1.34,0);s.shape(z_,'FBF7FF',SKD,edge=.012,inner=lambda:[s.fill(s.oval(h+(kn-h)*(.10+.26*j)+V(.018*(-1)**j,0),.011,.011),'F0407A') for j in(0,1,2)])
         s.shape(s.path([hip+V(-w*.62,.05),hip+V(w*.62,.05),hip+V(w*.60,-.020),hip+V(0,-.034),hip+V(-w*.60,-.020)],1,.35),o['legc'],w=.01,hi=0,edge=.001)
     def torso(s,p):
         o,a=s.o,s.a;tr=s.tr;sw,tw,sh,tb=a['sw'],a['tw'],a['sh'],a['tb'];sl_=.70 if s.sd else 1.;sw,tw=sw*sl_*(1.06 if s.sd else 1),tw*sl_*(1.06 if s.sd else 1);col=o['topc'];t=o['top'];tu=s.t*.022 if not s.sd else s.sd*tw*.62
         body=s.path([tr((-sw*.55,sh+.012)),tr((sw*.55,sh+.012)),tr((sw*1.0,sh-.030)),tr((tw*1.06,(sh+tb)/2)),tr((tw*1.10,tb+.020)),tr((tw*.98,tb-.006)),tr((-tw*.98,tb-.006)),tr((-tw*1.10,tb+.020)),tr((-tw*1.06,(sh+tb)/2)),tr((-sw*1.0,sh-.030))],1,.72);X=lambda x,z:tr((x+tu,z));zz=lambda q:tb+(sh-tb)*q;dk=mix(col,'14066A',.45)
+        bk_=p.get('back')
         def inn():
+            if bk_:s.ln([tr((-tw*1.1,zz(.085))),X(0,zz(.055)),tr((tw*1.1,zz(.085)))],.6);return
             if t=='hoodie':
                 pk=s.path([X(-tw*.62,zz(.10)),X(-tw*.40,zz(.40)),X(tw*.40,zz(.40)),X(tw*.62,zz(.10))],0,.2);s.fill(pk,dk,.18);s.line(pk,.6);s.ln([tr((-tw*1.1,zz(.085))),X(0,zz(.055)),tr((tw*1.1,zz(.085)))],.6);[s.ln([X(x*tw,zz(.07)),X(x*tw,zz(-.01))],.4,dk) for x in np.linspace(-.9,.9,9)]
             if t=='blazer':
@@ -140,6 +146,7 @@ class Pup:
         # the hood lies round the neck, with two cords
         hd=s.path([tr((-R*.96,sh+.050)),tr((-R*.86,sh-.006)),tr((-R*.42,sh-.040)),tr((tu,sh-.052)),tr((R*.42,sh-.040)),tr((R*.86,sh-.006)),tr((R*.96,sh+.050)),tr((R*.55,sh+.085)),tr((-R*.55,sh+.085))],1,.85)
         s.shape(hd,col,dk,edge=.020,inner=lambda:(s.ln([tr((-R*.62,sh+.02)),tr((-R*.20,sh-.020)),tr((tu,sh-.050))],.6),s.ln([tr((R*.62,sh+.02)),tr((R*.20,sh-.020)),tr((tu,sh-.050))],.6)))
+        if p.get('back'):s.shape(s.path([tr((-R*.58,sh+.022)),tr((-R*.50,sh-.060)),tr((-R*.18,sh-.128)),tr((R*.18,sh-.128)),tr((R*.50,sh-.060)),tr((R*.58,sh+.022)),tr((0,sh+.045))],1,.95),col,dk,edge=.022,inner=lambda:s.ln([tr((-R*.34,sh-.010)),tr((0,sh-.052)),tr((R*.34,sh-.010))],.7));return
         cd=o.get('cord','35D0E8');sw=p.get('cord',0.)
         for q in(-1,1):
             b=tr((tu+q*R*.26,sh-.026));L=[b,b+V(q*.004+sw*.3,-.030),b+V(-q*.006+sw*.7,-.058),b+V(q*.004+sw,-.088)];z=s.tube(L,.0135);s.fill(z,cd);s.line(z,.7);e0=L[-1];tp=s.poly([e0+V(-.0095,.004),e0+V(.0095,.004),e0+V(.0115,-.024),e0+V(-.0115,-.024)],.004);s.fill(tp,mix(cd,'FFFFFF',.25));s.line(tp,.7);s.dash(b+V(-.003,-.006),L[1]+V(-.003,0),.004,al=.8)
@@ -234,6 +241,9 @@ class Pup:
             for q in(-1,1):z=s.path([h(q*.90,.44),h(q*1.10,.30),h(q*1.12,-.02),h(q*1.0,-.22),h(q*.90,-.02)],1,.9);s.shape(z,c,edge=.008,w=.9)
             x=t*.2;b_=o.get('hatc','6A8A4A');z=s.path([h(-1.16,.52),h(-1.24,.82),h(-.86,1.22),h(-.20,1.40),h(.52,1.32),h(1.08,1.02),h(1.26,.72),h(1.12,.50),h(.4+x,.62),h(-.4+x,.62)],1,.9);s.shape(z,b_,edge=.024,w=1.1,inner=lambda:([s.ln([h(-1.2+.42*j,.5),h(-1.0+.42*j,1.5)],.35,mix(b_,'FFFFFF',.35),.6) for j in range(6)],s.ln([h(-1.2,.98),h(1.2,1.04)],.35,mix(b_,'FFFFFF',.35),.6),s.ln([h(-.72,1.10),h(-.36,1.22)],2.4,mix(b_,'FFFFFF',.5),.9)))
             z=s.path([h(-.86+x,.60),h(0+x,.74),h(.86+x,.60),h(.92+x,.44),h(.45+x,.36),h(-.45+x,.36),h(-.92+x,.44)],1,.9);s.shape(z,mix(b_,'14066A',.22),edge=.010,w=1.0)
+        if k=='peak':   # the post
+            for q in(-1,1):z=s.path([h(q*.90,.46),h(q*1.08,.30),h(q*1.06,-.10),h(q*.94,-.14),h(q*.88,.2)],1,.9);s.shape(z,c,edge=.008,w=.9)
+            x=t*.2;b_=o.get('hatc','D8323E');z=s.path([h(-1.10,.62),h(-1.30,1.02),h(-.80,1.34),h(0,1.44),h(.80,1.34),h(1.30,1.02),h(1.10,.62)],1,.9);s.shape(z,b_,edge=.022,w=1.1,inner=lambda:s.dash(h(-.70,1.14),h(-.30,1.26),.018,al=.5));z=s.path([h(-1.02,.44),h(-1.06,.72),h(0,.80),h(1.06,.72),h(1.02,.44),h(0,.54)],1,.8);s.shape(z,mix(b_,'14066A',.35),edge=.010,w=1.);z=s.path([h(-.80+x,.50),h(0+x,.60),h(.80+x,.50),h(.86+x,.34),h(0+x,.30),h(-.86+x,.34)],1,.9);s.shape(z,'2A1D55',edge=.008,w=1.);s.fill(s.oval(h(x,.92),s.a['R']*.12,s.a['R']*.13),'F6C445');s.line(s.oval(h(x,.92),s.a['R']*.12,s.a['R']*.13),.8)
         if k=='flick':   # baby Inku: the drop has only just started
             Q=lambda x_,y:h(-x_+sw*(max(0,y-.9))*.5,y);z=s.path([Q(-.16,.96),Q(-.06,1.14),Q(.14,1.28),Q(.40,1.24),Q(.48,1.04),Q(.36,.92),Q(.26,1.02),Q(.20,1.06),Q(.16,.96)],1,1.);s.shape(z,'2B1C5A','0C0430',edge=.012,hi=.1,w=1.05,inner=lambda:s.ln([Q(.04,1.14),Q(.18,1.20)],1.8,'B9A4F4',.95));s.ln([Q(-.20,.955),Q(0,.985),Q(.20,.95)],1.0)
         if k=='mask':   # Dad at work

@@ -66,3 +66,13 @@ Wide to set the place, then line, reaction, line. Punch straight in on the same 
 ## Voices for this film
 
 **Chosen by the user:** narrator Titan, Dad "Miller" (dry, weary; `pCL8Ua4MoAGISUaDmw69`), Mum "Dot" (dry, sarcastic; `VWH2c3eNaWZMOIq4VMUS`). The user rejected the first British pair. Record all a person's lines in one take, then put the times in the `CUE` table; shot lengths follow the voices by themselves.
+
+
+## Animals, outdoors and long chases (`dog.py`, `yard.py`, `hall.py`, `second.py`, `seconds.py`)
+
+- `Dog` has five poses: `stand` (also gallops with `run=phase`), `sit`, `sleep` (`br` 0..1 = how full of air he is), and a head with lids, jaw, tongue, hat, and `hold=` for something in the teeth.
+- **Chase:** paint one very wide background (4200 px) through a long lens and slide the camera along it with the runner. Slight sideways blur on the background only.
+- **Night:** same painting, colours pulled to dark blue (`_N`), people tinted less than the room, drop their normal floor shadow.
+- **Behind somebody:** use `back=1` so the hood shows and the pocket, cords and tie do not.
+- **Blending:** skia's `toarray` gives colours that are NOT multiplied by alpha. Use `rgb*A + bg*(1-A)`, or dust, breath and shadows glow.
+- **Before a full render run `smoke.py`**: it draws every second frame of every shot without backgrounds in about 30 seconds and lists crashes. One picture per shot misses them.
