@@ -109,3 +109,9 @@ A shape that works for long comedy films: one chore for each year of childhood, 
 7. The teacher gives up their secret to save the day.
 8. A quiet talk that answers the opening scene, then the first easy win, then one last surprise.
 Build our own chores, people and jokes on this shape. Never reuse another film's scenes. `examples/action/nana.py` draws a full set of 21 scenes.
+
+## Simple look for family stories (the user's preference)
+- Everyone shares five plain body builds (`examples/action/simple.py`): normal shoulders, arms hanging straight, few creases.
+- Every person gets their own skin, hair, hair colour, eye shape, eye colour, nose and face width. Never use one person in two roles.
+- Outlines are clean and even. No hatching or cracks: keep those for fights.
+- No two houses in a street share a shape. `home()` in `examples/action/dad21.py` has eight.
