@@ -39,8 +39,8 @@ def roofs(c,t):   # the edge of a roof, night
 # ---------------------------------------------------------------- the cold open
 def a1(c,t):
     roofs(c,t);u=min(1,t/.46);x=-260+1180*u;y=838-560*math.sin(math.pi*min(1,u*.5+.5))*(1-u)-0*u if u<1 else 838
-    if u<1:
-        y=846-150*math.sin(math.pi*min(1,.25+u*.75));c.save();c.rotate(-10+22*u,x,y-300);nin.draw(c,x,y,860,turn=.4,lid=.7,ang=12,shadow=0,lh=(-.36,.62),rh=(.34,.86),lk='fist',rk='fist',re=1,le=-1,lft=(-.16,.10),rft=(.13,.20),bob=.10,sway=-.5,lean=10);c.restore()
+    if u<1:   # from a far roof to this one, getting bigger all the way
+        e=u*u*(3-2*u);H0=400+310*e;x=330+590*e;y=690+190*e-46*math.sin(math.pi*u);c.save();c.rotate(-14+16*u,x,y-H0*.5);nin.draw(c,x,y,H0,turn=.4,lid=.7,ang=12,shadow=0,lh=(-.30,.60),rh=(.32,.82),lk='fist',rk='fist',re=1,le=-1,lft=(-.17,.12),rft=(.15,.22),ln=-1,rn=1,sway=-.5,lean=12);c.restore()
     else:
         d=t-.46;q=back(d/.18,2.2);nin.draw(c,920,846,860,turn=K([(0,.4),(.42,-.25),(.80,.35)],d,.12),lid=.62,ang=12,lh=(-.10,.02+.03*(1-q)),rh=(.40,.62),lk='flat',rk='open',ra=30,la=-90,le=-1,re=1,lft=(-.17,0),rft=(.19,0),bob=-.15*q,ln=-1,rn=1,hd=(0,-.02*q),lean=6,sway=.3*math.sin(t*9)*.5+.35)
         for i in range(9):r=d/.5;a=-.2+i*.45;c.drawCircle(920+math.cos(a)*(150+260*min(1,r)**.6),842-abs(math.sin(a))*70*min(1,r)**.6,46*(1-min(1,r))+2,Pt('C9B4F0',.75*(1-min(1,r)),0,6)) if r<1 else 0
@@ -132,8 +132,8 @@ def g6(c,t):   # the list
     for j,(s_,a,d) in enumerate(L):
         n=int(len(s_)*min(1,max(0,(t-a)/d)));y=312+j*150
         if n:c.drawString(s_[:n],580,y,f2,Pt('2A1A78'));w=f2.measureText(s_[:n]);tip=(580+w+14,y-8)
-    c.restore();x,y=tip;x+=26;wr=any(a<=t<=a+d for _,a,d in L);x+=8*math.sin(t*44)*wr;y+=12*math.sin(t*37)*wr;c.save();c.translate(x,y+4);c.drawLine(10,-10,200,-250,Pt(LN,1,58));c.drawLine(34,-40,200,-250,Pt('F6C445',1,38));c.drawLine(8,-8,30,-36,Pt('F2D6B0',1,30));c.drawLine(4,-4,9,-10,Pt(LN,1,16))
-    z=Pup(**DAD);z.c=c;z.k=1500;z.org=V(0,0);z.lw=11;z.a=dict(z.a,hand=.125);sl=skia.Path();sl.moveTo(300,150);sl.lineTo(1200,700);c.drawPath(sl,Pt(LN,1,330));c.drawPath(sl,Pt('B98444',1,306));c.drawLine(380,110,900,430,Pt('E6C08A',.9,22));z.hand((.125,-.015),(-.62,.42),'fist',-1);c.restore()
+    c.restore();x,y=tip;x+=6;wr=any(a<=t<=a+d for _,a,d in L);x+=8*math.sin(t*44)*wr;y+=12*math.sin(t*37)*wr;c.save();c.translate(x,y+4);c.drawLine(12,10,270,215,Pt(LN,1,60));c.drawLine(42,33,270,215,Pt('F6C445',1,40));c.drawLine(12,10,40,32,Pt('F2D6B0',1,34));c.drawLine(4,3,11,9,Pt(LN,1,18))
+    z=Pup(**DAD);z.c=c;z.k=1500;z.org=V(0,0);z.lw=11;z.a=dict(z.a,hand=.125);sl=skia.Path();sl.moveTo(400,330);sl.lineTo(1300,960);c.drawPath(sl,Pt(LN,1,330));c.drawPath(sl,Pt('B98444',1,306));c.drawLine(500,310,960,630,Pt('E6C08A',.9,22));z.hand((.172,-.150),(-.66,.46),'fist',-1);c.restore()
 # ---------------------------------------------------------------- four years later
 RB=np.random.default_rng(5);BR=[(RB.uniform(-60,1980),RB.uniform(700,1060),RB.uniform(-35,35),int(RB.integers(6)),RB.uniform(0,.34)) for _ in range(120)];BR.sort(key=lambda q:q[1])
 def bricks(c,t,y0=0,k=1.,fall=1):
