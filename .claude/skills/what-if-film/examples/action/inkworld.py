@@ -38,13 +38,13 @@ if(bl){float se=floor(t4.w/1000.+.0005);vec2 sz=vec2(t4.z,t4.w-se*1000.),uv=t4.x
  if(min(sz.x,sz.y)>1.1){float r=floor(uv.y/1.15);float bx=(uv.x+step(.5,fract(r*.5))*1.25)/2.5;float a=min(abs(fract(uv.y/1.15+.5)-.5)*1.15,abs(fract(bx+.5)-.5)*2.5);a+=(vn(h*2.3)-.5)*.10;float on=step(.44,vn(vec2(floor(bx)*3.3+se,r*2.7)+uv*.35));K=max(K,(1.-smoothstep(max(.030,px*.7),max(.05,px*1.6),a))*on*near*.85);float sto=h1(vec2(floor(bx)+se,r));c*=1.-pale*near*.13*step(.70,sto)+pale*near*.06*step(sto,.2);}   // courses of stone, half worn away
  float cr=abs(fb(h*.42+vec2(mid_*1.3,big*2.))-.5);cr/=max(fwidth(cr),2e-5);K=max(K,(1.-smoothstep(.7,1.9+1.2*fi,cr))*step(.50,vn(h*.21+8.))*(1.-smoothstep(.10,.5,px)));                      // cracks
  float ed=min(min(uv.x,sz.x-uv.x),min(uv.y,sz.y-uv.y));float nick=(mid_-.34)*.55+(fi-.5)*.16;float wn=step(ed,nick*min(1.,min(sz.x,sz.y)*.5));c=mix(c,c*mix(vec3(.62,.58,.66),vec3(1.18,1.12,1.04),lit),wn*.75*near*pale);K=max(K,(1.-smoothstep(px*.6,px*1.9,abs(ed-nick)))*near*.8*step(.02,nick)*step(.42,vn(h*1.7+4.)));   // chipped edges
- float sp=mix(8.,6.5,pale);float cl_=smoothstep(.0045,.011,px);float tone=lit*(1.-smoothstep(.16,.50,ka+(mid_-.5)*.45));float h1_=hat(h,.72,px,sp,.17);K=max(K,h1_*smoothstep(.25,.6,tone+.2*(1.-lit)*0.)*lit*.9);                              // hatching where light gives out
- float foot=smoothstep(.45,0.,uv.y/max(sz.y,.1)+(mid_-.5)*.5);K=max(K,hat(h+7.,-.62,px,sp*1.2,.15)*foot*lit*.8*step(.5,pale)*cl_);
+ float pd=clamp(2.*d/res.x,.0008,3.);float sp=mix(8.5,7.,pale);float cl_=smoothstep(.0045,.011,px);float tone=lit*(1.-smoothstep(.16,.50,ka+(mid_-.5)*.45));float h1_=hat(h,.72,pd,sp,.17);K=max(K,h1_*smoothstep(.25,.6,tone+.2*(1.-lit)*0.)*lit*.9);                              // hatching where light gives out
+ float foot=smoothstep(.45,0.,uv.y/max(sz.y,.1)+(mid_-.5)*.5);K=max(K,hat(h+7.,-.62,pd,sp*1.2,.15)*foot*lit*.8*step(.5,pale)*cl_);
  float nd=1.-smoothstep(.004,.013,px);float pt=fb(h*2.1+1.);c*=1.-.20*step(pt,.33)*nd*pale;K=max(K,(1.-smoothstep(.6,1.7,abs(pt-.33)/max(fwidth(pt),2e-5)))*nd*pale*.75*step(.40,vn(h*1.3+21.)));   // pits and flakes up close
- K=max(K,hat(h+5.,1.22,px,7.,.12)*step(.50,vn(h*.8+11.)+.12*(fi-.5))*nd*lit*pale*.62);K=max(K,hat(h+9.,.30,px,8.,.13)*smoothstep(.55,.0,ed)*nd*lit*pale*.8);                              // old scratches, worn rims
+ K=max(K,hat(h+5.,1.22,pd,7.,.12)*step(.50,vn(h*.8+11.)+.12*(fi-.5))*nd*lit*pale*.62);K=max(K,hat(h+9.,.30,pd,8.,.13)*smoothstep(.55,.0,ed)*nd*lit*pale*.8);                              // old scratches, worn rims
  c=mix(c,ink,K*mix(.88,.70,1.-lit));
  float bnc=max(-n.z,0.)*.55+max(0.,.35-w.z*.012)*.5;c+=(1.-lit)*b*fg*bnc*.75;                                                                                          // the glow comes back up off the water
- float sc=hat(h+3.,.72,px,sp*1.15,.13)*(1.-lit)*smoothstep(.45,.62,mid_+.12*vn(h*.3));c=mix(c,c*1.75+fg*.10,sc*.75*pale);}
+ float sc=hat(h+3.,.72,pd,sp*1.15,.13)*(1.-lit)*smoothstep(.45,.62,mid_+.12*vn(h*.3));c=mix(c,c*1.75+fg*.10,sc*.75*pale);}
 if(wt){float a1=vn(vec2(w.x*.33,w.y*1.15)+vec2(0.,bo*.35))*.6+vn(vec2(w.x*.9,w.y*3.1)+bo*.2)*.4;float fr=smoothstep(4.,60.,d);float gl=smoothstep(.66-.10*fr,.675-.10*fr,a1);c=mix(c,vec3(.075,.05,.13)*1.6,.30);c=mix(c,fg*1.18+vec3(.10,.07,.02),gl*(.35+.55*fr));float dk=smoothstep(.35,.34,vn(vec2(w.x*.5,w.y*2.2)+30.));c*=1.-.38*dk;}
 float f=smoothstep(fc.x,fc.y,d)*fc.z;f*=mix(1.18,.78,clamp(w.z/60.,0.,1.));f=min(f,.93);""")
 # the mirror is broken water, not glass
