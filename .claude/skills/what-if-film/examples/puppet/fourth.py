@@ -1,7 +1,7 @@
 """DAD NINJA, clip four: the gap in the window, and school.   fourth.py - [shot.frame,..] | smoke | run"""
 n4=lambda a,b:('nar4',a,b);d4_=lambda a,b:('dad3',a,b);i4=lambda a,b:('ink3',a,b)
 CUE_T=dict(fri=n4(.03,2.69),every=n4(4.68,5.27),single=n4(6.47,7.05),friday=n4(7.89,8.23),ah=d4_(13.98,14.42),small=d4_(15.65,17.61),gap=i4(7.74,10.04),bel=d4_(18.75,20.59),arm=n4(9.76,11.56),stuck=n4(12.90,14.68),imst=i4(11.16,11.80),hours=n4(15.75,17.17),sand=d4_(25.42,25.89),know=('mum3',2.15,3.33),no=d4_(21.56,21.92),spring=n4(18.35,21.16),ohn=d4_(23.12,24.06),keys=i4(13.14,13.78),prob=n4(21.88,23.86),school=n4(25.11,27.49),inku=('fox',.10,.59),absent=('fox',2.93,3.97),here=i4(14.94,15.59),shame=('fox',5.21,7.91),days=n4(28.31,30.99),front=n4(31.83,32.62),photo=n4(33.58,35.05),smile=('holt',.09,1.38),six=n4(35.85,37.65),bec=n4(38.33,39.96),behind=n4(40.50,41.74),who=('holt',3.10,4.16),row=n4(42.62,44.22),nobody=n4(45.06,46.23),omari=n4(47.07,47.99),none=('omari',.10,1.76),dadq=('omari',2.97,3.93),paper=i4(16.59,17.32),lampq=('omari',5.40,6.98))
-PLT=dict(A='r7/A',Z='r7/Z',T='r9/T',D='r9/D',O='r9/O');ALT=dict(A='dp/A',Z='dp/Z',T='op/T',D='op/D',O='op/O');GAM=dict(T=.92,D=.94,O=1.)
+PLT=dict(A='r7/A',Z='r7/Z',T='r9/T',D='r9/D',O='r9/O');ALT=dict(A='dp/A',Z='dp/Z',T='op/T',D='op/D',O='op/O');GAM=dict(T=1.40,D=1.45,O=1.05)
 Xo=40.
 CAMS_=dict(A=((1.0,-5.4,1.30),(1.0,1.2,1.02),28),Z=((1.72,-2.25,1.22),(1.72,.6,1.08),38),T=((.35,-1.45,1.28),(-.35,3.5,1.38),27),D=((.25,3.25,1.62),(0,-1.4,.86),24),O=((Xo,-6.2,1.55),(Xo,2.0,1.62),30))
 exec(open('stage.py').read())
@@ -97,7 +97,7 @@ def s8(c,t):   # flowers on his desk.  he is sitting behind them
     n=int(min(112,1+t/1.9*111));f=skia.Font(skia.Typeface('Inter',skia.FontStyle.Bold()),120);S__=f'{n}';w=f.measureText(S__);rr(c,1370,170,330,190,24,'FBF7FF',11,0);rr(c,1370,170,330,52,20,'E2263C',11,0);c.drawString(S__,1535-w/2,335,f,Pt(LN))
 def s9(c,t):klass(c,t,look=(0,-.4),lid=.6,mouth='flat')
 # ---------------------------------------------------------------- the photo
-TIER=((2.35,.94,('JUN','WREN','ZED','AYA')),(1.75,.62,('TESS','FINN','SUKI','KIT','ROSA')),(1.15,.30,('LULU','OMARI',None,'H',None,'BRO','INK')))
+TIER=((2.35,.94,('JUN','SUKI','WREN','ZED','AYA',None)),(1.75,.62,('TESS','FINN',None,'KIT','ROSA')),(1.15,.30,('LULU','OMARI',None,'H',None,'BRO','INK')))
 def group(c,t,mode='set',blink=None,ex=0):   # mode: where he is.  'end' in his seat, 'behind' peeping over Mr Holt
     for ty,tz,nm in TIER:
         n=len(nm);xs=np.linspace(-2.15,2.15,n)
