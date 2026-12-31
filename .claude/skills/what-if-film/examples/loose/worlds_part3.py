@@ -177,7 +177,8 @@ for i in range(len(TT)):
     _u=_u-TT[i]*(_u@TT[i]);_u/=np.linalg.norm(_u);TU[i]=_u
     if TT[i][2]**2<.5 and _u[2]>0:q=np.array([0,0,1.])-TT[i]*TT[i][2];q/=np.linalg.norm(q);_u=_u*.92+q*.08
 LOOP=(float(TS[np.argmax(TP[:,2]>27.3)]),float(TS[np.argmax((TP[:,1]>136)&(TS>_Q[60]+100))]))
-def TR(s):   # -> point on the line, and axes: right, forward, up
+def TR(s):   # -> point on the line, and axes: right, forward, up.  before 0 it runs straight back to the station
+    if s<0:p,R=TR(0.);return p+R[:,1]*s,R
     i=min(max(s/.5,0),len(TS)-1.001);k=int(i);f=i-k;p=TP[k]*(1-f)+TP[k+1]*f;t=TT[k]*(1-f)+TT[k+1]*f;t=t/np.linalg.norm(t);u=TU[k]*(1-f)+TU[k+1]*f;u=u-t*(u@t);u/=np.linalg.norm(u);return p,np.stack([np.cross(t,u),t,u],1)
 _CL={}
 def cloudshape(k):   # one heap of cloud, all one skin, flat underneath
@@ -192,30 +193,100 @@ def rails(i0,i1):
     for s in(-1,1):pipe(C_('E8F0FF'),[TP[i]+(np.cross(TT[i],TU[i])*s*.60+TU[i]*.10) for i in range(i0,i1,2 if i1-i0>40 else 1)],.065,6,1,1.,(0,0,1))
     for i in range(i0,i1,2):
         p,R=TR(TS[i]);turned(lambda:box(C_('8A4E4A'),(-.95,-.13,-.10),(.95,.13,.04)),R,p)
-def _sky(w,track=(0,None),moon=1):
-    w.sky=('3E9AB8','2A3A9A','0E0E3E');w.cloud=('4A5AB0',.35);w.stars=1.;w.moon=((.14,1,.30),.23,'BFE0FF');w.shade,w.light=(.46,.52,.96),(1.0,1.02,1.12);w.sun=(.45,-.35,.72);w.fog=(120,620,.72,'3A6AB0');w.fig=((.98,1.0,1.08),(.56,.60,1.0));w.box=(0,40,60);g=RG(61)
+def terminus(w):   # WHERE THE LINE BEGINS.  A platform, a station house, a footbridge, a signal box, and a fishing village that never sleeps
+    g=RG(47);y0,y1=-66.,-9.;pz=.62;WD=lambda c='C88A5A':T_('wood',c,0,1.5);P0=TR(0)[0];X0=float(P0[0]);TL='2A8A8A';DK='1A4A5A'
+    for q in(-1,1):pipe(C_('E8F0FF'),[(X0+q*.60,y,P0[2]+.10) for y in(-72,P0[1]+.5)],.065,6,1)
+    for y in np.arange(-72,P0[1]+.5,1.):box(C_('8A4E4A'),(X0-.95,y-.13,P0[2]-.10),(X0+.95,y+.13,P0[2]+.04))
+    [pipe(C_('5A3A56'),[(X0+q*.7,y,.3),(X0+q*1.,y,-1)],.09,6,1) for q in(-1,1) for y in np.arange(-70,-6,5.)]
+    box(C_('C8283E'),(X0-1.2,-73.2,.5),(X0+1.2,-72.6,1.5));[ball(C_('FF5A4A',4.),(X0+q*.8,-72.5,1.3),.16,(1,.6,1),8) for q in(-1,1)]   # buffers
+    # platform
+    for i,y in enumerate(np.arange(y0,y1,.62)):box(T_('wood',['C88A5A','B87A52','D89A66'][i%3],0,1.5),(-9.2,y,pz-.12),(-1.35,y+.58,pz))
+    box(C_('F2C14E'),(-1.95,y0,pz),(-1.70,y1,pz+.014));box(C_('6A4048'),(-9.2,y0,pz-.45),(-1.35,y1,pz-.12));[box(C_('5A3440'),(x-.14,y-.14,-1),(x+.14,y+.14,pz-.12)) for x in(-8.6,-5.2,-1.8) for y in np.arange(y0+.5,y1,4.4)]
+    def canopy(a,b):   # red tin roof on teal posts, lit from underneath
+        for y in np.arange(a+1,b,3.7):
+            for x in(-7.6,-4.6):cyl(C_(TL),(x,y,pz),.09,3.,n=10);cyl(C_(DK),(x,y,pz),.17,.32,n=10)
+            pipe(C_(TL),[(-4.6,y,pz+2.4),(-3.6,y,pz+2.86),(-2.3,y,pz+3.0)],.06,7);pipe(C_(TL),[(-7.6,y,pz+3.0),(-2.3,y,pz+3.0)],.05,6)
+        V=[];n=2
+        for y in(a,b):V+=[(-8.7,y,pz+3.02),(-5.6,y,pz+4.05),(-1.7,y,pz+3.02),(-1.7,y,pz+2.88),(-8.7,y,pz+2.88)]
+        mesh_(C_('C8344A'),V,[[q,5+q,5+(q+1)%5,(q+1)%5] for q in range(5)]+[[0,1,2,3],[0,3,4,4],[5,8,7,6],[5,9,8,8]]);[pipe(C_('8A1E3E'),[(-8.7,y,pz+3.05),(-5.6,y,pz+4.08),(-1.7,y,pz+3.05)],.045,6,1) for y in np.arange(a,b+.01,.9)];box(C_('F6F2E4'),(-1.76,a,pz+2.66),(-1.66,b,pz+2.98))
+        for y in np.arange(a+1.6,b,3.2):ball(C_('FFF2C0',4.5),(-3.2,y,pz+2.78),.16,(1.5,1,.5),8);w.lamp((-3.2,y,pz+2.3),'FFC96A',5.2)
+    canopy(-34.,-12.);canopy(-62.,-44.)
+    nm=tex('stn2',300,110,lambda c:(c.drawRect(skia.Rect.MakeLTRB(0,78,300,96),fillp('2A8A8A')),words(c,'おわり',150,40,54,'1A1A3A')),'FFFFFF')
+    for y in(-15.,-29.,-48.):[box(C_(DK),(-4.05,y+q-.05,pz),(-3.95,y+q+.05,pz+2.0)) for q in(-.95,.95)];box(C_(DK),(-4.06,y-1.0,pz+1.1),(-3.94,y+1.0,pz+1.95));[card(T_(nm,'FFFFFF',1.35),(-4.0+q*.08,y,pz+1.52),1.86,.70,90*q) for q in(-1,1)]
+    for y in(-18.5,-25.,-52.):box(WD('E0A06A'),(-6.9,y,pz+.42),(-6.4,y+1.8,pz+.50));box(WD('E0A06A'),(-6.95,y,pz+.5),(-6.88,y+1.8,pz+1.02));[box(C_(DK),(-6.85,y+q,pz),(-6.45,y+q+.08,pz+.42)) for q in(.1,1.6)]
+    for y,c in((-21.6,'D83A4A'),(-22.8,'3A6AC8')):box(C_(c),(-7.9,y,pz),(-7.1,y+1.0,pz+1.9));quad(C_('E8FAFF',2.2),[(-7.08,y+.1,pz+.85),(-7.08,y+.9,pz+.85),(-7.08,y+.9,pz+1.75),(-7.08,y+.1,pz+1.75)]);[ball(C_(['F2B83A','E8505A','5AC88A','F6F2E4'][q%4],1.3),(-7.06,y+.2+.2*(q%4),pz+1.05+.3*(q//4)),.07,(.5,1,1.5),6) for q in range(8)];w.lamp((-6.3,y+.5,pz+1.3),'CFEFFF',2.6)
+    [box(C_(c),(x,y,pz),(x+sx,y+sy,pz+h)) for x,y,sx,sy,h,c in((-5.6,-13.4,.8,.5,.55,'8A4A3A'),(-5.5,-13.3,.6,.4,1.0,'C8A04A'),(-5.9,-37.,.9,.6,.6,'3E6A8A'),(-8.2,-38.,1.2,1.,.9,'A8704E'),(-7.0,-39.,.8,.8,.7,'8A5A4A'))]
+    # station house, on the landward side
+    def lit(x0,x1,z0,z1,y=None,x=None,c='FFD98A'):
+        q=[(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y,z1)] if x is None else [(x,x0,z0),(x,x1,z0),(x,x1,z1),(x,x0,z1)];quad(C_(c,1.9),q);m=[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2];pipe(C_('4A2E3A'),[(*m,z0),(*m,z1)],.05,4,1);pipe(C_('4A2E3A'),[(*q[0][:2],(z0+z1)/2),(*q[1][:2],(z0+z1)/2)],.05,4,1)
+    box(C_('6A5A78'),(-25,-60,-1),(-9.2,-10,pz-.05));hx,hy=-15.5,-32.
+    box(WD('E8D2B0'),(hx-4.5,hy-8,pz),(hx+4.5,hy+8,pz+3.6));box(C_('8A4E3E'),(hx-4.6,hy-8.1,pz),(hx+4.6,hy+8.1,pz+.9));kroof(tl_(1),hx-4.5,hx+4.5,hy-8,hy+8,pz+3.5,2.6,1.1,.35);box(WD('E8D2B0'),(hx-2.4,hy-4,pz+4.6),(hx+2.4,hy+4,pz+7.));kroof(tl_(1),hx-2.4,hx+2.4,hy-4,hy+4,pz+6.9,1.9,.9,.4)
+    [lit(hy+q-.8,hy+q+.8,pz+1.2,pz+2.9,x=hx+4.54) for q in(-6.4,-4.,4.,6.4)];[lit(hy+q-.6,hy+q+.6,pz+5.2,pz+6.5,x=hx+2.44) for q in(-2.6,0,2.6)];[lit(hx+q-.8,hx+q+.8,pz+1.2,pz+2.9,y=hy+8.04) for q in(-2.6,0,2.6)];box(C_('3A2434'),(hx+4.5,hy-1.4,pz),(hx+4.56,hy+1.4,pz+2.7));quad(C_('FFE6B0',1.6),[(hx+4.58,hy-1.1,pz),(hx+4.58,hy+1.1,pz),(hx+4.58,hy+1.1,pz+2.4),(hx+4.58,hy-1.1,pz+2.4)]);w.lamp((hx+6.4,hy,pz+1.8),'FFC56A',9.);[lantern((hx+5.2,hy+q,pz+2.8),.30,'FF6A4A',1.2,string=.4) for q in(-2.2,2.2)]
+    ck=tex('clock2',200,200,lambda c:(c.drawCircle(100,100,96,fillp('FFF6D8')),c.drawCircle(100,100,92,strk('1A1A3A',9)),[c.drawLine(100+math.cos(a)*78,100+math.sin(a)*78,100+math.cos(a)*60,100+math.sin(a)*60,strk('1A1A3A',7)) for a in np.linspace(0,6.283,13)[:-1]],c.drawLine(100,100,100,42,strk('1A1A3A',8)),c.drawLine(100,100,90,44,strk('1A1A3A',11))),'1A4A5A');card(T_(ck,'FFFFFF',1.7),(hx+2.5,hy,pz+8.),1.9,1.9,90)
+    # footbridge over the line
+    by=-40.;[box(C_(TL),(x-.2,by+q-.2,0),(x+.2,by+q+.2,6.)) for x in(-7.4,-2.6,3.4,7.0) for q in(-1.2,1.2)];box(WD('A8704E'),(-8.,by-1.4,5.3),(7.6,by+1.4,5.6));[box(C_('3EA0A0'),(-8.,by+q-.06,5.6),(7.6,by+q+.06,6.8)) for q in(-1.35,1.35)];kroof(tl_(1),-8.,7.6,by-1.6,by+1.6,7.9,1.0,.5,.2);[box(C_(TL),(x-.08,by+q-.08,6.8),(x+.08,by+q+.08,8.)) for x in np.arange(-7.6,7.7,2.5) for q in(-1.3,1.3)];[ball(C_('FFE8A8',3.6),(x,by,7.5),.15,(1,1,1),7) for x in(-5,0,5)];w.lamp((0,by+1.8,6.6),'FFC96A',7.)
+    for q in range(12):box(WD('A8704E'),(5.6,by-1.4-(q+1)*.5,5.3-(q+1)*.44),(7.4,by-1.4-q*.5,5.42-(q+1)*.44+.08))
+    # signals and the signal box
+    for x,y,c in((3.0,-14.,('E83848',.1)),(3.0,-24.,('3AD88A',1.))):cyl(C_('E8ECF6'),(x,y,-1),.10,7.4,n=8);obox(C_('1A1E3A'),(x-.0,y+.05,5.9),(.5,.3,1.2));[ball(C_(['E83848','F2B81E','3AD88A'][q],4. if q==(0 if y>-20 else 2) else .0),(x,y+.22,6.3-.4*q),.15,(1,.5,1),8) for q in range(3)];obox(C_('E8483A'),(x+.75,y,4.6),(1.4,.08,.34),0,0,18)
+    box(C_('8A4E3E'),(4.6,-31,-1),(8.4,-26,3.2));box(WD('E8D2B0'),(4.4,-31.2,3.2),(8.6,-25.8,5.6));kroof(tl_(1),4.4,8.6,-31.2,-25.8,5.5,1.5,.8,.3);[lit(4.6+q*1.0,5.4+q*1.0,3.9,5.2,y=-25.76) for q in range(4)];[lit(-31+q*1.3,-30+q*1.3,3.9,5.2,x=8.64) for q in range(4)];w.lamp((6.5,-24.6,4.4),'FFC56A',6.)
+    # the village behind: houses on stilts, boats drawn up, a lighthouse
+    for i in range(20):
+        x=-29-(i%5)*8.5+g.uniform(-2,2);y=-86+(i//5)*20.+g.uniform(-3,3);a,b=g.uniform(4.6,6.6),g.uniform(4.6,7.);h=g.uniform(3.2,6.4);z=1.2;c=['E8C8A0','C86A5A','5AA8A0','E8D8B8','8A78B0'][i%5];[box(C_('4A3248'),(x+p*a*.42-.12,y+q*b*.42-.12,-1),(x+p*a*.42+.12,y+q*b*.42+.12,z)) for p in(-1,1) for q in(-1,1)];box(WD(c),(x-a/2,y-b/2,z),(x+a/2,y+b/2,z+h));kroof(tl_(i%2),x-a/2,x+a/2,y-b/2,y+b/2,z+h-.1,1.9,.7,.3);[lit(y-b*.32+q*b*.34,y-b*.14+q*b*.34,z+1.+k*2.4,z+2.1+k*2.4,x=x+a/2+.03,c=['FFD98A','FFB86A','CFEFFF'][(i+q+k)%3]) for q in range(2) for k in range(int(h//2.6)) if g.random()<.8];[lit(x-a*.32+q*a*.34,x-a*.14+q*a*.34,z+1.,z+2.1,y=y+b/2+.03) for q in range(2)]
+    for i in range(7):x=-27.5;y=-70+i*9.;box(WD('B87A52'),(x-1,y-4.6,.6),(x+1,y+4.6,.75));lantern((x+.6,y,2.6),.28,['FF6A4A','FFD67A'][i%2],1.15,string=.5)
+    lx,ly=-40.,-2.;ball(C_('4A5A78'),(lx,ly,-3.2),7.,(1.2,1,.62),12);cyl(C_('F6F2EC'),(lx,ly,.6),2.0,13.,1.35,18);[cyl(C_('D83A4A'),(lx,ly,.6+q),2.02-.05*q,2.1,1.92-.05*q,18) for q in(1.6,6.2,10.6)];cyl(C_('2A3A6A'),(lx,ly,13.6),1.9,.35,n=18);cyl(C_('FFF6C8',4.8),(lx,ly,13.95),1.0,1.7,n=14);cyl(C_('D83A4A'),(lx,ly,15.6),1.35,1.3,.1,16);w.lamp((lx,ly,14.6),'FFF0B8',16.)
+def harbour(w,y0=582.):   # THE CITY, FROM THE WATER.  Quay, cranes, a wheel, a bridge, and forty towers with somebody up in every one
+    g=RG(83);box(C_('5A5E7E'),(-190,y0,-2),(190,y0+90,2.4));box(C_('8A90B4'),(-190,y0-.3,2.4),(190,y0+.5,3.));[box(C_('3A3E5E'),(x-.5,y0-.5,-1),(x+.5,y0-.2,2.2)) for x in np.arange(-188,190,7.)]
+    for i,x in enumerate(np.arange(-120,130,9.)):cyl(C_('2A2E4E'),(x,y0+1.6,2.4),.13,4.6,.09,8);ball(C_('FFE8B0',4.6),(x,y0+1.6,7.2),.38,(1,1,1),8);(w.lamp((x,y0+.4,5.6),'FFD08A',11.) if abs(x-7)<60 and i%2 else 0)
+    SG=[('ホテル','E0203A','FFFFFF'),('港','1A3A7A','FFFFFF'),('カラオケ','F2B81E','1A1638'),('銀行','F4F6FA','1A3A7A'),('薬','2A9A6A','FFFFFF'),('居酒屋','C8321E','FFE8B0')]
+    def tower(x0,x1,ya,yb,h,k):
+        WT.walls(k,x0,ya,x1,yb,2.4,2.4+h,1.25,3.0);z=2.4+h;box(C_('5A628E'),(x0-.35,ya-.35,z),(x1+.35,yb+.35,z+.9));m=k%6;cx,cy=(x0+x1)/2,(ya+yb)/2;W_=x1-x0
+        for q in np.arange(8,h-3,9.):box(C_('4A5280'),(x0-.18,ya-.18,2.4+q),(x1+.18,yb+.18,2.4+q+.35))
+        if m==0:WT.walls(k+1,x0+W_*.2,ya+1,x1-W_*.2,yb-1,z+.9,z+7.5,1.25,3.0);box(C_('5A628E'),(x0+W_*.2-.2,ya+.8,z+7.5),(x1-W_*.2+.2,yb-.8,z+8.));pipe(C_('E8483A'),[(cx,cy,z+8),(cx,cy,z+17)],[.22,.08],6,1);ball(C_('FF4A4A',4.),(cx,cy,z+17),.35)
+        elif m==1:tank(cx-W_*.2,cy,z+.9,1.5);tank(cx+W_*.24,cy+1,z+.9,1.2)
+        elif m==2:mesh_(C_('6A74A8'),[(x0,ya,z+.9),(x1,ya,z+.9),(x1,yb,z+.9),(x0,yb,z+.9),(cx,cy,z+9.5)],[[0,1,4,4],[1,2,4,4],[2,3,4,4],[3,0,4,4]]);pipe(C_('8A94C0'),[(cx,cy,z+9.3),(cx,cy,z+15)],.12,5,1)
+        elif m==3:s_,b,c=SG[k%6];hh=1.8*len(s_)+.8;box(C_('1A1E3A'),(cx-1.3,ya-.9,z-hh-1.5),(cx+1.3,ya-.3,z-1.));card(T_(tex('hb%d'%(k%6),60,44*len(s_)+16,lambda c_:(c_.drawRect(skia.Rect.MakeWH(60,44*len(s_)+16),fillp(b)),words(c_,list(s_),30,30,36,c,None,True)),b),'FFFFFF',1.7),(cx,ya-.95,z-hh/2-1.25),2.2,hh)
+        elif m==4:cyl(C_('6A74A8'),(cx,cy,z+.9),W_*.30,2.2,n=18);cyl(C_('B8C2E8'),(cx,cy,z+3.1),W_*.34,.4,n=18);[obox(C_('F6F8FF'),(cx,cy,z+3.55),(W_*.30,.5,.08),q) for q in(0,90)]
+        else:box(C_('2A2E4E'),(x0+1,ya-.1,z+1.4),(x1-1,ya+.4,z+5.4));card(T_(tex('hw%d'%(k%3),200,80,lambda c_:(c_.drawRect(skia.Rect.MakeWH(200,80),fillp(['2A6AC8','D83A5A','2A8A6A'][k%3])),c_.drawPath(ell(46,42,24,24),fillp('F6F2E4')),[c_.drawRect(skia.Rect.MakeLTRB(84,20+q*18,180-q*22,30+q*18),fillp('F6F2E4')) for q in range(3)])),'FFFFFF',1.6),(cx,ya-.15,z+3.4),W_-2.6,3.6)
+    k=0
+    for r,(yy,h0,h1) in enumerate(((y0+9,9,24),(y0+25,20,44),(y0+44,34,66))):
+        x=-150.+r*5
+        while x<150:
+            W_=g.uniform(8,15);h=g.uniform(h0,h1)
+            if r==0 and(-34<x<-8 or 44<x<66):x+=W_;continue   # room for the wheel and the sheds
+            tower(x,x+W_,yy+g.uniform(0,2.5),yy+12+g.uniform(0,2),h,k);k+=1;x+=W_+g.uniform(.8,3.4)
+    for i in range(3):x=-33+i*8.4;box(C_(['A84A42','8A5A3E','A84A42'][i]),(x,y0+7,2.4),(x+7.6,y0+19,8.));mesh_(C_('4A3A56'),[(x-.3,y0+6.6,8),(x+7.9,y0+6.6,8),(x+3.8,y0+6.6,11.),(x-.3,y0+19.4,8),(x+7.9,y0+19.4,8),(x+3.8,y0+19.4,11.)],[[0,1,2,2],[3,5,4,4],[0,2,5,3],[1,4,5,2]]);[quad(C_('FFD08A',1.7),[(x+.9+q*2.2,y0+6.95,4.6),(x+2.2+q*2.2,y0+6.95,4.6),(x+2.2+q*2.2,y0+6.95,6.6),(x+.9+q*2.2,y0+6.95,6.6)]) for q in range(3)]
+    cx,cz,R_=55.,20.,14.5   # the wheel
+    for q in(-1,1):pipe(C_('C8D2F0'),[(cx+q*7.5,y0+10,2.4),(cx,y0+10,cz)],.34,7,1)
+    for rr_ in(R_,R_-1.5):P=[(cx+rr_*math.cos(a),y0+9.,cz+rr_*math.sin(a)) for a in np.linspace(0,6.2832,41)];pipe(C_('E8F0FF',1.2),P,.16,6,1)
+    for i in range(16):a=i*math.pi/8;p=(cx+R_*math.cos(a),y0+9.,cz+R_*math.sin(a));pipe(C_('A8B4E0'),[(cx,y0+9,cz),p],.07,5,1);box(C_(['E8505A','F2B83A','4AB8C8','F6F2E4'][i%4],1.4),(p[0]-.7,p[1]-.9,p[2]-1.7),(p[0]+.7,p[1]+.5,p[2]-.2));ball(C_(['FF8A9A','FFE08A','8AF0FF'][i%3],4.),p,.22)
+    for x in(-62.,-50.,84.):   # dock cranes
+        [pipe(C_('E8883A'),[(x+a,y0+3+b*4,2.4),(x+a*.7,y0+5,15.)],.30,6,1) for a in(-2.4,2.4) for b in(0,1)];box(C_('E8883A'),(x-2.6,y0+3.5,14.6),(x+2.6,y0+6.5,16.));pipe(C_('E8883A'),[(x,y0+5,16),(x-3 if x<0 else x+3,y0-12,30.)],[.5,.22],6,1);pipe(C_('2A2E4E'),[(x-3 if x<0 else x+3,y0-12,30.),(x-3 if x<0 else x+3,y0-12,12.)],.05,4,1);box(C_('F6F2E4'),(x-1,y0+2.6,16),(x+1,y0+4.6,18.));ball(C_('FF4A4A',4.),(x-3 if x<0 else x+3,y0-12,30.4),.30)
+    for i in range(14):x=-72+(i%7)*3.1;box(C_(['C84A3E','3A7AB8','E8B03A','4A9A7A','D8D2E0'][i%5]),(x,y0+2.6,2.4+(i//7)*2.5),(x+2.9,y0+6.,4.8+(i//7)*2.5))
+    for q in(-118.,-66.):   # a long bridge going off to the left
+        [box(C_('E8483A'),(q+a-.6,y0-30,-2),(q+a+.6,y0-28,38)) for a in(-3.2,3.2)];[box(C_('E8483A'),(q-3.8,y0-30,z),(q+3.8,y0-28,z+1.2)) for z in(16,26,37)];ball(C_('FF4A4A',4.),(q,y0-29,39),.4)
+    box(C_('6A74A8'),(-190,y0-33,13),(-20,y0-25,14.2));P=[(x,y0-29,14.4+22*((x+92)/26)**2) for x in np.linspace(-118,-66,21)];pipe(C_('E8EEFF'),P,.22,6,1);[pipe(C_('E8EEFF'),[p,(p[0],p[1],14.2)],.06,4,1) for p in P[1:-1]];[pipe(C_('E8EEFF'),[(x,y0-29,37),(x2,y0-29,14.3)],.20,6,1) for x,x2 in((-118,-172),(-66,-24))];[ball(C_('FFE8B0',3.5),(x,y0-33.2,15.),.26) for x in np.arange(-186,-20,8.)]
+    for x,y,s in((-24,y0-16,1.),(30,y0-10,.8),(72,y0-20,1.2)):turned(lambda:(mesh_(C_('F2F4FA'),[(-1.5,-5,1.6),(1.5,-5,1.6),(1.7,4,1.6),(-1.7,4,1.6),(-.9,-4,0),(.9,-4,0),(1.2,4,0),(-1.2,4,0),(0,-7,2.1)],[[4,0,3,7],[1,5,6,2],[7,3,2,6],[0,8,1,1],[4,8,0,0],[5,1,8,8],[0,1,2,3]]),box(C_('E8D8B8'),(-1,-1.5,1.6),(1,2.5,3.4)),quad(C_('FFE08A',2.),[(-.8,-1.53,2.2),(.8,-1.53,2.2),(.8,-1.53,3.),(-.8,-1.53,3.)]),pipe(C_('8A94C0'),[(0,1,3.4),(0,1,6.4)],.06,5,1),ball(C_('FFF2C0',4.),(0,1,6.5),.16)),Rz(70+x),(x,y,0),s)
+def _sky(w,track=(0,None),moon=1,term=1):
+    w.sky=('3E9AB8','2A3A9A','0E0E3E');w.cloud=('3E4EA8',.16);w.stars=1.;w.moon=((.14,1,.30),.23,'BFE0FF');w.shade,w.light=(.46,.52,.96),(1.0,1.02,1.12);w.sun=(.45,-.35,.72);w.fog=(120,620,.72,'3A6AB0');w.fig=((.98,1.0,1.08),(.56,.60,1.0));w.box=(0,40,60);g=RG(61)
     quad(C_('123A6A',-2.),[(-500,-200,0),(500,-200,0),(500,900,0),(-500,900,0)])
-    if track:rails(track[0],track[1] or len(TS)-2)
-    for i in range(0 if not track else 150,len(TS)-10,26):   # trestles only where the line is low
+    if track:rails(track[0],track[1] or len(TS)-2);terminus(w) if term else 0
+    for i in range(150,len(TS)-10 if track else 0,26):   # trestles only where the line is low
         p,R=TR(TS[i])
         if .5<p[2]<3.2:[pipe(C_('5A3A56'),[p+R@np.array([s*.7,0,-.1]),(p[0]+s*1.,p[1],-1)],.09,6,1) for s in(-1,1)]
-    n=0
-    for i in range(170):
-        x=g.uniform(-120,120);y=g.uniform(20,420);z=g.uniform(9,74);d=np.linalg.norm(TP[::8]-[x,y,z],axis=1).min();s=g.uniform(4.5,13)
-        if d<s*1.75+4.5 or n>46:continue
-        if x<4 and abs(y-130)<34 and z>18:continue   # keep the view of the loop clear
-        n+=1;cloud((x,y,z),s,i,['DDE6FF','C8D6FF','F2EEFF'][i%3],g.uniform(-25,25),g.uniform(.7,1.))
     for x,y,s in((-60,170,9),(74,120,7),(-95,60,8),(52,300,10),(-44,380,12),(90,240,8)):   # small islands with a gate each
         cloudshape(0);ball(C_('2E7A6A'),(x,y,-s*.35),s,(1.3,1,.62),12);[pipe(C_('E8483A'),[(x+q*2.2-8*(x>0)+4,y-s*1.05,-.5),(x+q*2.-8*(x>0)+4,y-s*1.05,5.4)],.30,8,1) for q in(-1,1)];[box(C_('E8483A'),(x-8*(x>0)+4-3.4,y-s*1.05-.3,z),(x-8*(x>0)+4+3.4,y-s*1.05+.3,z+.5)) for z in(4.2,5.4)];tree(x+1,y,s*.22,s*.24,('3E9A72','2E7A66'),4,x)
-    skyline(560,-420,420,21,['2E4A92','2A4288','34529C'],'FFE6B0',(14,58),.12)
+    skyline(720,-420,420,21,['2E4A92','2A4288','34529C'],'FFE6B0',(24,78),.12)
 @world
 def sora(w):_sky(w)   # OVER THE SEA.  A line that was never built, and tonight's the night
 @world
 def umi(w):_sky(w,(0,150))   # the same sea before the line has got up
 @world
 def owari(w):   # THE SAME, once he has stepped aboard
-    _sky(w);w.sky=('6A6484','3A3458','12102A');w.cloud=('5A5478',.8);w.stars=.25;w.moon=((-.30,1,.34),.10,'E8E0E8');w.shade,w.light=(.40,.40,.58),(.86,.84,.90);w.fog=(60,420,.80,'5A5676');w.fig=((.95,.94,.99),(.50,.49,.68));w.pal=drained(.34,(1.,.96,1.06),.80)
-MC.update(danchi=((2.,-14.6,3.2),(.8,0,9.6),17,0),danchi2=((9,-5.5,11.6),(5.8,0,13.2),20,0),danchi3=((-2,-3.4,.9),(1,-20,12),19,0),mizo=((.5,-1,1.5),(0,12,1.5),22,0),genba=((-2.,-6,2.2),(.3,9,3.4),21,-3),sora=((-30,40,14),(4,130,28),26,0),umi=((-9,14,5),(0,60,5),24,0),owari=((-12,262,5),(8,300,2),24,0))
+    _sky(w,term=0);harbour(w);w.sky=('6A6484','3A3458','12102A');w.cloud=('5A5478',.35);w.stars=.25;w.moon=((-.30,1,.34),.10,'E8E0E8');w.shade,w.light=(.40,.40,.58),(.86,.84,.90);w.fog=(60,420,.80,'5A5676');w.fig=((.95,.94,.99),(.50,.49,.68));w.pal=drained(.44,(1.,.97,1.06),.88)
+@world
+def spike(w):   # the same night, close to the rails
+    _sky(w,None);w.sky=('6A6484','3A3458','12102A');w.cloud=('5A5478',.35);w.stars=.25;w.moon=((-.30,1,.34),.10,'E8E0E8');w.shade,w.light=(.40,.40,.58),(.86,.84,.90);w.fog=(60,420,.80,'5A5676');w.fig=((.95,.94,.99),(.50,.49,.68));w.pal=drained(.44,(1.,.97,1.06),.88)
+MC.update(danchi=((2.,-14.6,3.2),(.8,0,9.6),17,0),danchi2=((9,-5.5,11.6),(5.8,0,13.2),20,0),danchi3=((-2,-3.4,.9),(1,-20,12),19,0),mizo=((.5,-1,1.5),(0,12,1.5),22,0),genba=((-2.,-6,2.2),(.3,9,3.4),21,-3),sora=((-30,40,14),(4,130,28),26,0),umi=((-9,14,5),(0,60,5),24,0),umi2=((9,8,3.2),(-3,-26,3.2),24,0),umi3=((13,-4,5.),(-10,-34,4),22,0),owari2=((8.,480,2.5),(8,540,12),27,0),owari3=((-20,470,6),(-40,540,14),25,0),owari=((-12,262,5),(8,300,2),24,0))
 if __name__=='__main__':
     for n in sys.argv[4:]:
         t0=time.time();e,g_,l,r=MC[n];c=LCam('W_'+n.rstrip('23'),[],lambda t:(np.array(e,float),np.array(g_,float),l,r));im=c.frame(.5)[...,:3];cv2.imwrite(f'pv3/{n}.jpg',(np.clip(im,0,1)**.86*255)[...,::-1].astype(np.uint8));print(n,cam3.set3('W_'+n.rstrip('23')).n,round(time.time()-t0,1),flush=True)

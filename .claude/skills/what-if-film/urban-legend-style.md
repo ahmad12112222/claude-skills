@@ -45,3 +45,16 @@ Code: `legends.py` (tubes, cloth, bony hands, painter), `legends2.py` (the cast)
 - **Beaten means beaten**: after the villain falls, check his posters and screens are gone from every later shot.
 - **Sunrise from behind** leaves faces dark. Keep the sun behind for the rim, and add a warm light from the front.
 - Check the sound for near-silent moments between scenes; a low bed should run under everything.
+
+## Lessons from the Part 3 review
+The user marked these times; each is a rule now.
+- **Anything long and bendy** (a neck, a rope, an arm) follows one smooth curve at a steady speed, with a slow wave along it. Never shoot out, stop and hold.
+- **Catching, lifting and handing over must be possible.** The hands stay on the body the whole way, the arms stay within reach, and the catcher sags under the weight and straightens up. Use `handto()` to put a hand on a point.
+- **Tools are always in a hand.** To cut cloth, build the mesh with a gap where the cut will be and open it behind the blades.
+- **People in the background never stand still.** Give each one something to do (`pax()`: watch, paper, chat, hop, case, wave, walk) and natural skin.
+- **Someone who jumps** faces where they are going: crouch, leap, land with bent knees, straighten up, then turn.
+- **Nothing arrives out of nowhere.** If a train is needed, it is already standing there. A track that begins somewhere needs a station behind it.
+- **Clouds** come from `clouds3.py`: noise with light sent through it, coloured for each sky, hidden behind scenery and mirrored in water. No balloon shapes.
+- **Vehicles** need real parts: windows, rails, lettering, lights, wakes, rotor blur.
+- **Far cities** need rooftops, signs, cranes and lit windows, not boxes with dots.
+- `motion_check.py` compares two versions of a shot for stillness and sudden jolts.
