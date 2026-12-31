@@ -24,3 +24,11 @@ Measured on a professional opening (23 s): 29 shots, most under a second, about 
 - Watch for cloth passing right in front of the lens, and for objects between the camera and the blow.
 
 **Sound:** each hit is timed to its impact frame (low drop, crack, rubble). Music stops dead for the silence and again after the last punch.
+
+## The inked sunset look (`examples/action/inkworld.py`)
+Import it instead of `opening`: the same shots then draw with a burnt orange to near-black purple sky, bone and dark indigo buildings, low side light, hatching, worn stone, rough brush outlines and rolling dust. Scarlet stays on the hero only.
+- Low camera, 16 to 18 mm, slow moves. No speed lines except three frames after a blow.
+- Big things go slowly: crack, a pause, lean, then the top breaks away. A few large rough pieces, never confetti.
+- The hero stands calm in front of it. Turn him over a third of a second, never in one frame, or the scarf cuts through his head.
+- Dust is many small billows, each with a lit and a dark side. One big puff looks like dough, too much speckle looks like sponge.
+- Lines are sized in pixels, not metres, so stone close to the lens keeps the same fine pen.
