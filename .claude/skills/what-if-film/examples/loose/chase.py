@@ -180,7 +180,7 @@ def m5(T):   # taxi
         im=beams(im,s,tips(B_),k=.7)
         def f(c):feet(c,s,t,[a]+B_[:3]) if t<.26 else None;[splash(c,s,(cs(t)+.5+1.0*q,cy-.9,.05),t-.18-.05*q,2.4,12,q,.5) for q in range(3)]
         return fin(over(im,f),t,s)
-    return LCam('W_parking',[a]+B_,jolt(lambda t:(np.array([-4.3+.5*t,30-V0*t*.93-1.7,.95]),np.array([1.0,30-V0*t-.1+.5*t,1.12]),23.,-3+4*t),[(hit,.10)]),props=props,lights=lambda t:LITE(B_)(t)+[(cs(t)+3.4,cy,.5,2.2,'FFF0C0')],post=post,seed=5,hk=1.4,rim=.24,blur=1.5,near=8.)
+    return LCam('W_parking',[a]+B_,jolt(lambda t:(np.array([-4.3+.5*t,30-V0*t*.93-1.7,.95]),np.array([1.0,30-V0*t-.1+.5*t,1.12]),23.,-3+4*t),[(hit,.10)]),props=props,lights=lambda t:LITE(B_)(t)+[(cs(t)+3.4,cy,.5,2.2,'FFF0C0')],post=post,seed=5,hk=1.4,rim=.0,blur=1.5,near=8.)
 @shot
 def m6(T):   # grandma
     V0=6.6;gx=lambda t:-1.6+1.25*S01((t-.35)/.8);gy=lambda t:26.6-V0*t-2.9*S01(t/1.0)

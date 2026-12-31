@@ -68,3 +68,4 @@ Do this before any full render: small previews of every shot (`scanjobs.py` make
 - What the Part 2 scan added: a second copy of the hero can appear in a mirror floor, so fly him far above it in dream shots; a hand waiting in the dark must start well behind the black, or specks show; after a fall, bring both raised arms down; torches near the lens need small glows (`LITE(r=1.5)`), or faces wash out.
 - Turn toward a point with atan2(dx,-dy).
 - Parts are `partN.py` + `worlds_partN.py` + `partNsound.py`. Pack them with a new `film.json` for the same Colab notebook, then draw every shot once from a clean unzip before sending.
+- Check the finished render at full size too (timed sheets every 0.4 s, then zoom into anything odd). Part 1's Colab render showed three misses: a hand under the chin instead of over the mouth after a cut, an empty shoe with no opening, and edge light (`rim`) turning a car's flat side white. Use `rim=0` in shots with cars close to the lens.

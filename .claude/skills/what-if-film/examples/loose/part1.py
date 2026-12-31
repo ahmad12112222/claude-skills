@@ -142,7 +142,7 @@ def o8(T):   # we're on your side
     a=hide([(0,D(turn=14,hz=-.40,bend=0,hp=2,ht=20,lx=-.18,rx=.18,ly=-.18,ry=-.18,lz=-.12,rz=-.12,shr=.14)),(1.3,D(ht=26,hr=6,shr=.10),1.4)],[(0,'shock'),(1.4,'scared'),(2.4,'worry')],14,((0,'fist','fist'),),109,air=P(-.62,6.35),lively=.7)
     w=seam([(0,D(turn=-6,bend=30,hp=-6,hz=-.46,ht=-6)),(.9,D(bend=34,hr=12,ht=-16),.9),(2.2,D(hr=-8,ht=-6),.9)],[(0,'smile')],.02,7.0,-6,110,talk=[(.18,talk('slit',.32,3.1))]);bz=w.air
     def air(p,t):
-        p=bz(p,t);m=mouth(a) if a.B.__dict__.get('at') else np.array([-.6,6,1.]);u=1-S01((t-1.25)/.5);q_=np.array(aim((p['x'],p['y']),p['turn'],w.b,m+np.array([.10,-.02,-.05])))*u+np.array([-.30,-.24,-.40+.03*math.sin(t*5)])*(1-u);x,y,z=q_;return dict(p,lx=x,ly=y,lz=z,rx=.10,ry=.20,rz=-.60)
+        p=bz(p,t);m=mouth(a) if a.B.__dict__.get('at') else np.array([-.6,6,1.]);u=1-S01((t-1.25)/.5);q_=np.array(aim((p['x'],p['y']),p['turn'],w.b,m+np.array([-.02,-.07,.015])))*u+np.array([-.30,-.24,-.40+.03*math.sin(t*5)])*(1-u);x,y,z=q_;return dict(p,lx=x,ly=y,lz=z,rx=.10,ry=.20,rz=-.60)
     w.air=air
     return LCam('W_ura',[a,w],C((0,(.20,3.7,1.02),(-.30,6.7,1.20),33,4),(1.5,(.10,4.05,1.08),(-.20,6.7,1.28),36,1),(T,(.12,4.75,1.24),(-.02,6.9,1.42),43,-2)),key=lambda t:((1.2,3.6,1.9),(-.5,6.6,1.1),20,9,(.62,.66,.58)),post=lambda im,t,s:fin(im,t,s,.7),seed=108,hk=.6,rim=.40)
 class Title:   # a black jacket, a zip, and what is under it
@@ -325,7 +325,11 @@ def r5(T):   # you leave through the window
     return LCam('W_yakata',[a],jolt(cam,[(h,.12)]),post=post,seed=136,hk=1.0,rim=.42)
 @shot
 def r6(T):   # you leave a shoe
-    b=boy([(0,D())],[(0,'calm')],seed=1);S_=[q for q in b.b['foot']];w=mayor_ if 0 else None
+    import copy;b=boy([(0,D())],[(0,'calm')],seed=1);S_=[]
+    for i,q in enumerate(b.b['foot']):   # an empty shoe: the ankle is cut open
+        q=copy.copy(q);q.v=q.v.copy();kz=q.v[:,2].max()
+        if i==0:TOP=kz*.36;q.v[:,2]=np.minimum(q.v[:,2],TOP);kr=np.abs(q.v[q.v[:,2]>TOP-1e-5]);RX=kr[:,0].max();yy=q.v[q.v[:,2]>TOP-1e-5][:,1];Y0,Y1=yy.min(),yy.max()
+        S_.append(q)
     m=Actor('mayor0',[(0,D(turn=-14,hp=30,bend=6))],[(0,'calm')],((0,'relax','relax'),),seed=137,walk=lambda t:D(ph=.05+S01((t-.45)/.75)*.9,step=.30 if .45<t<1.2 else .01,run=0),air=lambda p,t:dict(p,x=.75,y=2.75-.95*S01((t-.45)/.75)))
     def shoe(t):r=26*math.exp(-t*2.6)*math.cos(t*13);return [put(q,rz(-58)@ry(r),A(0.,.55,.115+.0012*abs(r)),1.12) for q in S_]
     g=np.random.default_rng(3);SG=[(g.uniform(-1.3,1.6),g.uniform(-.5,2.4),g.uniform(.03,.11),g.uniform(0,6.28)) for _ in range(34)]
@@ -334,7 +338,12 @@ def r6(T):   # you leave a shoe
             for x,y,r,an in SG:
                 P_=[pj(s,(x+r*math.cos(an+q),y+r*math.sin(an+q)*1.2,.02)) for q in(0,1.9,4.1)]
                 if all(p is not None for p in P_):o=poly([p[0] for p in P_]);c.drawPath(o,fillp('FF9AA4',.85));c.drawPath(o,strk('4A0E2A',2.2))
-        return fin(over(im,f),t,s,.55)
+        def hole(c):
+            r=26*math.exp(-t*2.6)*math.cos(t*13);M=rz(-58)@ry(r);o=A(0.,.55,.115+.0012*abs(r));E=lambda kx,ky,dz=0.,dy=0.,n=40:[pj(s,o+1.12*(M@np.array([RX*kx*math.cos(a),(Y0+Y1)/2+dy+(Y1-Y0)/2*ky*math.sin(a),TOP+dz])))[0] for a in np.linspace(0,2*math.pi,n,endpoint=False)]
+            c.drawPath(poly(E(.97,.97)),fillp('F4F0FF'));c.drawPath(poly(E(.97,.97)),strk('17102A',5));c.drawPath(poly(E(.74,.78)),fillp('4A2038'));c.drawPath(poly(E(.74,.78)),strk('17102A',4));c.drawPath(poly(E(.62,.40,0.,(Y1-Y0)*.14)),fillp('7A2A44'))
+            for i in range(3):
+                y=Y0-.020-.024*i;z=TOP-.010-.0145*i;P_=[pj(s,o+1.12*(M@np.array([x,y+dy,z+.004*(1-abs(x)/.03)])))[0] for x,dy in((-.030,.006),(0,-.002),(.030,.006))];pb=skia.Path();pb.moveTo(*P_[0]);pb.lineTo(*P_[1]);pb.lineTo(*P_[2]);c.drawPath(pb,strk('17102A',15));c.drawPath(pb,strk('E4344E',8.5))
+        return fin(over(over(im,f),hole),t,s,.55)
     return LCam('W_faces',[m],C((0,(-.72,-1.05,.34),(.08,.8,.24),34,-4),(T,(-.55,-.80,.30),(.14,.9,.30),36,2)),props=lambda t:[shoe(t)],pre=gl if 0 else None,post=gl,seed=137,hk=.5,rim=.34)
 if __name__=='__main__':
     G.c.gc_mode='auto'
