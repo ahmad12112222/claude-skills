@@ -41,14 +41,14 @@ def thumb(c,t):   # one button
     d=K([(0,0),(.95,1.,.07),(1.10,.25)],t,.1);c.save();c.translate(960,600);c.rotate(-7);rr(c,-250,-470,500,1250,90,'2E2A5C',16);c.drawLine(-190,-400,-190,200,Pt('8E84D8',.8,16));q=8*d;c.drawCircle(0,-250+q,96,Pt('8A1024'));c.drawCircle(0,-262+q*2,90,Pt('E2263C' if d<.6 else 'FF6A78'));c.drawCircle(0,-262+q*2,90,Pt(LN,1,13));c.drawCircle(-28,-292+q*2,16,Pt('FFFFFF',.8));[(c.drawRoundRect(skia.Rect.MakeXYWH(-180+130*i,-90+130*j,100,84),24,24,Pt(('9A8CE0','F6C445','6AC8E0')[(i+j)%3])),c.drawRoundRect(skia.Rect.MakeXYWH(-180+130*i,-90+130*j,100,84),24,24,Pt(LN,1,10))) for i in range(3) for j in range(5)];c.restore()
     z=ink;z.c=c;z.k=3600;z.lw=12;z.sd=0;y=338-150*(1-d);tx,ty=930,y+118;hx,hy=tx+330,ty+90;p=skia.Path();p.moveTo(hx+60,hy+10);p.quadTo(1640,hy+60,2100,hy+330);c.drawPath(p,Pt(LN,1,214));c.drawPath(p,Pt(SK,1,190));c.drawPath(p,Pt(SKD,.6,40,20));z.org=V(hx,hy);z.hand((0,0),(-1,.26),'point',-1,z=1.);z.org=V(0,0)
     word(c,'CLICK',470,300,210,'F6C445',t-.97,-10,1.)
-def p5(c,t):ink.draw(c,930,1730,1400,turn=0,lid=K([(0,1.),(.5,.42)],t),eye=K([(0,1.2),(.5,1.)],t),brow=K([(0,1.),(.5,-.2)],t),mouth='flat',sway=.03*math.sin(t*4),tilt=0);bunny(c,ink,K([(0,0),(.42,.40)],t,.3));word(c,'...',1420,420,170,'FFFFFF',t-.12,0,2)
+def p5(c,t):ink.draw(c,930,1730,1400,turn=0,lid=K([(0,1.),(.5,.42)],t),eye=K([(0,1.2),(.5,1.)],t),brow=K([(0,1.),(.5,-.2)],t),mouth='flat',sway=.03*math.sin(t*4),tilt=0);bunny(c,ink,K([(0,0),(.42,.40)],t,.3));word(c,'.  .  .',1450,420,170,'FFFFFF',t-.12,0,2)
 def p4(c,t):h9(c,t)
 # ---------------------------------------------------------------- Duke
 def dk(c,cm,x,y,m,t,**k):X,Y,s=at(cm,x,y);return getattr(duke,m)(c,X,Y,.86*s,t=t,**k)
 def d1(c,t):   # something breathes in there
     X,Y,s=at('D',1.55,1.12,.40);u=K([(0,0),(.7,1.)],t,.3);o=min(1,max(0,(t-.35)/.12))
     if t<1.18:[c.drawOval(skia.Rect.MakeXYWH(X+q*62-34,Y-26*o,68,52*o),Pt('F2B01E',.95)) for q in(-1,1)];[c.drawOval(skia.Rect.MakeXYWH(X+q*62-13,Y-22*o,26,44*o),Pt(LN)) for q in(-1,1)];[c.drawLine(X+q*108,Y-62,X+q*26,Y-22,Pt('1E1220',1,30)) for q in(-1,1)]
-    else:d=t-1.18;X,Y,s=at('D',1.55,.95);duke.sit(c,X,Y+40*(1-back(min(1,d/.2)))+20,1.12*s,t=t,lid=.55,ang=20,mouth=K([(0,1.),(.30,0)],d),ear=K([(0,.5),(.3,0)],d))
+    else:d=t-1.18;X,Y,s=at('D',1.55,.95);duke.sit(c,X,Y+40*(1-back(min(1,d/.2)))+20,.98*s,t=t,lid=.55,ang=20,mouth=K([(0,1.),(.30,0)],d),ear=K([(0,.5),(.3,0)],d))
     for q in(-1,1):
         v=(t*1.3)%1
         if t<1.18:c.drawCircle(X+q*(40+90*v),Y+92+20*v,14+34*v,Pt('FFFFFF',.30*(1-v),0,14))
@@ -61,7 +61,7 @@ def d2(c,t):   # postmen
     else:u=j/.9;c.save();x,y=X+80+620*u,Y-520*math.sin(min(1,u)*2.4)-40;c.rotate(260*u,x,y-H_*.5);postie.draw(c,x,y,H_,turn=.2,lid=1.,eye=1.2,brow=1.,mouth=(1.,1.1,-.5),lh=(-.34,.92),rh=(.34,.92),lk='open',rk='open',la=120,ra=60,le=1,re=-1,shadow=0,walk=1,lft=(-.16,.05),rft=(.16,.08));c.restore();letters(c,j,X+80,Y-H_*.55)
     if j>=0:word(c,'WOOF!',760,420,170,'F6C445',j,-8)
 def d3(c,t):   # one leaf
-    x,y=K([(0,0)],t),0;lx=1330-150*math.sin(t*4.2);ly=330+t*330;dk(c,'D',1.05,.55,'stand',t,lid=1.,ang=26,mouth=.4+.6*(math.sin(t*30)>0),bark=max(0,math.sin(t*30)),ear=.6);c.save();c.translate(lx,ly);c.rotate(40*math.sin(t*4.2+1));p=skia.Path();p.moveTo(-60,0);p.quadTo(0,-56,72,0);p.quadTo(0,56,-60,0);p.close();c.drawPath(p,Pt('F2873A'));c.drawPath(p,Pt(LN,1,7));c.drawLine(-90,0,50,0,Pt(LN,1,6));c.restore()
+    x,y=K([(0,0)],t),0;lx=1610-130*math.sin(t*4.2);ly=330+t*330;dk(c,'D',1.05,.55,'stand',t,lid=1.,ang=26,mouth=.4+.6*(math.sin(t*30)>0),bark=max(0,math.sin(t*30)),ear=.6);c.save();c.translate(lx,ly);c.rotate(40*math.sin(t*4.2+1));p=skia.Path();p.moveTo(-60,0);p.quadTo(0,-56,72,0);p.quadTo(0,56,-60,0);p.close();c.drawPath(p,Pt('F2873A'));c.drawPath(p,Pt(LN,1,7));c.drawLine(-90,0,50,0,Pt(LN,1,6));c.restore()
 def d4(c,t):   # Tuesdays
     def hold(h,mx):
         P=[duke.P(q) for q in(h(mx-.62,-.30),h(mx+.62,-.30),h(mx+.70,-1.45),h(mx-.70,-1.45))];p=skia.Path();p.addPoly(P,True);c.drawPath(p,Pt('FBF7F0'));c.drawPath(p,Pt(LN,1,9));p=skia.Path();p.addPoly([P[0],P[1],skia.Point(P[1].x()*.72+P[2].x()*.28,P[1].y()*.72+P[2].y()*.28),skia.Point(P[0].x()*.72+P[3].x()*.28,P[0].y()*.72+P[3].y()*.28)],True);c.drawPath(p,Pt('E2263C'));c.drawPath(p,Pt(LN,1,7));f=skia.Font(skia.Typeface('Inter',skia.FontStyle.Bold()),130);m=(P[2]+P[3])*.5;w=f.measureText('TUE');c.save();c.translate((P[0].x()+P[2].x())/2,(P[0].y()+P[2].y())/2+72);c.drawString('TUE',-w/2,30,f,Pt(LN));c.restore()
@@ -73,7 +73,7 @@ def bushes(c,t,y=0):   # the hedge they hide behind
         while x<2000:w=r.uniform(110,190);p.quadTo(x+w/2,Y+y-r.uniform(90,150),x+w,Y+y+r.uniform(-20,20));x+=w
         p.lineTo(2000,1200);p.close();c.drawPath(p,Pt(col));c.save();c.clipPath(p,doAntiAlias=True);c.drawPath(p,Pt('14506A',.55,70,28));[c.drawOval(skia.Rect.MakeXYWH(r.uniform(0,1920),r.uniform(Y,1080),34,20),Pt('7AD06A',.8)) for _ in range(26)];c.restore();c.drawPath(p,Pt(LN,1,10))
 def d5(c,t):   # go on then
-    ink.draw(c,560,1500,960,turn=.4,lid=bl(t,(.5,),K([(0,.8),(1.3,1.)],t)),mouth=St([(0,'flat'),(1.3,'dot')],t),look=(.5,K([(0,.4),(1.0,0)],t)),brow=K([(0,0),(1.3,.9)],t),tilt=K([(0,0),(1.3,-6)],t),shadow=0);m='flat'
+    ink.draw(c,560,1400,960,turn=.4,lid=bl(t,(.5,),K([(0,.8),(1.3,1.)],t)),mouth=St([(0,'flat'),(1.3,'dot')],t),look=(.5,K([(0,.4),(1.0,0)],t)),brow=K([(0,0),(1.3,.9)],t),tilt=K([(0,0),(1.3,-6)],t),shadow=0);m='flat'
     dad.draw(c,1290,1760,1400,turn=-.3,lid=K([(0,.7),(.95,.9)],t),brow=K([(0,.2),(.95,.6)],t),mouth=cue('bday',.06,t,.3,'smile'),look=(-.5,-.3),tilt=K([(0,0),(.2,5),(.95,-5)],t),lh=K([(0,(-.2,.42)),(.90,(-.245,.62))],t,.2),lk='fist',le=1,shadow=0,ltop=1);x,y=[*dad.P(K([(0,(-.2,.42)),(.90,(-.245,.62))],t,.2))];hatprop(c,x,y-30,430,-10) if t>.86 else 0;dad.hand(K([(0,(-.2,.42)),(.90,(-.245,.62))],t,.2),(-.2,1),'fist',1) if t>.86 else 0;bushes(c,t)
 def d6(c,t):ink.draw(c,930,1730,1400,turn=.35,lid=.8,brow=K([(0,.3),(.1,.9)],t),ang=-14,mouth=cue('asleep',.06,t,-.4,'flat'),look=(.6,.2),tilt=K([(0,0),(.1,-7)],t),shadow=0);bushes(c,t,60)
 def d7(c,t):
@@ -115,7 +115,7 @@ def d20(c,t):   # happy birthday
 def d21(c,t):   # Tuesday morning
     if t<.86:(hx,hy),n=dk(c,'D',1.10,.62,'sleep',t,br=.5-.5*math.cos(t*4),hat=1,sleep=1);snore(c,n[0],n[1],t,1.5);zed(c,hx-160,hy-250,t)
     else:
-        d=t-.86;X,Y,s=at('D',1.35,.75);duke.sit(c,X,Y+10,1.06*s,t=t,hat=1,cross=1 if d>.9 else 0,lid=K([(0,.35),(.35,1.)],d),ang=K([(0,0),(.35,-6)],d),brow=K([(0,0),(.35,.8)],d),look=(K([(0,0),(.38,-1.),(.66,1.),(.92,0)],d,.09),K([(0,0),(.92,1.)],d,.09)),tilt=K([(0,0),(.38,-6),(.66,6),(.92,0)],d),ear=K([(0,0),(.35,.5)],d))
+        d=t-.86;X,Y,s=at('D',1.35,.75);duke.sit(c,X,Y+10,.84*s,t=t,hat=1,cross=1 if d>.9 else 0,lid=K([(0,.35),(.35,1.)],d),ang=K([(0,0),(.35,-6)],d),brow=K([(0,0),(.35,.8)],d),look=(K([(0,0),(.38,-1.),(.66,1.),(.92,0)],d,.09),K([(0,0),(.92,1.)],d,.09)),tilt=K([(0,0),(.38,-6),(.66,6),(.92,0)],d),ear=K([(0,0),(.35,.5)],d))
 def d22(c,t):   # he never finds out
     X,Y,s=at('K',.9,.3);duke.sit(c,X,Y,.95*s,t=t,hat=1,lid=.42,ang=16,look=(K([(0,.9),(.62,-1.)],t,.12),.1),tilt=K([(0,5),(.62,-5)],t))
     for P,x,h_,sg in((dad,-2.0,1.74,1),(ink,-1.12,1.12,1)):X,Y,s=at('K',x,-.5);P.draw(c,X,Y,h_*s,turn=-.4 if t<.62 else -.7,lid=.9,look=(-.4,.7),mouth='dot',brow=.7,lh=(-.07,.40 if P is dad else .26),rh=(.07,.40 if P is dad else .26),lback=1,rback=1,tilt=4*math.sin(t*7+x),bob=.006*abs(math.sin(t*7)))
@@ -176,14 +176,14 @@ SH=[(p1,1.72,'F',(1.02,960,545),(1.08,930,560),0,0),(p2,1.48,*Z('F',1.7,1.78,125
 (d10,R25(q_['tree']+.10),'P',(1.22,px(5.0),640),(1.22,px(5.0-5.0*(q_['tree']+.10)),640),0,0),(d11,1.10,'U',(1.,960,540),(1.06,960,520),0,0),(d12,R25(q_['second']+q_['chases']+.30),'P',(1.22,px(-3.0),640),(1.22,px(-3.0+5.2*(q_['second']+q_['chases']+.30)),640),0,0),(d13,R25(q_['trous']+.10),*Z('K',1.5,1.7,900,470,12)),(d14,1.40,'K',(1.45,1060,690),(1.62,980,690),0,0),
 (d15,R25(q_['slow']+.16),*Z('K',2.0,2.1,520,380,11)),(d16,R25(q_['inn']+.16),'D',(1.02,960,560),(1.04,960,565),2,0),(d17,R25(q_['stop']+.26),'K',(1.35,1120,650),(1.37,1120,650),0,0),(d18,R25(q_['out']+.18),'D',(1.04,960,565),(1.06,960,570),2,0),(d19,R25(q_['step']+.24),'K',(1.37,1120,650),(1.40,1130,650),0,0),(d20,R25(.42+q_['happy']+.22),'D',(1.10,900,600),(1.16,900,600),2,0),
 (d21,R25(q_['morning']+q_['hat']+.22),'D',(1.,960,540),(1.14,980,560),1,0),(d22,R25(q_['never']+.26),'K',(1.06,900,570),(1.12,900,570),0,0),
-(w1,R25(q_['wrap']+.10),'X',(1.10,960,470),(1.14,1000,470),0,0),(w2,R25(q_['why']+.14),*Z('H',1.5,1.58,700,470,9)),(w3,R25(q_['what']+.16+q_['warm']+.20),*Z('H',1.5,1.58,1250,470,9)),(w4,R25(.05+q_['no']+.24+q_['dont']+.34),*Z('H',1.58,1.64,700,470,9)),(w5,R25(q_['bisc']+.08),'J',(1.,960,540),(1.35,1080,560),0,0),(w6,R25(q_['cross']+.24),'H',(1.45,960,620),(1.0,960,540),0,0),(w7,.96,'L',(1.02,960,560),(1.06,960,570),1,0),(w8,R25(q_['hear']+.22),'S',(1.,960,540),(1.08,950,520),0,0),
+(w1,R25(q_['wrap']+.10),'X',(1.10,960,470),(1.14,1000,470),0,0),(w2,R25(q_['why']+.14),*Z('H',1.5,1.58,700,470,9)),(w3,R25(q_['what']+.16+q_['warm']+.20),*Z('H',1.5,1.58,1250,470,9)),(w4,R25(.05+q_['no']+.24+q_['dont']+.34),*Z('H',1.58,1.64,700,470,9)),(w5,R25(q_['bisc']+.08),'J',(1.,960,540),(1.35,1080,560),0,0),(w6,R25(q_['cross']+.24),'H',(1.45,960,620),(1.0,960,540),0,0),(w7,.96,'L',(1.02,960,560),(1.06,960,570),1,0),(w8,R25(q_['hear']+.22),'S',(1.34,960,425),(1.44,955,415),0,0),
 (w9,R25(q_['summer']+q_['dark']+.26),'X_N',(1.10,960,470),(1.14,1010,470),0,0),(w10,R25(q_['well']+.20),*Z('X_N',2.0,2.06,900,800,6)),(w11,R25(q_['sand']+.20),'X_N',(1.30,960,560),(1.34,1010,560),2,0),(w12,1.0,'J_N',(1.,960,540),(1.06,980,540),1,0),(w13,1.44,*Z('J_N',1.6,1.66,500,400,16)),(w14,R25(q_['think']+.26),*Z('H_N',1.5,1.56,860,500,8)),(w15,1.16,*Z('H_N',1.7,1.86,900,480,11))]
 import json;json.dump(dict(L=[(q[0].__name__,round(q[1]*FPS)/FPS) for q in SH],CUE=CUE),open('tl2.json','w'))
 PLT=dict(F='r3/F',S='r3/S',K='r4/K',D='r4/D',P='r4/P',U='r4/U',H='r5/H',X='r5/X',L='r5/L',J='r5/J');ALT=dict(K='yp/K',D='yp/D',P='yp/P',U='yp/K',H='hp/H',X='hp/X',L='hp/L',J='hp/H')
 exec("B={}"+open('lamp.py').read().split("\nB={}")[1].split("def plate(n,bk):")[0])
 def plate(n,bk):
     if (n,bk) not in B:
-        b=n.split('_')[0];m=cv2.imread('../bld/'+PLT[b]+'.png');m=cv2.imread('../bld/'+ALT[b]+'.png') if m is None else m;m=cv2.resize(m.astype(np.float32)/255,(4188 if b=='P' else W,H),interpolation=cv2.INTER_AREA if m.shape[0]>H else cv2.INTER_CUBIC);m=np.clip((m-.5)*1.07+.495,0,1)**(1.04 if b in'FSKDPU' else .92);g=m.mean(2,keepdims=True);m=np.clip(g+(m-g)*1.14,0,1)
+        b=n.split('_')[0];m=cv2.imread('../bld/'+PLT[b]+'.png');m=cv2.imread('../bld/'+ALT[b]+'.png') if m is None else m;m=cv2.resize(m.astype(np.float32)/255,(4188 if b=='P' else W,H),interpolation=cv2.INTER_AREA if m.shape[0]>H else cv2.INTER_CUBIC);m=np.clip((m-.5)*1.07+.495,0,1)**(1.04 if b in'FSKDPU' else 1.42);g=m.mean(2,keepdims=True);m=np.clip(g+(m-g)*1.14,0,1)
         if n.endswith('_N'):g=m.mean(2,keepdims=True);m=(g*.55+m*.45)*np.float32([.62,.34,.27])*(1.15 if b=='X' else 1.);m=np.clip(m,0,1)
         m=cv2.GaussianBlur(m,(0,0),bk) if bk else m;B[n,bk]=(m*255).astype(np.uint8)
     return B[n,bk]

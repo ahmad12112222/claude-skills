@@ -47,3 +47,4 @@ for q in sys.argv[3:]:
     k,w,h=q.split(':')
     if k=='X':[setattr(z,'hide_render',True) for z in RW+TB];l=bpy.data.lights.new('b','AREA');l.energy=90;l.size=3;o2=bpy.data.objects.new('b',l);o2.location=(3.4,1.4,3.4);o2.rotation_euler=(0,math.radians(50),0);S.collection.objects.link(o2)
     e,g,l,f,s=CAMS[k];t1=time.time();shoot(e,g,l,f'{o}/{k}.png',int(w),int(h),int(sys.argv[2]),f,s);print(k,round(time.time()-t1,1),flush=True)
+    if k=='X':[setattr(z,'hide_render',False) for z in RW+TB];o2.hide_render=True

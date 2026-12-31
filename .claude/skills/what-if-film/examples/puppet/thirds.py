@@ -1,0 +1,27 @@
+"""Sound for clip three."""
+import sys;NAME='c3';exec(open('sndkit.py').read())
+rainy=((45,57,60,64),(41,57,60,65),(43,59,62,65),(48,60,64,67))
+def whoosh_sock(t,d=.55):z=nz(d,700,4200);n=np.linspace(0,1,len(z));add(z*np.sin(np.pi*n)**1.5*(.6+.4*np.sin(2*np.pi*9*n)),t,.055)
+def plop(t,g=.11):tone(t,300,150,.09,g);thud(t,g*.7,120)
+def coo(t,g=.05):x=B_(.55);add(np.sin(2*np.pi*np.cumsum(420+60*np.sin(2*np.pi*3.4*x)+25*np.sin(2*np.pi*26*x))/sr)*np.sin(np.pi*x/.55)**.7,t,g)
+def hang(t,g=.05):[bell(t+.02*j,m,g*.35) for j,m in enumerate((98,101))];z=nz(.16,2500,8000);add(z*np.exp(-np.arange(len(z))/sr*24),t,g)
+seq(0,At('a7'),jol,(76,None,79,None,81,79,76,None,74,None,77,None,79,77,74,None),.235,.11,.030,.040,.35);steps('a1',.1,2.3,.33,.05);wh(At('a1',1.0),.05,.3);plop(At('a1',1.55),.05);[bell(At('a2',.05+.12*j),m,.030) for j,m in enumerate((79,83,86,91))];boing(At('a3',.05),.03,200,.4);wh(At('a4',.98),.05,.2);pop(At('a4',1.10),.05,520)
+seq(At('a7'),At('a10'),jol,tip,.21,.10,.026,.034,.3);whoosh_sock(At('a7',.05),.6);plop(At('a7',.63));boing(At('a7',.66),.035,260,.4);coo(At('a8',.08));whoosh_sock(At('a8',.10),.58);plop(At('a8',.66));boing(At('a8',.68),.045,340,.4);coo(At('a8',1.25),.04);steps('a9',.05,.75,.26,.05);whoosh_sock(At('a9',.2),.6);plop(At('a9',.80),.15);thud(At('a9',.82),.12,80)
+[tone(At('a10',.02),110,104,1.1,.05)];[tick(At('a10',.1+.25*j),.03,900) for j in range(5)];wh(At('a11',.02),.12,.16);[tick(At('a11',.10+.04*j),.05,3200) for j in range(4)]
+seq(At('a12'),At('a13b'),CHS:=((48,60,64,67),(43,59,62,67),(45,60,64,69),(41,57,60,65)),(72,76,79,84,79,76,72,None,71,74,79,83,79,74,71,None),.15,.12,.030,.038,.22);[whoosh_sock(At('a12',.40+.86*j),.5) for j in range(2)];[plop(At('a12',.95+.86*j),.08) for j in range(1)];[(plop(At('a12b',.30+.24*j),.12),bell(At('a12b',.31+.24*j),(84,86,88,91,96)[j],.022)) for j in range(5)];steps('a13',.02,.3,.14,.05)
+z=nz(.22,300,1500);add(z*np.linspace(.2,1,len(z)),At('a13b')-.18,.07);thud(At('a13b',.02),.30,85);tick(At('a13b',.03),.12,900);bass(33,At('a14',.05),.20);whoosh_sock(At('a15',.05),.56);bell(At('a15',.62),96,.09);tick(At('a15',.62),.16,2600);z=nz(.24,300,1500);add(z,At('a15b')-.02,.05);tick(At('a15b',.18),.08,800);whoosh_sock(At('a15b',.08),.46);plop(At('a15b',.55),.14);[bell(At('a15b',.60+.09*j),m,.035) for j,m in enumerate((84,88,91,96))];seq(At('a15'),At('b1'),CHS,tip,.24,.09,.022,.026,.4)
+# rain
+z=nz(L_['b1'],900,7000);add(z,At('b1'),.030);z=nz(L_['b1'],150,700);add(z,At('b1'),.020);steps('b1',.03,1.9,.17,.07,150);[tone(At('b1',.05+.17*j),700,300,.07,.03) for j in range(11)]
+seq(At('b1'),At('b6'),rainy,(76,None,72,76,None,79,76,None,74,None,71,74,None,77,74,None),.20,.12,.028,.038,.28);[pop(At('b2',.10+.28*j),.06,380+90*j) for j in range(3)];steps('b2',.02,.7,.12,.05,190);[hang(At('b3',.52+.05*j),.05) for j in range(3)];wh(At('b3',.42),.07,.2);pop(At('b3',.60),.06,520);wh(At('b4',.42),.06,.2,300,3000);pop(At('b4',.62),.06,600);[tick(At('b5',.30+.1*j),.03,2200) for j in range(2)];wh(At('b5',.68),.06,.2);pop(At('b5',.95),.06,420)
+seq(At('b8'),At('b9'),lo:=((45,57,60,64),(41,57,60,65)),(72,None,None,76,None,None,74,None),.26,.08,.020,.030,.8);[(tick(At('b8',.02+.26*j),.05,1700),bell(At('b8',.04+.26*j),76+2*j,.014)) for j in range(7)];growl(At('b8',1.0),.6,.015)
+seq(At('b9'),At('b12'),CHS,(79,None,None,84,None,83,None,79,77,None,None,81,None,79,None,76),.22,.10,.024,.034,.4);steps('b9',.05,.7,.26,.06,200);[bell(At('b10',.15+.12*j),m,.025) for j,m in enumerate((84,88,91))]
+for j in range(4):wh(At('b11',.60*j+.05),.06+.015*j,.45,300,3000);[(thud(At('b11',.60*j+q),.07,150),tick(At('b11',.60*j+q),.02,1300)) for q in np.arange(.03,.58,(.24,.22,.14,.12)[j])]
+pop(At('b12',.05),.05,480);[tick(At('b12',.2+.5*j),.03,3400) for j in range(3)];x=B_(.45);add(np.sin(2*np.pi*(700*x))*np.sin(2*np.pi*(990*x))*np.exp(-x*7),At('b12',.95),.06);seq(At('b12'),At('b13'),lo,(76,None,75,None,74,None,73,None),.22,.09,.022,.028,.4)
+seq(At('b13'),At('b13b',.6),((45,57,60,64),(43,55,59,62),(41,57,60,65),(40,56,59,64)),(69,72,76,72,69,72,76,79),.115,.12,.028,.036,.16);[hang(At('b13',.08+.16*j),.055) for j in range(8)];steps('b13',.02,1.3,.15,.05);tone(At('b13b',.80),420,240,.5,.05);wh(At('b14',1.02),.05,.3,200,1600);bell(At('b14',1.20),88,.03)
+x=B_(.5);add((np.sin(2*np.pi*880*x)*np.sin(2*np.pi*1245*x))*np.exp(-x*6),At('b15',.62),.12);thud(At('b15',.95),.18,75);boing(At('b15',.62),.06,240,.4)
+seq(At('b16'),At('b16',1.4),((48,60,64,67),),(72,None,76,None,79,None,84,None),.17,.10,.026,.040,.5)
+def pencil(t,d,g=.055):z=nz(d,1800,7000);add(z*np.sin(np.pi*np.linspace(0,1,len(z)))**.6,t,g)
+[pencil(At('b16',a),d) for a,d in((.10,.10),(.20,.14),(.48,.10),(.58,.14),(.92,.32))];[bell(At('b16',a),m,.03) for a,m in((.32,84),(.70,88),(1.22,91))]
+add(nz(At('b1'),1800,6500),0,.004);[tone(q,2600+300*(j%3),3300,.07,.012) for j,q in enumerate(np.arange(.5,At('b1'),1.9))]
+say_all([('wash','a1',.05),('up','a2',.05),('down','a3',.06),('back','a4',.06,1.),('thru','a5',.06,1.15),('open','a6',.06,1.),('gut','a7',.03),('pig','a8',.03),('onmum','a9',.04),('martin','a10',.30,1.),('aug','a12',.05),('shuts','a13',.05),('ohno','a14',.10,1.),('first','a15',.05),('fill','a15b',.46),('hm','a16',.10,1.),('rains','b1',.05),('shop','b2',.06),('coats','b3',.05),('chang','b4',.05),('diff','b5',.05),('how','b6',.06,1.1),('keep','b7',.10,1.),('week','b8',.05),('stop','b9',.05),('wind','b10',.05),('walks','b11',.05),('four','b11',1.30),('lady','b12',.06),('say1','b13',.05),('say2','b13b',.05),('giveup','b14',.08,1.),('found','b15',.06,1.2)])
+finish(sys.argv[1])

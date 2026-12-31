@@ -76,3 +76,12 @@ Wide to set the place, then line, reaction, line. Punch straight in on the same 
 - **Behind somebody:** use `back=1` so the hood shows and the pocket, cords and tie do not.
 - **Blending:** skia's `toarray` gives colours that are NOT multiplied by alpha. Use `rgb*A + bg*(1-A)`, or dust, breath and shadows glow.
 - **Before a full render run `smoke.py`**: it draws every second frame of every shot without backgrounds in about 30 seconds and lists crashes. One picture per shot misses them.
+
+## Making another clip quickly (`stage.py`, `sndkit.py`, `third.py`, `fourth.py`)
+
+- A clip is one file: a `CUE_T` table of voice times, `PLT`/`CAMS_` for its room paintings, one small function per shot, and the `SH` list. `stage.py` does the rest: `- [shot.frame]` for a sheet, `smoke` for crashes, `run` to draw. Matching sound file uses `sndkit.py`.
+- Plate endings: `_N` night, `_R` rain, `_W` snow (turns the green white). Same painting, four weathers.
+- Fill every hole in walls with separate boxes and never let two faces share a plane: they render as black lines.
+- When a person appears in a picture inside the picture, use a second `Pup` for them, or the first one's hands get drawn at the small size.
+- **Colab package:** paint rooms here, zip pictures + voices + fonts + code, and let Colab draw only the people. No GPU needed (`nb.py`, `make.py`). Always run it once from a clean unzipped copy.
+- Each clip got new people: teacher, headmaster, posh lady, pigeon, ten classmates. Keep doing that.

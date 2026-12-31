@@ -164,7 +164,7 @@ class Pup:
             s.fill(s.oval(h(.0,-1.02),R*.95,R*.42),SKD,.55,.022)
             if b or red:[s.fill(s.oval(h(q*.52+t*.34,-.36),R*.20,R*.15),'FF5C8A',.55*max(b,red),.016) for q in(-1,1)]
             s.dash(h(-.02+.1,.80),h(.17+.05,.79),.010,al=.9)
-        s.c.save();s.fill(z,sk);s.c.clipPath(z,doAntiAlias=True);inn();s.c.restore();s.line(z,1.12);(0 if p.get('back') else s.face(p));s.hair(p)
+        s.c.save();s.fill(z,sk);s.c.clipPath(z,doAntiAlias=True);inn();s.c.restore();s.line(z,1.12);(0 if p.get('back') or p.get('blank') else s.face(p));s.hair(p)
     def face(s,p):
         o,h=s.o,s.h;t=s.t;R=s.a['R'];lk=p.get('look',(0,0));ox=t*.42;ep=.385*(1-.16*abs(t));ey=.02+p.get('pitch',0.);lid=p.get('lid',1.);br=p.get('brow',0.);an=p.get('ang',0.);al=p.get('angl',an);ar=p.get('angr',an);bl=p.get('browl',br);brr=p.get('browr',br);bc=o.get('bc',LN);k=p.get('eye',1.)
         for q in(-1,1):
@@ -241,6 +241,21 @@ class Pup:
             for q in(-1,1):z=s.path([h(q*.90,.44),h(q*1.10,.30),h(q*1.12,-.02),h(q*1.0,-.22),h(q*.90,-.02)],1,.9);s.shape(z,c,edge=.008,w=.9)
             x=t*.2;b_=o.get('hatc','6A8A4A');z=s.path([h(-1.16,.52),h(-1.24,.82),h(-.86,1.22),h(-.20,1.40),h(.52,1.32),h(1.08,1.02),h(1.26,.72),h(1.12,.50),h(.4+x,.62),h(-.4+x,.62)],1,.9);s.shape(z,b_,edge=.024,w=1.1,inner=lambda:([s.ln([h(-1.2+.42*j,.5),h(-1.0+.42*j,1.5)],.35,mix(b_,'FFFFFF',.35),.6) for j in range(6)],s.ln([h(-1.2,.98),h(1.2,1.04)],.35,mix(b_,'FFFFFF',.35),.6),s.ln([h(-.72,1.10),h(-.36,1.22)],2.4,mix(b_,'FFFFFF',.5),.9)))
             z=s.path([h(-.86+x,.60),h(0+x,.74),h(.86+x,.60),h(.92+x,.44),h(.45+x,.36),h(-.45+x,.36),h(-.92+x,.44)],1,.9);s.shape(z,mix(b_,'14066A',.22),edge=.010,w=1.0)
+        if k=='bob':   # a straight fringe and a sharp edge
+            x=t*.20;z=s.path([h(-1.04,-.62),h(-1.14,-.05),h(-1.06,.50),h(-.74,.95),h(-.26,1.14),h(.26,1.14),h(.74,.95),h(1.06,.50),h(1.14,-.05),h(1.04,-.62),h(.80,-.52),h(.86,.05),h(.82+x*.3,.46),h(.30+x,.50),h(-.30+x,.50),h(-.82+x*.3,.46),h(-.86,.05),h(-.80,-.52)],1,.55)
+            s.shape(z,c,edge=.020,w=1.1,inner=lambda:([s.ln([h(q*.26+x,.54),h(q*.30+x*.6,.78)],.6,dk) for q in(-1.6,0,1.6)],s.ln([h(-.50,.90),h(.10,1.00)],2.4,hl,.9)))
+        if k=='curls':
+            x=t*.2;out=[h(1.20*(1+.075*(i%2))*math.cos(q)*1.0,.16+1.10*(1+.075*(i%2))*math.sin(q)) for i,q in enumerate(np.linspace(-.62,math.pi+.62,25))];z=s.path(out+[h(-.90,-.20),h(-.88,.30),h(-.62+x,.52),h(-.40+x,.40),h(-.16+x,.62),h(.10+x,.46),h(.36+x,.62),h(.62+x,.44),h(.88,.28),h(.90,-.20)],1,1.)
+            s.shape(z,c,edge=.022,w=1.1,inner=lambda:[s.ln([h(a-.10,b),h(a,b+.10),h(a+.10,b+.02)],.8,hl if b>.8 and a<.2 else dk,.8) for a,b in((-.8,.55),(-.5,.80),(-.1,.98),(.35,.90),(.72,.66),(-.98,.10),(.98,.10),(.1,.74))])
+        if k=='pony':   # scraped back, with one big swish
+            x=t*.2;z=s.path([h(.52+sw*.2,.92),h(1.02+sw*.5,1.42),h(1.62+sw,1.16),h(1.72+sw*1.4,.40),h(1.46+sw*1.6,-.20),h(1.34+sw*1.2,.36),h(1.10+sw*.6,.72)],1,.95);s.shape(z,c,edge=.018,w=1.05,inner=lambda:s.ln([h(1.02+sw*.5,1.18),h(1.40+sw,.92),h(1.48+sw*1.3,.36)],1.4,hl,.8));s.shape(s.oval(h(.74,.98),R*.17,R*.13,40),o.get('band','F2C14E'),edge=.005,w=.85)
+            z=s.path([h(-1.03,-.10),h(-1.07,.36),h(-.76,.90),h(-.26,1.12),h(.26,1.12),h(.76,.90),h(1.07,.36),h(1.03,-.10),h(.92,.26),h(.60+x,.70),h(.10+x,.62),h(-.30+x,.84),h(-.70+x*.6,.52),h(-.92,.22)],1,.85);s.shape(z,c,edge=.018,w=1.1,inner=lambda:s.ln([h(-.40,.98),h(.06,1.03)],2.4,hl,.9))
+        if k=='sides':   # only what is left round the ears
+            for q in(-1,1):z=s.path([h(q*.84,.58),h(q*1.08,.62),h(q*1.26,.38),h(q*1.16,.14),h(q*1.28,-.08),h(q*1.06,-.24),h(q*.92,-.06),h(q*.90,.24)],1,.8);s.shape(z,c,edge=.010,w=1.)
+            s.dash(h(-.46,.80),h(-.14,.90),.020,al=.9)
+        if k=='sunhat':
+            x=t*.2;[s.shape(s.path([h(q*.78,.40),h(q*1.16,.30),h(q*1.24,-.20),h(q*1.06,-.52),h(q*.88,-.22),h(q*.90,.10)],1,1.),c,edge=.012,w=1.) for q in(-1,1)];b_=o.get('hatc','F2D28A');z=s.path([h(-.86,.62),h(-.80,1.22),h(-.40,1.52),h(.40,1.52),h(.80,1.22),h(.86,.62)],1,.8);s.shape(z,b_,edge=.022,w=1.1);s.shape(s.path([h(-.88,.62),h(-.86,.86),h(0,.94),h(.86,.86),h(.88,.62),h(0,.70)],1,.7),o.get('band','8A3A9A'),edge=.008,w=.9)
+            z=s.path([h(-1.72+x,.52),h(-1.10+x,.80),h(0+x,.70),h(1.10+x,.80),h(1.72+x,.52),h(1.0+x,.42),h(0+x,.40),h(-1.0+x,.42)],1,.95);s.shape(z,b_,edge=.016,w=1.1)
         if k=='peak':   # the post
             for q in(-1,1):z=s.path([h(q*.90,.46),h(q*1.08,.30),h(q*1.06,-.10),h(q*.94,-.14),h(q*.88,.2)],1,.9);s.shape(z,c,edge=.008,w=.9)
             x=t*.2;b_=o.get('hatc','D8323E');z=s.path([h(-1.10,.62),h(-1.30,1.02),h(-.80,1.34),h(0,1.44),h(.80,1.34),h(1.30,1.02),h(1.10,.62)],1,.9);s.shape(z,b_,edge=.022,w=1.1,inner=lambda:s.dash(h(-.70,1.14),h(-.30,1.26),.018,al=.5));z=s.path([h(-1.02,.44),h(-1.06,.72),h(0,.80),h(1.06,.72),h(1.02,.44),h(0,.54)],1,.8);s.shape(z,mix(b_,'14066A',.35),edge=.010,w=1.);z=s.path([h(-.80+x,.50),h(0+x,.60),h(.80+x,.50),h(.86+x,.34),h(0+x,.30),h(-.86+x,.34)],1,.9);s.shape(z,'2A1D55',edge=.008,w=1.);s.fill(s.oval(h(x,.92),s.a['R']*.12,s.a['R']*.13),'F6C445');s.line(s.oval(h(x,.92),s.a['R']*.12,s.a['R']*.13),.8)
@@ -273,3 +288,11 @@ BEE=dict(age='woman',hair='afro',hairc='4A2C40',eye='F09A1E',top='blazer',topc='
 NICO=dict(age='small',hair='messy',hairc='F28A34',eye='2FB04E',top='tee',topc='46B060',stripe='F6F1E0',legc='3E62B8',shoe=('3E86D8','3E86D8'),bc='B0481E')
 STAN=dict(age='man',hair='cap',hairc='D6CFE2',eye='5C7C98',beard='D6CFE2',top='cardi',topc='7E9450',legc='6E4E38',shoe=('5A3E30','5A3E30'),bc='A69CBC')
 NINJA=dict(DAD,hair='mask',hairc='2E2A5C',top='tee',topc='2E2A5C',legc='2E2A5C',shoe=('2E2A5C','2E2A5C'),tache=None,ears=0)
+
+FOX=dict(age='woman',hair='bun',hairc='C8562E',eye='4A8A4E',glasses=1,top='cardi',topc='4E9E8E',legc='5A3A6A',shoe=('E2B23A','E2B23A'),ears=1)
+HOLT=dict(age='man',hair='sides',hairc='D8D2E0',eye='6A7A9A',tache='D8D2E0',top='blazer',topc='2F3E78',tie='F2B632',legc='2F3560',shoe=('2A1D55','2A1D55'),ears=1)
+LADY=dict(age='woman',hair='sunhat',hairc='E8DCEC',hatc='F2D28A',eye='C05A8A',glasses=1,top='cardi',topc='9A5AC0',legc='5A3A7A',shoe=('E2263C','E2263C'))
+_k=lambda **k:dict(dict(age='kid',legc='3E4A7A',shoe=('5A3E30','5A3E30'),ears=1),**k)
+WREN=_k(hair='bob',hairc='2F6FC0',eye='E0447A',top='cardi',topc='F2BE3C',ears=0);TESS=_k(hair='pony',hairc='E8702E',eye='3FA25A',top='tee',topc='F08AA8',short=1,logo='FFFFFF');AYA=_k(hair='bob',hairc='2A2238',eye='B8862E',top='hoodie',topc='6AC0A8',cord='FFFFFF',ears=0)
+FINN=_k(hair='messy',hairc='F2C850',eye='3E86D8',top='tee',topc='3FA06A',short=1,logo='F6E84A',stripe=0);JUN=_k(hair='neat',hairc='241C34',eye='8A5A2E',top='blazer',topc='C84A3E',tie='2A1D55');ROSA=_k(hair='curls',hairc='7A3A2A',eye='2F9A98',top='tee',topc='F2A02E',short=1,logo='E2263C')
+ZED=_k(hair='messy',hairc='3FAE6A',eye='E2A02E',top='hoodie',topc='2E2844',cord='B8F04A');KIT=_k(hair='cap',hairc='C8703A',hatc='E2463E',eye='5A9AE0',top='tee',topc='F4F1EA',short=1,logo='3E86D8');LULU=_k(hair='puffs',hairc='3A2438',eye='C04A9A',band='F0508A',top='cardi',topc='8A6AE0');SUKI=_k(hair='curls',hairc='F2A8C0',eye='4A6AD0',top='hoodie',topc='F6D04A',cord='FFFFFF')
