@@ -17,6 +17,7 @@ def plate(n,bk):
         if n.endswith('_N'):g=m.mean(2,keepdims=True);m=np.clip((g*.50+m*.50)*np.float32([.74,.40,.32]),0,1)
         if n.endswith('_R'):g=m.mean(2,keepdims=True);m=np.clip((g*.42+m*.58)*np.float32([.90,.80,.74]),0,1)
         if n.endswith('_W'):g=m.mean(2,keepdims=True);gr=np.clip((m[...,1:2]-np.maximum(m[...,0:1],m[...,2:3]))*5,0,1);m=np.clip(m*(1-gr)+(.80+.22*g)*np.float32([1.,.97,.94])*gr,0,1)
+        if n.endswith('_E'):yy=np.linspace(0,1,H,dtype=np.float32)[:,None,None];m=np.clip(m*np.float32([1.0,.79,.87])*(1-yy*.06)+np.float32([.05,.03,.12])*(1-yy)*m,0,1)
         m=cv2.GaussianBlur(m,(0,0),bk) if bk else m;B[n,bk]=(m*255).astype(np.uint8)
     return B[n,bk]
 SHAKE={}   # shot name -> function of time giving (dx,dy)
@@ -27,7 +28,7 @@ def frame(i,n):
     S=skia.Surface(W,H);c=S.getCanvas();c.clear(0);c.save()
     if big:q=z/a[0];c.translate(960+2.6*math.sin(t*2.1+n),540+2*math.sin(t*2.9+n));c.scale(q,q);c.translate(-960,-540)
     else:c.concat(skia.Matrix.MakeAll(z,0,960-cx*z,0,z,540-cy*z,0,0,1))
-    f(c,t);c.restore();m=S.toarray(colorType=skia.kBGRA_8888_ColorType).astype(np.float32);A=m[...,3:]/255;tint=np.float32([.90,.66,.58]) if P.endswith('_N') and f.__name__ not in FLAT else np.float32([.96,.985,1.0]);o=m[...,:3]*tint*A+bg*(1-A);o=o*VG+GR[(i+n)%6][...,None];return o.clip(0,255).astype(np.uint8)
+    f(c,t);c.restore();m=S.toarray(colorType=skia.kBGRA_8888_ColorType).astype(np.float32);A=m[...,3:]/255;tint=np.float32([.90,.66,.58]) if P.endswith('_N') and f.__name__ not in FLAT else np.float32([.97,.90,.94]) if P.endswith('_E') and f.__name__ not in FLAT else np.float32([.96,.985,1.0]);o=m[...,:3]*tint*A+bg*(1-A);o=o*VG+GR[(i+n)%6][...,None];return o.clip(0,255).astype(np.uint8)
 FLAT=set()
 Z=lambda P,z0,z1,x,y,b:(P,(z0,x,y),(z1,x,y),b,0);R25=lambda x:round(x*25)/25;q_=CL_
 def _f(a):return frame(*a)
