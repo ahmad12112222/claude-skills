@@ -63,14 +63,25 @@ def r21(c,t):   # DONG
     word(c,'DONG',960,720,400,'F6C445',b-.04 if b>0 else -1,-6,1.25)
 def r22(c,t):
     for w_,x,k_ in(('GRAN',300,150),('HOLT',770,0),('KIT',1230,120),('BEE',1650,30)):who(c,w_,x,1560+k_,1060,t,turn=(960-x)/2600,lid=1.,eye=1.18,brow=1.3,mouth=(.9,1.1,-.2),look=(0,-1.),lh=(-.235,.80) if w_!='HOLT' else (-.07,.66),rh=(.235,.80) if w_!='HOLT' else (.07,.66),lk='flat',rk='flat',la=75,ra=105,ltop=1,rtop=1,le=-1,re=1,shadow=0,tilt=4*math.sin(t*40)*math.exp(-t*5))
-def aval(c,t,top,w0,base,w1,seed=3,n=46,sc=1.):   # top: where it broke off.  base: where the front of it is now
-    r=np.random.default_rng(seed);p=skia.Path();p.moveTo(top[0]-w0,top[1]);p.lineTo(top[0]+w0,top[1]);p.lineTo(base[0]+w1*.94,base[1]);p.lineTo(base[0]-w1*.94,base[1]);p.close();c.drawPath(p,Pt('F0F4FF',.95,0,16*sc));[c.drawLine(top[0]+a*w0*.9+(base[0]+a*w1*.9-top[0]-a*w0*.9)*v0,top[1]+(base[1]-top[1])*v0,top[0]+a*w0*.9+(base[0]+a*w1*.9-top[0]-a*w0*.9)*(v0+.22),top[1]+(base[1]-top[1])*(v0+.22),Pt('BCC8F4',.8,8*sc)) for j,a in enumerate(np.linspace(-.85,.85,11)) for v0 in(((t*1.9+j*.37)%1)*.7,)];L=[(base[0]+a*w1+9*math.sin(t*9+a*7),base[1]-22*sc*abs(math.sin(t*8+a*9)),(64+14*math.sin(a*23))*(.45+.55*min(1.2,w1/600))*sc) for a in np.linspace(-1,1,17)]
-    for i in range(n):a=r.uniform(-1,1);b=r.random()**1.5;L.append((base[0]+a*w1+12*math.sin(t*9+i),base[1]-b*(base[1]-top[1])*.42-40*abs(math.sin(t*7+i*2))*sc*(1-abs(a)),(r.uniform(40,92)*(1-.4*abs(a))*(.5+.5*w1/600)*sc+7*math.sin(t*11+i*1.7)*sc)))
-    L.sort(key=lambda q:q[1]);puffs(c,L,6*sc);[c.drawCircle(base[0]+r.uniform(-1.1,1.1)*w1,base[1]+r.uniform(-20,60)*sc-90*abs(math.sin(t*8+i)),r.uniform(4,13)*sc,Pt('FFFFFF')) for i in range(24)]
-def r23(c,t):u=max(0,t-.25);e=u*u*.55+u*.12;c.save();c.clipRect(skia.Rect.MakeLTRB(-200,-200,2200,742));aval(c,t,(1050,150),140,(1060+70*e,190+390*e),150+560*e,sc=.9);c.restore()
-def W_aval(c,t,u):c.save();p=skia.Path();p.addRect(skia.Rect.MakeLTRB(1046,-100,2000,430));c.clipPath(p);aval(c,t,(1190,90),60,(1230+160*u,120+430*u),70+330*u,sc=.55,n=34);c.restore()
+RIDGE=dict(M=((300,440),(443,348),(843,226),(950,194),(1150,194),(1313,243),(1800,626),(2100,840)),W=((688,432),(1072,96),(1232,52),(1400,72),(1488,112),(1808,304),(2100,470)))
+def aval(c,t,top,w0,base,w1,seed=3,n=46,sc=1.,tong=.62,on=None):   # top: where it broke off.  base: the nose of it, now.  the sides hang back up the slope
+    r=np.random.default_rng(seed);H_=base[1]-top[1];fx_=lambda a:base[0]+a*w1;rd=(lambda x:float(np.interp(x,*zip(*RIDGE[on])))) if on else (lambda x:-9e9);fy=lambda a:max(rd(fx_(a))+34*sc,base[1]-tong*H_*abs(a)**1.9+18*sc*math.sin(a*9+2))
+    if on:c.save();p=skia.Path();p.moveTo(-400,1400);[p.lineTo(x,y-4) for x,y in ((RIDGE[on][0][0]-400,RIDGE[on][0][1]+300),)+RIDGE[on]];p.lineTo(2400,1400);p.close();c.clipPath(p,doAntiAlias=True)
+    q=skia.Path();q.moveTo(top[0]-w0,top[1]);q.lineTo(top[0]+w0,top[1]);[q.lineTo(fx_(a)*.97+base[0]*.03,fy(a)) for a in np.linspace(1,-1,25)];q.close();c.drawPath(q,Pt('EEF2FF',1,0,10*sc))
+    for k in range(34):   # what is still coming, behind it
+        a=r.uniform(-.9,.9);v=(r.random()+t*r.uniform(.9,1.5))%1;x0,y0=top[0]+a*w0,top[1];x1,y1=fx_(a*.92),fy(a*.92);x,y=x0+(x1-x0)*v,y0+(y1-y0)*v;d=.13;c.drawLine(x,y,x+(x1-x0)*d,y+(y1-y0)*d,Pt('A9B8EE',.75,r.uniform(5,12)*sc))
+    for k in range(9):a=r.uniform(-1,1);c.drawCircle(fx_(a),fy(a)-60*sc,r.uniform(90,170)*sc,Pt('FFFFFF',.55,0,34*sc))
+    if on:c.restore()
+    G=(.50+.50*min(1.25,w1/620))*sc;L=[]
+    for row,(back_,m,rr_,hop) in enumerate(((.30,11,92,30),(.17,15,84,40),(.06,19,70,34),(0.,25,48,22))):
+        for i in range(m):a=-1+2*(i+.5*(row%2))/(m-1)+r.uniform(-.03,.03);a=max(-1,min(1,a));L.append((fx_(a)+8*math.sin(t*10+i*2.1),fy(a)-back_*H_*(1-.5*abs(a))-hop*G*abs(math.sin(t*9+i*1.7+row)),(rr_*r.uniform(.72,1.15)*(1-.32*abs(a))+6*math.sin(t*12+i))*G))
+    L=[(x,max(y,rd(x)+.25*q),q) for x,y,q in L];puffs(c,L,6*sc)
+    for i in range(22):   # bits that got ahead of it
+        a=r.uniform(-.9,.9);v=(r.random()+t*1.7)%1;x=fx_(a*(1+.25*v));y=fy(a)+(10+120*v)*sc-130*sc*math.sin(v*math.pi)*r.uniform(.3,1);R_=r.uniform(7,24)*sc;c.drawCircle(x,y,R_,Pt('F6F8FF'));c.drawCircle(x,y,R_,Pt(LN,1,4.5*sc))
+def r23(c,t):u=max(0,t-.25);e=u*u*.55+u*.12;c.save();c.clipRect(skia.Rect.MakeLTRB(384,-200,2200,742));aval(c,t,(1050,205),120,(1050+40*e,235+420*e),130+560*e,sc=.95,on='M');c.restore()
+def W_aval(c,t,u):c.save();p=skia.Path();p.addRect(skia.Rect.MakeLTRB(-200,-200,2200,486));c.clipPath(p);p=skia.Path();p.moveTo(960,236);p.lineTo(1062,338);p.lineTo(1062,520);p.lineTo(858,520);p.lineTo(858,338);p.close();c.clipPath(p,skia.ClipOp.kDifference,True);aval(c,t,(1270,66),90,(1290+20*u,150+330*u),150+420*u,sc=.55,on='W');c.restore()
 def r24(c,t):   # what was that
-    W_aval(c,t,.15+.38*t);hands(c,'W',6.,0);bell_(c,'W',8*math.sin(t*9)*math.exp(-t));crowd(c,'W',t,hush=0,look=None,mouth='dot',brow=.9,turn=0);X,Y,s=at('W',0,-.9);ink.draw(c,X,Y,1.36*s,turn=.4,lid=1.,mouth='dot',brow=1.2,look=(.6,-.9));sled(c,'W',t,-1.1,-.9);flakes(c,t,20)
+    W_aval(c,t,.45+.42*t);hands(c,'W',6.,0);bell_(c,'W',8*math.sin(t*9)*math.exp(-t));crowd(c,'W',t,hush=0,look=None,mouth='dot',brow=.9,turn=0);X,Y,s=at('W',0,-.9);ink.draw(c,X,Y,1.36*s,turn=.4,lid=1.,mouth='dot',brow=1.2,look=(.6,-.9));sled(c,'W',t,-1.1,-.9);flakes(c,t,20)
 def r25(c,t):   # lovely evening
     b=.5*q_['half'];[who(c,w_,x,1640+k_,1180,t,turn=tn,lid=bl(t,(.7,),.8),brow=.6,mouth=m,look=lk,lh=lh,rh=(.25,.64),lk='open',rk='open',la=120,ra=62,shadow=0) for w_,x,k_,tn,m,lk,lh in(('LEN',560,40,.35,(.3+.3*abs(math.sin(t*12)),1.,.4) if t<1.0 else 'smile',(.8,0),(-.24,.66)),('LADY',1390,40,-.35,'smile' if t<1.0 else (.3+.3*abs(math.sin(t*12)),1.,.4),(-.8,0),(-.25,.64)))]
 def snowbits(c,x,y,t,n=26,v=1100,seed=2,r0=46):
@@ -80,7 +91,7 @@ def snowbits(c,x,y,t,n=26,v=1100,seed=2,r0=46):
 SNOWY=lambda c,P:[c.drawCircle(*[*P.P(P.h(a,b))],r*P.k,Pt('F6F8FF')) or c.drawCircle(*[*P.P(P.h(a,b))],r*P.k,Pt(LN,1,.006*P.k)) for a,b,r in((-.12,.86,.030),(.02,.95,.036),(.16,.88,.028))]
 def r26(c,t):   # out of it
     T=.62;j=7*math.sin(t*64)*min(1,t/T)
-    if t<T:snowman(c,960+j,1560,980,t,awake=1,look=(0,-.6),lid=1.,brow=-.9,lean=.6*j)
+    if t<T:snowman(c,960+j,1700,960,t,awake=1,look=(0,-.6),lid=1.,brow=-.9,lean=.6*j)
     else:
         d=t-T;dad.draw(c,960,1290-120*math.sin(min(1,d/.3)*math.pi),1080,turn=0,lid=.9,ang=16,brow=-.5,mouth='flat',look=(0,-.3),lh=(-.34,.66+.1*max(0,1-d*5)),rh=(.34,.66+.1*max(0,1-d*5)),lk='fist',rk='fist',shadow=0);SNOWY(c,dad);snowbits(c,960,620,d,40,1700)
 def r27(c,t):   # and up on the one thing in town that is taller than he is
@@ -106,7 +117,7 @@ def r31(c,t):   # and every one of them went left
 def wall(c,u,t,seed=5):   # the front of it, coming through from the right
     r=np.random.default_rng(seed);X=2500-2900*u;c.drawRect(skia.Rect.MakeLTRB(X+250,-200,4400,1300),Pt('E6ECFF'));L=[(X+r.uniform(0,520)+30*math.sin(t*9+i),r.uniform(-60,1140),r.uniform(90,230)+16*math.sin(t*12+i)) for i in range(54)];L.sort(key=lambda q:-q[0]);puffs(c,L,9)
 def r32(c,t):   # here it comes
-    aval(c,t,(1500,-40),300,(1420,60+420*min(1,t/.5)),420+700*min(1,t/.6),sc=1.3);wall(c,max(0,(t-.22)/.72),t)
+    aval(c,t,(1500,-40),300,(1420,60+420*min(1,t/.5)),420+700*min(1,t/.6),sc=1.35,tong=.30);wall(c,max(0,(t-.22)/.72),t)
 def r33(c,t):   # where the cars were
     d=max(0,1-t/.5);r=np.random.default_rng(6);puffs(c,[(r.uniform(0,1920),r.uniform(430,760)+260*t+900*t*t,r.uniform(60,170)*d+4) for i in range(26)],6) if d>.05 else 0;fl=int(t*5)%2
     for x,y in((408,672),(1900,700)):
