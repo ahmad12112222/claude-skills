@@ -8,8 +8,9 @@ def crowd(c,cm,t,L=LFT+RGT,hush=1,skip=(),look=None,**k):   # everybody, furthes
         if w_ in skip:continue
         X,Y,s=at(cm,x,y);sd=1 if x<0 else -1;q=n*1.7;kw=dict(turn=.45*sd,lid=bl(t,(.4+.13*n%1.7,),1.),mouth='flat',brow=.9,look=(.7*sd,.2) if look is None else look,bob=.003*math.sin(t*5+q));kw.update(SHH(n%2) if hush and n%3==0 else dict(lh=(-.05,.62),rh=(.05,.62),lk='fist',rk='fist') if n%3==1 else {});kw.update(k);who(c,w_,X,Y,s,t,**kw)
 def sled(c,cm,t,x=0.,y=-.6,sleep=1):X,Y,s=at(cm,x,y);return sledge(c,X,Y,1.25*s,t,sleep)
+def spy(c,cm,x,y=.75):X,Y,s=at(cm,x,y);return snowman(c,X,Y,s)
 def dukeice(c,cm,t):X,Y,s=at(cm,4.25,-.55,.08);duke.sleep(c,X,Y,.80*s,flip=1,t=t,hat=1);return X,Y,s
-def q1(c,t):hands(c,'W',5.75,46);bell_(c,'W');dukeice(c,'W',t);crowd(c,'W',t);sled(c,'W',t);flakes(c,t,34)
+def q1(c,t):hands(c,'W',5.75,46);bell_(c,'W');spy(c,'W',-1.0);dukeice(c,'W',t);crowd(c,'W',t);sled(c,'W',t);flakes(c,t,34)
 def q2(c,t):flakes(c,t,30)
 def q3(c,t):   # it has started to dribble
     r=np.random.default_rng(4)
@@ -20,7 +21,7 @@ def q4(c,t):   # not now, Kit
     T=2.02;P,h,sc=TOWN['KIT'];z=min(1,t/T);sh=.5*math.sin(t*50)*z*z;ins=t>T;fx_=K([(0,760),(T-.10,0)],t,.10);Pf,_,sf=TOWN['FOX'];Pf.draw(c,420+(40 if ins else 0),1800,1420,turn=.5,lid=1. if not ins else .8,brow=1.1,mouth='dot',look=(.8,.1),shadow=0);scarf(c,Pf,sf,t)
     P.draw(c,1180+6*sh,1700,1320,turn=-.10,lid=K([(0,.9),(.7,.5),(1.5,.12)],t,.3) if not ins else 1.,brow=1.2,mouth=((.35+.35*z),.5+.7*z,.0) if not ins else 'flat',look=(0,-.9) if not ins else (-.5,.2),tilt=-2-12*z if not ins else 0,red=.10+.30*z if not ins else .1,shadow=0);scarf(c,P,sc,t)
     if t>T-.10:nx,ny=[*P.P(P.h(-.05,-.22))];x=nx-20-fx_;p=skia.Path();p.moveTo(x-900,ny+260);p.quadTo(x-420,ny+120,x-120,ny+24);c.drawPath(p,Pt(LN,1,190));c.drawPath(p,Pt('4E9E8E',1,166));Pf.c=c;Pf.k=1900;Pf.sd=0;Pf.org=V(x-90,ny+20);Pf.lw=12;Pf.hand((0,0),(1,.12),'point',1)
-def q5(c,t):hands(c,'G',5.78,47);bell_(c,'G');dukeice(c,'G',t);crowd(c,'G',t,L=(('LEN',4.9,4.6),('BEE',5.9,4.8),('HOLT',-5.6,4.4),('FOX',-4.5,4.6),('NED',-3.6,4.8),('GRAN',-6.4,3.9)));sled(c,'G',t,0,-.6);flakes(c,t,30)
+def q5(c,t):hands(c,'G',5.78,47);bell_(c,'G');dukeice(c,'G',t);crowd(c,'G',t,L=(('LEN',4.9,4.6),('BEE',5.9,4.8),('HOLT',-5.6,4.4),('FOX',-4.5,4.6),('NED',-3.6,4.8),('GRAN',-6.4,3.9)));spy(c,'G',-1.0,.5);sled(c,'G',t,0,-.6);flakes(c,t,30)
 def q6(c,t):   # not me.  not me.  not me
     b=.85;[who(c,w_,x-(0 if t<b else 0),1640+k_,1180,t,turn=tn,lid=1.,brow=.9,mouth='flat',look=lk,lh=(-.05,.56),rh=(.05,.56),lk='fist',rk='fist',shadow=0) for w_,x,k_,tn,lk in (('HOLT',380,40 if t<b else 160,.3,(K([(0,.9),(.4,-.9)],t,.1),.1)),('LEN',1540,40 if t<b else 160,-.3,(K([(0,-.9),(.4,.9)],t,.1),.1)),('NED',960,0,0,(K([(0,-.8),(.3,.8),(b,0)],t,.1),.0 if t<b else -.2)))]
 def q7(c,t):   # one step
@@ -29,7 +30,7 @@ def q8(c,t):oma.draw(c,960,1740,1400,turn=.2,lid=.7,ang=8,mouth=cue('friend',.08
 def q8b(c,t):   # oh good
     [who(c,w_,x,1380,760,t,turn=.45 if x<960 else -.45,lid=1.,brow=.9,mouth='flat',look=(.9 if x<960 else -.9,.2),shadow=0) for w_,x in(('GRAN',180),('STAN',480),('TESS',1470),('POST',1750))];ink.draw(c,960,1760,1320,turn=0,lid=.7,mouth='dot' if t>.35 else 'flat',look=(K([(0,-.8),(.35,.8),(.7,0)],t,.09),0),brow=.9,shadow=0);scarf(c,ink,'F6C445',t)
 def q9(c,t):   # from there to there
-    hands(c,'W',5.83,50);bell_(c,'W');dukeice(c,'W',t);crowd(c,'W',t,skip=('KIT',));sled(c,'W',t,2.4,-.9);X,Y,s=at('W',-3.4,-.9);ink.draw(c,X,Y,1.36*s,turn=.5,lid=.8,mouth='flat',look=(.8,0));scarf(c,ink,'F6C445',t);X2,_,_=at('W',1.75,-.9);u=min(1,max(0,(t-.35)/.6))
+    hands(c,'W',5.83,50);bell_(c,'W');dukeice(c,'W',t);crowd(c,'W',t,skip=('KIT',));spy(c,'W',3.5);sled(c,'W',t,2.4,-.9);X,Y,s=at('W',-3.4,-.9);ink.draw(c,X,Y,1.36*s,turn=.5,lid=.8,mouth='flat',look=(.8,0));scarf(c,ink,'F6C445',t);X2,_,_=at('W',1.75,-.9);u=min(1,max(0,(t-.35)/.6))
     if u>0:y=Y+26;x1=X+(X2-X)*u;c.drawLine(X,y,x1,y,Pt(LN,1,15));c.drawLine(X,y,x1,y,Pt('F6C445',1,8));[c.drawLine(q,y-16,q,y+16,Pt(LN,1,11)) for q in(X,x1)]
     if u>=1:f=skia.Font(skia.Typeface('Inter',skia.FontStyle.Bold()),50);c.drawString('30 m',(X+X2)/2-56,Y+84,f,Pt(LN,1,14));c.drawString('30 m',(X+X2)/2-56,Y+84,f,Pt('FFFFFF'))
 def q10(c,t):   # outside edge, then the rest, and not a sound
@@ -39,13 +40,13 @@ def q10(c,t):   # outside edge, then the rest, and not a sound
 def q11(c,t):ink.draw(c,960,1740,1400,turn=.2,lid=K([(0,.02),(.5,.6)],t),mouth=cue('wrap',.10,t,.1,'flat'),look=(.4,.5),brow=.1,tilt=0,shadow=0);scarf(c,ink,'F6C445',t);flakes(c,t,30)
 def tip(c,x,y,H_,d,t,**k):w=gait(d,1,age='kid');w.update(lid=.6,mouth='flat',lh=(-.10,.56),rh=(.16,.56),lk='flat',rk='flat',lean=6);w.update(k);ink.draw(c,x,y,H_,**w)
 def q12(c,t):   # step.  step.  step.
-    X0,Y,s=at('G',-2.6,-.5);x=X0+t*.95*s;dukeice(c,'G',t);crowd(c,'G',t,L=(('LEN',4.9,4.6),('BEE',5.9,4.8),('HOLT',-5.6,4.4),('FOX',-4.5,4.6),('NED',-3.6,4.8),('GRAN',-6.4,3.9)),lh=(-.05,.70),rh=(.05,.70),lk='fist',rk='fist',ltop=1,rtop=1);sled(c,'G',t,2.2,-.6);tip(c,x,Y,1.36*s,t*.95/1.36,t);flakes(c,t,30)
+    X0,Y,s=at('G',-2.6,-.5);x=X0+t*.95*s;dukeice(c,'G',t);crowd(c,'G',t,L=(('LEN',4.9,4.6),('BEE',5.9,4.8),('HOLT',-5.6,4.4),('FOX',-4.5,4.6),('NED',-3.6,4.8),('GRAN',-6.4,3.9)),lh=(-.05,.70),rh=(.05,.70),lk='fist',rk='fist',ltop=1,rtop=1);spy(c,'G',3.15,.5);sled(c,'G',t,2.2,-.6);tip(c,x,Y,1.36*s,t*.95/1.36,t);flakes(c,t,30)
 def q13(c,t):duke.sleep(c,930,960,620,flip=1,t=t,br=.5-.5*math.cos(t*3.6),hat=1);zed(c,520,430,t);flakes(c,t,20)
 def q14(c,t):   # in.  out.
     b=.5-.5*math.cos(t*3.2);mv=max(0,-math.sin(t*3.2));g=(t*3.2)%(2*math.pi);adv=int((t*3.2)//(2*math.pi))+max(0,(g-math.pi)/math.pi);X=430+adv*360
     still=g<math.pi;ink.draw(c,X,860,760,**({**gait(.18+adv*.43,1,age='kid'),'lid':1. if still else .7,'mouth':(.3,.3,0.) if still else 'flat','lh':(-.16,.54),'rh':(.20,.54),'lk':'flat','rk':'flat','bob':.018*b,'look':(.8,.5)}));duke.sleep(c,1330,1030,520,flip=1,t=t,br=b,hat=1);[c.drawCircle(1010-30-130*((t*1.5+i/3)%1),905,7+14*((t*1.5+i/3)%1),Pt('FFFFFF',.7*(1-((t*1.5+i/3)%1)),0,4)) for i in range(3) if not still]
 def q15(c,t):   # made it
-    X0,Y,s=at('G',.15,-.5);u=min(1,t/.6);sled(c,'G',t,2.2,-.6);tip(c,X0+u*.75*s,Y,1.36*s,u*.55+.1,t) if u<1 else (ink.draw(c,X0+.75*s,Y,1.36*s,turn=.5,lid=.8,mouth='smile',look=(.8,.5),brow=.4),scarf(c,ink,'F6C445',t));flakes(c,t,30)
+    X0,Y,s=at('G',.15,-.5);u=min(1,t/.6);spy(c,'G',3.0,.5);sled(c,'G',t,2.2,-.6);tip(c,X0+u*.75*s,Y,1.36*s,u*.55+.1,t) if u<1 else (ink.draw(c,X0+.75*s,Y,1.36*s,turn=.5,lid=.8,mouth='smile',look=(.8,.5),brow=.4),scarf(c,ink,'F6C445',t));flakes(c,t,30)
 def q16(c,t):h=sledge(c,1180,900,1500,t);b=.5-.5*math.cos(t*5);x,y=862,486;c.drawCircle(x,y,30+60*b,Pt('BFE8FA',.75));c.drawCircle(x,y,30+60*b,Pt('2E86B8',1,7));c.drawCircle(x-14-20*b,y-14-20*b,8+6*b,Pt('FFFFFF'));zed(c,760,250,t)
 def q17(c,t):   # the rope
     X,Y=1250,930;sledge(c,X,Y,900,t);h_=K([(0,(.20,.30)),(.25,(.27,.10)),(.62,(.22,.44))],t,.2);p0=(X-.50*900+20,Y-60);ink.draw(c,560,980,820,turn=.5,lid=.7,mouth='flat',look=(.7,.8 if t<.6 else .2),rh=h_,rk='fist',re=-1,rtop=1,lean=K([(0,4),(.25,26),(.62,0)],t));scarf(c,ink,'F6C445',t);q=[*ink.P(h_)]

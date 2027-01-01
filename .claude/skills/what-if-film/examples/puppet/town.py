@@ -45,6 +45,16 @@ pd=[(3.9+1.9*math.cos(a)*(1+.10*math.sin(a*3)),-.6+1.0*math.sin(a)*(1+.08*math.c
 # a scarecrow's patch, far left
 for j in range(3):rb((-13.2,1.0+.8*j,.05),(1.7,.20,.10),.09,mat('6A4A34',.95,.2,.5,12));[leaves(*ball_pts((-14.6+.47*i,1.0+.8*j,.24),.15,90,i+j),.07,GR,i) for i in range(7)]
 fence(-15.4,-11.0,3.4,.85,'D8B080')
-CAMS=dict(W=((0,-14.5,2.5),(0,8,3.9),25,20,16),G=((0,-6.4,1.20),(0,6,2.55),26,7.5,11),T=((-.9,-.6,1.2),(.3,9.3,5.5),27,10,11),B=((-6.3,-2.9,1.35),(-6.3,4,1.32),29,5.9,9),Q=((7.9,-2.6,1.45),(7.9,4.2,1.72),29,5.8,9),F=((-13.2,-3.2,1.3),(-13.2,3.4,1.35),29,5.0,9),M=((4,-6,2.2),(15,60,20),33,60,16),C=((0,1.9,5.2),(0,9.6,6.15),38,6.2,9))
+# the red car in the square, for somebody to stand on; and, out of the way, the car park afterwards
+A0=set(S.objects);car((-.2,2.3,.02),8);CAR=[o for o in S.objects if o not in A0]
+X=60.;snowcap((X,8,.0),(16,12,.10),.08);ms=np.random.default_rng(21);[rb((X+ms.uniform(-6.5,6.5)*(1-.0*i),7+ms.uniform(-1.5,3.5),ms.uniform(.2,1.0)),(ms.uniform(1.2,2.4),ms.uniform(1.,1.8),ms.uniform(.7,1.7)),.65,sn,Rz(ms.uniform(0,90))@Rx(ms.uniform(-14,14)),.16) for i in range(26)]
+for cx_,cy_,cz_,ya,ro,cl in((X-4.6,4.3,-.35,28,18,'3E86D8'),(X+4.9,4.1,-.25,200,-24,'F2B632'),(X+.3,4.9,-.95,95,8,'3FA06A')):
+    A1=set(S.objects);car((0,0,0),0,cl);R_=Matrix.Translation(Vector((cx_,cy_,cz_)))@Matrix.Rotation(math.radians(ya),4,'Z')@Matrix.Rotation(math.radians(ro),4,'X')
+    for o in [q for q in S.objects if q not in A1]:o.matrix_world=R_@o.matrix_world
+[(tube([(X+a,b_,.8),(X+a+.06,b_-.05,2.6+.2*i)],.016,ir),lathe((X+a+.06,b_-.05,2.6+.2*i),[(.03*math.sin(q),-.03*math.cos(q)) for q in np.linspace(.01,math.pi-.01,8)],mat('E2263C',.3),10,cap=0)) for i,(a,b_) in enumerate(((-2.6,5.2),(2.2,5.0),(3.4,5.8)))]
+tube([(X-7.4,3.6,0),(X-7.4,3.6,3.4)],.07,ir);box((X-7.4,3.52,3.0),(.95,.04,.62),mat('2F6FC0',.4,coat=.4),.05)
+for s_,z_,h_ in(('P',3.10,.72),('CAR PARK',2.56,.26)):tt=bpy.data.curves.new('t','FONT');tt.body=s_;tt.size=h_;tt.align_x='CENTER';tt.align_y='CENTER';tt.extrude=.008;o=bpy.data.objects.new('t',tt);S.collection.objects.link(o);o.location=(X-7.4,3.46,z_);o.rotation_euler=(math.pi/2,0,0);tt.materials.append(mat('FBF7FF',.5))
+[fir(X+x,14,s_,i) for i,(x,s_) in enumerate(((-11,2.2),(-7,1.9),(7.5,2.1),(11,2.4),(1,2.0)))]
+CAMS=dict(K=((-.3,-6.0,1.15),(-.1,4.5,2.35),27,8.3,11),Y=((X-1.3,-7.4,2.2),(X-1.3,6,1.95),25,12,11),W=((0,-14.5,2.5),(0,8,3.9),25,20,16),G=((0,-6.4,1.20),(0,6,2.55),26,7.5,11),T=((-.9,-.6,1.2),(.3,9.3,5.5),27,10,11),B=((-6.3,-2.9,1.35),(-6.3,4,1.32),29,5.9,9),Q=((7.9,-2.6,1.45),(7.9,4.2,1.72),29,5.8,9),F=((-13.2,-3.2,1.3),(-13.2,3.4,1.35),29,5.0,9),M=((4,-6,2.2),(15,60,20),33,60,16),C=((0,1.9,5.2),(0,9.6,6.15),38,6.2,9))
 o=sys.argv[1];os.makedirs(o,exist_ok=True)
-for q in sys.argv[3:]:k,w,h_=q.split(':');e,g,l,fo,s=CAMS[k];t1=time.time();shoot(e,g,l,f'{o}/{k}.png',int(w),int(h_),int(sys.argv[2]),fo,s);print(k,round(time.time()-t1,1),flush=True)
+for q in sys.argv[3:]:k,w,h_=q.split(':');[setattr(z_,'hide_render',k!='K') for z_ in CAR];e,g,l,fo,s=CAMS[k];t1=time.time();shoot(e,g,l,f'{o}/{k}.png',int(w),int(h_),int(sys.argv[2]),fo,s);print(k,round(time.time()-t1,1),flush=True)

@@ -5,7 +5,7 @@ exec(open('snowkit.py').read())
 def t1(c,t):hands(c,'W',2+t*.02,2);bell_(c,'W');[(P.draw(c,*at('W',x,-3.2)[:2],h*at('W',x,-3.2)[2],back=1,turn=0,tilt=2*math.sin(t*3+x)),) for P,x,h in((ink,-.5,1.36),(oma,.45,1.34))];flakes(c,t)
 def t2(c,t):   # he could be anything
     c.drawRect(skia.Rect.MakeWH(1920,1080),Pt('1A1048',.30));L=(('CDE8F6',lambda:dad.draw(c,0,620,820,turn=.1,lid=.6,mouth='flat',shadow=0)),('F6D88A',lambda:(dad.draw(c,0,420,560,lid=.02,mouth='flat',shadow=0,**_LAMP),_shade(c,0,-130,620))),('B8E0A0',lambda:bushman(c,0,250,420,t)),('F0B8C8',lambda:hatman(c,0,260,560)))
-    for j,(col,f) in enumerate(L):card(c,300+440*j,520+(-1)**j*26,410,620,col,t-(.10,1.75,2.20,2.65)[j]-.0,f,(-4,3,-2,4)[j])
+    for j,(col,f) in enumerate(L):card(c,300+440*j,520+(-1)**j*26,410,620,col,t-(.10,.85,1.60,2.35)[j]-.0,f,(-4,3,-2,4)[j])
     word(c,'?',300+440*3,150,1,'F6C445',-1)
 def bushman(c,x,y,s,t=0):   # a bush with glasses
     r=np.random.default_rng(5);p=skia.Path()

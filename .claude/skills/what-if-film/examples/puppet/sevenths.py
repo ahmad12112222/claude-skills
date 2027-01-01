@@ -5,7 +5,7 @@ def slam(t,g=.16):thud(t,g,95);tick(t,g*.5,800);wh(t-.08,.04,.14,400,4000)
 def coo(t,g=.05):x=B_(.55);add(np.sin(2*np.pi*np.cumsum(420+60*np.sin(2*np.pi*3.4*x)+25*np.sin(2*np.pi*26*x))/sr)*np.sin(np.pi*x/.55)**.7,t,g)
 def crun(t,g=.05):z=nz(.16,900,5200);add(z*np.exp(-np.arange(len(z))/sr*16)*(.6+.4*np.sin(np.arange(len(z))/sr*520)),t,g)
 def wind(a,d,g=.02):z=nz(d,180,900);add(z*(.6+.4*np.sin(np.arange(len(z))/sr*1.7)),a,g)
-wind(0,At('t14'),.014);seq(0,At('t3'),spy,(69,None,72,76,None,75,None,72,69,None,71,72,None,76,None,None),.20,.13,.030,.040,.28);[drum(q,.13) for q in np.arange(0,At('t3')-.1,.80)];[slam(At('t2',d)) for d in(.10,1.75,2.20,2.65)]
+wind(0,At('t14'),.014);seq(0,At('t3'),spy,(69,None,72,76,None,75,None,72,69,None,71,72,None,76,None,None),.20,.13,.030,.040,.28);[drum(q,.13) for q in np.arange(0,At('t3')-.1,.80)];[slam(At('t2',d)) for d in(.10,.85,1.60,2.35)]
 seq(At('t3'),At('t9'),jol,(76,79,84,None,83,79,None,76,77,81,84,None,83,None,79,None),.19,.12,.030,.040,.28);[crun(At('t3',.05+.2*j)) for j in range(3)];jingle=lambda t:[bell(t+.03*j,100+2*(j%3),.02) for j in range(5)];jingle(At('t3',1.1));pop(At('t3b',.34),.10,300);thud(At('t3b',.72),.14,120);boing(At('t3b',.36),.05,240,.4)
 [tick(At('t4',.1+.14*j),.02,3200+300*(j%2)) for j in range(8)];coo(At('t4b',.20),.06);tone(At('t4b',.02),150,148,.8,.03)
 [tick(At('t5',.30+.1*j),.05,700) for j in range(6)];x=B_(.5);add(np.sin(2*np.pi*np.cumsum(300+900*(x/.5)**1.5)/sr)*np.sin(np.pi*x/.5),At('t5',.95),.06);wh(At('t5',.95),.10,.4,300,4000);thud(At('t5',1.50),.24,75);crun(At('t5',1.52),.12);pop(At('t6',.06),.06,520);bass(36,At('t8',.02),.14)
