@@ -6,6 +6,7 @@ def bunting(a,b_,n,sag=.35):
     P=[A(*a)+(A(*b_)-A(*a))*i/24-A(0,0,sag*math.sin(math.pi*i/24)) for i in range(25)];tube(P,.008,mat('F4F1EA',.8),sp=0)
     for i in range(n):
         u=(i+.5)/n;c=A(*a)+(A(*b_)-A(*a))*u-A(0,0,sag*math.sin(math.pi*u));w_=np.linalg.norm(A(*b_)-A(*a))/n*.42;obj([c+A(-w_,0,0),c+A(w_,0,0),c+A(0,.01,-w_*2.3)],[(0,1,2)],mat(('E2463E','F6C445','3E86D8','5AB45E','F0668E')[i%5],.8,.05,.1,30))
+IDP='def idpass'+open('cosy.py').read().split('def idpass')[1].split("if __name__")[0]
 def area(p,t,e,s,c='FFF0DC'):
     l=bpy.data.lights.new('a','AREA');l.energy=e;l.size=s;l.color=lin(c)[:3];o=bpy.data.objects.new('a',l);o.location=p;o.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler();S.collection.objects.link(o)
 if WH_=='field':
@@ -19,7 +20,18 @@ if WH_=='field':
     for x in(-4.6,0,4.6):box((x,5.2,1.35),(.035,.035,1.35),mat('F4F1EA',.6),.01)
     bunting((-4.6,5.2,2.65),(0,5.2,2.65),13);bunting((0,5.2,2.65),(4.6,5.2,2.65),13)
     table((-3.0,4.6,0),.7,.3,.72);[lathe((-3.4+.2*i,4.6,.74),[(.05,0),(.06,.12),(.05,.12)],mat('F6F0E4',.4),16) for i in range(5)]
-    shoot((0,-4.6,1.45),(0,4,1.35),30,f'{D}/field.png',W,H,SP,5.5,2.4)
+    for k in sys.argv[6:]:
+        if k=='field':shoot((0,-4.6,1.45),(0,4,1.35),30,f'{D}/field.png',W,H,SP,5.5,2.4)
+        if k=='low':shoot((.4,-2.9,.16),(.1,4,.62),28,f'{D}/low.png',W,H,SP,2.0,1.6)   # down in the grass
+        if k=='up':shoot((0,-3.,1.3),(.6,8,5.6),24,f'{D}/up.png',W,H,SP,12,5)   # the tops of the trees
+        if k=='side':shoot((0,-5.2,1.15),(0,5,1.25),34,f'{D}/side.png',W,H,SP,5.5,1.6)
+        if k=='egg':   # the egg, the spoon
+            st=mat('B8BCC8',.34,.05,.03,30,met=.75);eg=mat('DDB490',.55,.24,.10,60,coat=.15);G=[]
+            for i,(x,y) in enumerate(((0,0),(.34,.42),(.68,.84))):
+                O=A(x-.02,-3.2+y,.92);n=40;B_=lathe(O,[(.001,-.004),(.020,-.002),(.030,.006),(.034,.016),(.033,.016),(.029,.008),(.019,.000),(.001,-.002)],st,n,np.diag([1.3,1.,1.]),cap=0);hd=tube([O+A(.040,0,.014),O+A(.075,0,.020),O+A(.16,0,.016),O+A(.30,0,.018)],.0062,st);e=lathe(O+A(0,0,.032),[(.0285*math.sin(a)*(1.-.10*math.cos(a)),-.036*math.cos(a)) for a in np.linspace(.01,math.pi-.01,30)],eg,40,cap=0)
+                if i==0:G=[[B_],[hd],[e]]
+            E0=((-.10,-3.62,1.00),(.045,-3.2,.94),62);shoot(*E0,f'{D}/egg.png',W,H,SP,.45,2.6);exec(IDP);idpass(G,*E0,f'{D}/egg_id.png',W,H)
+
 else:
     light((60,0,-150),.55,('0E0A3A','3A2468'),.55,3.,'9AA8FF');m=mat('7A6A86',.55,.18,.3,5,coat=.25);b=Batch(3)
     for i in range(-16,17):
