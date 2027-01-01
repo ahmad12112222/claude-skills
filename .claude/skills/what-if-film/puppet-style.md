@@ -85,3 +85,13 @@ Wide to set the place, then line, reaction, line. Punch straight in on the same 
 - When a person appears in a picture inside the picture, use a second `Pup` for them, or the first one's hands get drawn at the small size.
 - **Colab package:** paint rooms here, zip pictures + voices + fonts + code, and let Colab draw only the people. No GPU needed (`nb.py`, `make.py`). Always run it once from a clean unzipped copy.
 - Each clip got new people: teacher, headmaster, posh lady, pigeon, ten classmates. Keep doing that.
+
+## Poses that have to make sense (from the user's first full-film notes)
+- **Nobody is drawn standing and then rotated.** Lying down is the side-on body on its back: head by the cushions, one knee up with the foot flat, one arm over the edge (`lying`). Sitting uses `sit=`. A deckchair is solved from the grass up (`reclin`): hips in the sling, feet on the ground.
+- **Held things are held.** A remote lies across the palm with the fingers closed over it (`remH`), a newspaper has a hand on each edge (`news`). Never a prop floating beside a fist.
+- **If one person moves another, their hands stay joined** the whole way (`t5`: the grabbed hand is the pivot).
+- **Things that go into something are clipped at its edge** (sock behind the drawer front, a boy through the gap in a car window) and then gone.
+- **Do not cut from wide to close on the same beat with a new pose.** Keep the plate and push the camera in (`d2` into `d3`).
+- **Crowds do not appear or vanish.** Show them arrive, show where they hide, show them come back.
+- A throw is wind-up, whip, flash, then the object alone in slow motion, then it fills the screen.
+- Snow on a mountain is a shelf that overhangs the real slope (`cornice` in town.py), never a row of balls.

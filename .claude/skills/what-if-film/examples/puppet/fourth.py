@@ -56,14 +56,23 @@ def k12(c,t):   # by spring
     X,Y,s=at('A',1.62,Yc);H_=1.74*s;xg,yg,w=gapw(c)
     if t<1.75:keysin(c)
     px=at('A',.55,Yc)[0];dad.draw(c,px,Y+30,H_,turn=.4,lid=.7 if t<1.2 else .8,mouth='flat',look=(.8,0),lh=(-.13,.42),rh=(.13,.42)) if t<1.3 else dad.draw(c,px,Y+30,H_,turn=.4,lid=.9,mouth=K([(0,0)],t) if 0 else 'dot',look=(.8,0),brow=.6,rh=(.22,.60),rk='flat',re=-1)
-    B0=at('A',3.3,Yc);H2=1.36*s
-    if t<.55:ink.draw(c,B0[0],B0[1]+36,H2,turn=-.4,lid=.5,mouth='flat',look=(-.8,0))
-    elif t<1.0:   # there
-        u=(t-.55)/.45;x,y=fly((B0[0],B0[1]-60),(xg,yg+30),u,200);c.save();c.rotate(-90-u*200,x,y);c.clipRect(skia.Rect.MakeXYWH(-3000,-3000,8000,8000));c.scale(1,1);ink.draw(c,x,y+.45*H2*(1-.55*u),H2*(1-.55*u),turn=0,lid=.5,mouth='flat',lh=(-.02,.98),rh=(.02,.98),shadow=0);c.restore();[c.drawLine(x+60+40*j,y-30+30*j,x+260+40*j,y-60+30*j,Pt('FFFFFF',.7*(1-u*.5),8)) for j in range(3)]
-    elif t<1.75:c.save();j=6*math.sin(t*60);[c.drawLine(xg+math.cos(a)*(90+j),yg-math.sin(a)*(50+j),xg+math.cos(a)*(150+j),yg-math.sin(a)*(90+j),Pt('FFFFFF',.9,9)) for a in np.linspace(.4,2.7,6)];c.restore()
-    elif t<2.2:   # and back
-        u=(t-1.75)/.45;x,y=fly((xg,yg+30),(B0[0],B0[1]-60),u,220);c.save();c.rotate(90+u*270,x,y);ink.draw(c,x,y+.45*H2*(.45+.55*u),H2*(.45+.55*u),turn=0,lid=.5,mouth='flat',lh=(-.02,.98),rh=(.02,.98),shadow=0);c.restore()
-    else:ink.draw(c,B0[0],B0[1]+36,H2,turn=-.4,lid=.5,mouth='flat',look=(-.8,0),rh=(.20,.62),rk='fist',re=-1);q=[*ink.P((.20,.66))];ring(c,q[0],q[1]-26,54,t)
+    B0=at('A',3.3,Yc);H2=1.36*s;gx,gy=xg,yg+2
+    def letterbox(u,out=0):   # up, over, and down into the slot like a letter.  u: 0 on the ground .. 1 all the way in
+        if u<.52:v=u/.52;v=v*v*(3-2*v);x,y=fly((B0[0],B0[1]+36-.5*H2),(gx,gy-.56*H2),v,150);rot_=(-188 if not out else 172)*v;clip=0
+        else:v=(u-.52)/.48;x,y=gx,gy-.56*H2+1.16*H2*v**1.15;rot_=-180;clip=1
+        c.save()
+        if clip:c.clipRect(skia.Rect.MakeLTRB(-400,-400,2400,gy))
+        c.rotate(rot_,x,y);f=.05*math.sin(t*40);ink.draw(c,x,y+.5*H2,H2,side=-1 if u<.52 else 0,turn=-.4 if u<.52 else 0,lid=.55,mouth='flat',lh=(-.045,1.02) if clip or u>.2 else (-.24,.80),rh=(.045,1.02) if clip or u>.2 else (-.16,.86),lk='flat',rk='flat',ltop=1,rtop=1,le=1,re=-1,lft=(-.03,.02+f*(clip)),rft=(.03,.02-f*(clip)),lfr=-50,rfr=-50,walk=1,shadow=0,tilt=0);c.restore()
+        if clip:c.drawRoundRect(skia.Rect.MakeXYWH(gx-w/2,gy-4,w,9),4,4,Pt(LN))
+    def dust(x,y,d):[c.drawCircle(x+q*(20+110*d),y-22*d*abs(q),16*(1-d)+3,Pt('FFFFFF',.8*(1-d),0,4)) for q in(-1.2,-.6,.6,1.2)] if 0<d<1 else 0
+    if t<.34:ink.draw(c,B0[0],B0[1]+36,H2,turn=-.4,lid=.5,mouth='flat',look=(-.8,0))
+    elif t<.50:q=(t-.34)/.16;ink.draw(c,B0[0],B0[1]+36,H2,side=-1,turn=-.5,lid=.5,mouth='flat',squash=.20*math.sin(q*math.pi*.6),lean=-16*q,lft=(.05,0),rft=(-.09,0),walk=1,lh=(.22,.46),rh=(.28,.50),lk='flat',rk='flat',bob=-.07*q)
+    elif t<1.06:u=(t-.50)/.56;letterbox(u);dust(B0[0],B0[1]+30,(t-.50)/.35)
+    elif t<1.72:   # and he is in there, going through the pockets
+        q=(t-1.06)/.66;sx=gx+.34*w*math.sin(q*9);c.save();c.clipRect(skia.Rect.MakeLTRB(gx-w/2+10,gy+8,gx+w/2-10,gy+.34*s));c.saveLayer(None,skia.Paint(ColorFilter=skia.ColorFilters.Matrix([.34,.12,.08,0,.05,.10,.36,.10,0,.09,.08,.14,.46,0,.16,0,0,0,1,0])));ink.draw(c,sx,gy+.98*H2+14*abs(math.sin(t*16)),H2,turn=.5*math.cos(q*9),lid=.6,mouth='flat',shadow=0,lh=(-.20,.66+.06*math.sin(t*22)),rh=(.20,.66-.06*math.sin(t*22)),lk='fist',rk='fist',ltop=1,rtop=1);c.restore();c.drawLine(gx-w*.30,gy+14,gx-w*.44,gy+.30*s,Pt('DDF2FF',.35,16));c.restore()
+    elif t<2.20:u=1-(t-1.72)/.48;letterbox(u,1)
+    else:
+        d=t-2.20;ink.draw(c,B0[0],B0[1]+36,H2,turn=-.4,lid=.5,mouth='flat',look=(-.8,0),squash=K([(0,.20),(.05,0)],d,.16),rh=K([(0,(.20,.40)),(.12,(.20,.64))],d,.16),rk='fist',re=-1,rtop=1);q=[*ink.P(K([(0,(.20,.40)),(.12,(.20,.64))],d,.16))];ring(c,q[0]+2,q[1]-30,54,t);ink.hand(K([(0,(.20,.40)),(.12,(.20,.64))],d,.16),(0,1),'fist',-1);dust(B0[0],B0[1]+30,d/.35)
 def k13(c,t):dad.draw(c,960,1980,1720,turn=.3,lid=K([(0,.9),(.62,1.)],t),mouth=cue('ohn',.06,t,-.3,'flat'),brow=K([(0,.4),(.62,1.)],t),look=(.5,0),shadow=0)
 def k14(c,t):ink.draw(c,900,1730,1380,turn=.1,lid=.45,mouth=cue('keys',.08,t,-.2,'flat'),brow=-.2,rh=(.24,.74),rk='fist',re=-1,rtop=1,shadow=0);q=[*ink.P((.24,.76))];ring(c,q[0]+6,q[1]-10,230,t);ink.hand((.24,.74),(0,1),'fist',-1)
 # ---------------------------------------------------------------- school

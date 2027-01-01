@@ -37,12 +37,23 @@ def t4(c,t):
     X,Y,s=at('Q',7.0,3.2,1.27);statue(c,X,Y,1.74*s*1.05,t);h=[*_fo.P(_fo.h(.2,1.35))];pigeon(c,h[0],h[1]+10,70,t,look=1.6);X1,Y1,s1=at('Q',8.15,2.3,.02);q=.05*math.sin(t*22);ink.draw(c,X1,Y1,1.36*s1,turn=-.5,lid=.8,mouth='smirk',look=(-.6,-.9),lh=(-.28,.88+q),lk='fist',le=1,ltop=1,lean=-4);scarf(c,ink,'F6C445',t);z=[*ink.P((-.28,.90+q))];feather(c,z[0],z[1],90,-30+20*math.sin(t*22))
 def t4b(c,t):   # nothing
     statue(c,1120,2000,1640,t,turn=-.1,rh=(.17,.40),rk='relax',ra=None);h=[*_fo.P(_fo.h(.3,1.30))];pigeon(c,h[0],h[1]+30,330,t,look=2.4,blink=.45<t<.56);ink.draw(c,330,1560,1080,turn=.5,lid=.7,mouth='flat',look=(.7,-.5),shadow=0);scarf(c,ink,'F6C445',t)
-def t5(c,t):   # one good pull
-    X,Y,s=at('B',-7.2,2.45,.40);T=.95
-    if t<T:len_.draw(c,X,Y+.05*s,1.72*s*.96,sit=0.,turn=.1,lid=.6,mouth='smile',lh=(-.13,.58),rh=(.13,.58),lk='fist',rk='fist',shadow=0);scarf(c,len_,'3E86D8',t);paper(c,X,Y+.05*s-.60*1.65*s,.20*1.6*s,.19*1.6*s)
+def t5(c,t):   # one good pull.  he has hold of him the whole way over
+    X,Y,s=at('B',-7.0,2.45,.40);Hl=1.72*s*.96;Yl=Y+.05*s;X1,Y1,s1=at('B',-5.72,1.75);Hi=1.36*s1;G,P0,T,T2=.34,.62,.92,1.30
+    hl=K([(0,(.13,.56)),(G-.04,(.27,.50),.08),(P0,(.40,.56),.18)],t)
+    if t<T:
+        pull=min(1,max(0,(t-P0)/.26));sx=X+pull*46;len_.draw(c,sx,Yl,Hl,sit=0.,turn=.1+.35*pull,lid=.6 if t<G else 1.,eye=1. if t<G else 1.12,brow=0 if t<G else 1.1,mouth='smile' if t<G else 'dot' if t<P0 else 'wob',lean=11*pull,look=(0,.5) if t<G else (.9,0),lh=(-.17,.47),rh=hl,lk='fist',rk='fist' if t<G else 'flat',rtop=1,re=1,shadow=0);scarf(c,len_,'3E86D8',t)
+        if t<G:news(c,len_,.50,.17,.25)
+        else:d=t-G;c.save();c.translate(X-60*d-.05*Hl,Yl-.50*Hl+900*d*d);c.rotate(-60*d);rr(c,-.16*Hl,-.12*Hl,.32*Hl,.22*Hl,5,'FBF6EA',5,0);[c.drawLine(-.13*Hl,(-.07+.04*q)*Hl,.13*Hl,(-.07+.04*q)*Hl,Pt('9A92B4',1,5)) for q in range(4)];c.restore()
+        px,py=[*len_.P(hl)]
     else:
-        u=min(1,(t-T)/.55);x=X+u*900;y=Y+.5*s-330*math.sin(u*math.pi);c.save();c.rotate(85*min(1,u*1.3),x,y-.5*1.72*s);len_.draw(c,x,y,1.72*s*.96,turn=.2,lid=1.,eye=1.15,brow=1.2,mouth=(1.,1.1,-.5),lh=(-.32,.80),rh=(.32,.80),lk='open',rk='open',la=130,ra=50,le=1,re=-1,shadow=0);c.restore()
-    X1,Y1,s1=at('B',-5.75 if t>=T else -5.95+.6*max(0,.25-t)/.25,1.55);ink.draw(c,X1,Y1,1.36*s1,turn=-.5,lid=.9,ang=12,mouth='flat',brow=.2,lh=(-.32,.62) if t>.25 else (-.16,.40),lk='fist',le=1,ltop=1,lean=(0 if t<.55 else 9 if t<T else -4)) if t<T+.1 else ink.draw(c,X1,Y1,1.36*s1,turn=0,lid=.9,mouth=(.8,1.,.9),rh=(.24,.98),lh=(-.24,.98),rk='fist',lk='fist',le=1,re=-1,rtop=1,ltop=1);scarf(c,ink,'F6C445',t)
+        u=min(1,(t-T)/(T2-T));e=u*u*(3-2*u);hx,hy=(lambda a:(-.36*math.cos(a),.66+.44*math.sin(a)))(e*math.pi) if e<1 else (.36,.66);hy=hy-.44*max(0,e-.55)/.45;px,py=X1+hx*Hi,Y1-hy*Hi
+    hix,hiy=(px-X1)/Hi,(Y1-py)/Hi;rch=t>G-.02
+    def inky():
+        ink.draw(c,X1,Y1,Hi,turn=-.5 if t<T else K([(0,-.5),(.12,.5)],t-T),lid=.9,ang=12,mouth='flat' if t<T else (.8,1.,.9),brow=.2,lh=(hix,hiy) if rch else K([(0,(-.14,.42)),(.10,(-.26,.60))],t),lk='fist' if rch else 'open',la=170 if not rch else None,le=1 if hix<.1 else -1,ltop=1,rh=(hix+.03,hiy-.02) if t>P0 else (.14,.42),rk='fist',re=-1,rtop=1,lean=K([(0,-4),(P0,13,.12),(T,-4,.10),(T2,16,.10)],t),lft=(-.13,0) if t>P0 else (-.07,0),rft=(.13,0) if t>P0 else (.07,0));scarf(c,ink,'F6C445',t)
+    if t>=T:
+        rot_=92+192*e;c.save();c.rotate(rot_,px,py);d=t-T2;len_.draw(c,px-.05*Hl,py+.90*Hl,Hl,turn=.2,lid=1. if d<.25 else .9,eye=1.15,brow=1.2,mouth=(1.,1.1,-.5) if d<.10 else 'wob',lh=(-.05,.93) if d<0 else (-.30,.52),rh=(.05,.90),lk='open' if d>0 else 'fist',rk='fist',ltop=1,rtop=1,le=1,re=-1,shadow=0,lft=(-.13-.05*math.sin(t*30)*(d<0),.03),rft=(.13,.03-.05*math.sin(t*30)*(d<0)),walk=1);c.restore();inky()
+        if d>0:[c.drawCircle(px+.10*Hl+a*(120+420*min(1,d*3))*1.0,Y1-16-math.sin(min(1,d*2.6)*math.pi)*(70+60*(k%3)),(40-7*(k%4))*(1-min(1,d/.6))+2,Pt('FFFFFF',.95)) for k,a in enumerate(np.linspace(-.3,1.5,11)) if d<.6]
+    else:inky()
 def t6(c,t):ink.draw(c,960,1740,1400,turn=.1,lid=1.,ang=6,mouth=cue('found',.06,t,.6,'smile'),brow=.7,rh=(.25,.78),rk='point',ra=70,re=-1,shadow=0);scarf(c,ink,'F6C445',t)
 def t7(c,t):len_.draw(c,860,1980,1720,turn=-.2,lid=1.,mouth=cue('wife',.06,t,-.5,'flat'),brow=1.,ang=-4,look=(-.5,.1),lh=(-.25,.64),rh=(.22,.60),lk='open',rk='open',la=118,ra=62,le=1,re=-1,tilt=K([(0,0),(.1,-5),(1.0,4)],t),red=.10,shadow=0);scarf(c,len_,'3E86D8',t);sb=[*len_.P(len_.h(0,.86))];p=skia.Path();p.moveTo(sb[0]-170,sb[1]+20);p.cubicTo(sb[0]-170,sb[1]-130,sb[0]+170,sb[1]-130,sb[0]+170,sb[1]+20);p.quadTo(sb[0]+90,sb[1]-20,sb[0]+40,sb[1]+24);p.quadTo(sb[0]-30,sb[1]-16,sb[0]-80,sb[1]+26);p.close();c.drawPath(p,Pt('FFFFFF'));c.drawPath(p,Pt(LN,1,10))
 def t8(c,t):ink.draw(c,960,1740,1400,turn=.2,lid=.9,mouth=cue('sorry',.16,t,-.3,'flat'),look=(.5,-.5),brow=.9,tilt=K([(0,0),(.16,6)],t),lh=(-.05,.58),rh=(.05,.58),lk='fist',rk='fist',red=.14,shadow=0);scarf(c,ink,'F6C445',t)
@@ -66,14 +77,19 @@ def t12c(c,t):X,Y,s=at('B',-4.9,3.0,1.57);cup(c,X,Y,.15*s*(1+.25*math.exp(-t*12)
 def t12d(c,t):   # still warm
     ink.draw(c,1060,1740,1380,turn=-.15,lid=.75,mouth='flat',look=(-.5,.6),brow=.4,lh=(-.14,.54),rh=(.03,.54),lk='fist',rk='fist',le=-1,re=1,ltop=1,rtop=1,shadow=0);scarf(c,ink,'F6C445',t);q=[*ink.P((-.055,.54))];cup(c,q[0],q[1]+50,170,t);ink.hand((-.145,.53),(.6,.8),'fist',1);ink.hand((.035,.53),(-.6,.8),'fist',-1);oma.draw(c,330,1620,1180,turn=.5,lid=1.,mouth='dot',brow=.9,look=(.8,.4),shadow=0);scarf(c,oma,'E2463E',t)
 def t13(c,t):oma.draw(c,960,1740,1400,turn=.3,lid=.5,ang=14,mouth=cue('toy',.08,t,-.4,'flat'),look=(K([(0,-.7),(.7,.8)],t,.2),-.1),brow=0,tilt=K([(0,0),(.1,-4)],t),shadow=0);scarf(c,oma,'E2463E',t)
-def t14(c,t):   # everywhere
-    hands(c,'G',5.5,30);bell_(c,'G');X,Y,s=at('G',-.45,-.9);ink.draw(c,X,Y,1.36*s,turn=.1,lid=.5,mouth='flat',tilt=7,brow=.5,bob=-.01);scarf(c,ink,'F6C445',t);X,Y,s=at('G',.50,-.9);oma.draw(c,X,Y,1.34*s,turn=-.1,lid=.4,mouth='flat',tilt=-7,brow=.5,bob=-.01);scarf(c,oma,'E2463E',t);flakes(c,t)
-def t15(c,t):ink.draw(c,960,1740,1400,turn=K([(0,0),(.5,.35)],t),lid=K([(0,.5),(.5,1.)],t),mouth='flat',look=(K([(0,0),(.5,.9),(1.0,-.9)],t,.1),0),brow=K([(0,.1),(.5,.8)],t),tilt=K([(0,0),(.5,7)],t),rh=K([(0,(.16,.40)),(.5,(.24,.80))],t,.2),rk='flat' if t>.5 else 'relax',ra=70 if t>.5 else None,re=-1,shadow=0);scarf(c,ink,'F6C445',t)
-def t16(c,t):   # not a sound
-    hands(c,'W',5.52,31);bell_(c,'W')
-    for P,x,h,col in((ink,-.5,1.36,0),(oma,.45,1.34,0)):X,Y,s=at('W',x,-3.2);P.draw(c,X,Y,h*s,back=1,turn=0)
+def t14(c,t):   # everywhere.  they are sitting where Uncle Len was
+    for P,x,h,tn,tl,col in((ink,-7.35,1.36,.15,9,'F6C445'),(oma,-6.75,1.34,-.15,-9,'E2463E')):X,Y,s=at('B',x,2.45,.40);P.draw(c,X,Y+.01*s,h*s,sit=0.,turn=tn,lid=K([(0,.5),(1.3,.30)],t,.3),mouth='flat',tilt=tl,brow=.5,bob=-.006+.005*math.sin(t*2.4+x),lh=(-.13,.34),rh=(.13,.34),shadow=0,look=(0,.5));scarf(c,P,col,t)
     flakes(c,t)
+def t15(c,t):ink.draw(c,960,1740,1400,turn=K([(0,0),(.5,.35)],t),lid=K([(0,.5),(.5,1.)],t),mouth='flat',look=(K([(0,0),(.5,.9),(1.0,-.9)],t,.1),0),brow=K([(0,.1),(.5,.8)],t),tilt=K([(0,0),(.5,7)],t),rh=K([(0,(.16,.40)),(.5,(.24,.80))],t,.2),rk='flat' if t>.5 else 'relax',ra=70 if t>.5 else None,re=-1,shadow=0);scarf(c,ink,'F6C445',t)
+def t16(c,t):   # round the corner, one head above the other
+    x0=1120;a=K([(0,0),(.12,1,.20)],t);b=K([(0,0),(.34,1,.20)],t);c.save();c.clipRect(skia.Rect.MakeLTRB(-200,-200,x0+20,1300))
+    for P,y,k,hh,col in((oma,1290,b,1180,'E2463E'),(ink,1740,a,1240,'F6C445')):P.draw(c,x0+330-(430 if P is oma else 470)*k,y,hh,turn=-.55,lid=K([(0,.8),(.62,1.)],t),eye=K([(0,1.),(.62,1.12)],t),mouth='flat' if t<.62 else 'dot',look=(-.9,.1),brow=K([(0,.2),(.62,1.1)],t),tilt=-9*k,shadow=0);scarf(c,P,col,t)
+    c.restore();c.drawRect(skia.Rect.MakeLTRB(x0,-200,2300,1300),Pt('D9C7AC'));r=np.random.default_rng(3);[c.drawCircle(r.uniform(x0+40,2000),r.uniform(0,1080),r.uniform(3,9),Pt('C2AE92',.8)) for _ in range(60)]
+    for j in range(6):w_=210 if j%2 else 320;rr(c,x0-26,-60+200*j,w_,186,18,'EBDDC6',11);c.drawLine(x0+6,-30+200*j,x0+6,90+200*j,Pt('FFFFFF',.7,12))
+    for P,k,y in((oma,b,470),(ink,a,835)):   # fingers on the stone
+        if k>.6:P.c=c;P.sd=0;P.k=1240;P.lw=10;P.org=V(x0+8,y);P.hand((0,0),(1,.1),'flat',1,1.)
+    flakes(c,t,26)
 rz=lambda x,y,z0,z1:((z0,x,y),(z1,x,y),0,0)
-SHAKE.update(t5=lambda t:((10*math.exp(-(t-1.5)*8)*math.sin(t*80),0) if t>1.5 else (0,0)))
-SH=[(t1,R25(q_['sunday']+.16),'W',(1.,960,540),(1.24,960,520),0,0),(t2,R25(q_['man']+.14),*Z('G',1.3,1.36,960,520,10)),(t3,R25(q_['arrest']+.12),'F',(1.05,960,560),(1.14,960,570),0,0),(t3b,.92,*Z('F',1.5,1.54,960,520,7)),(t4,R25(q_['tickle']+.20),'Q',(1.15,860,480),(1.24,860,450),0,0),(t4b,.84,*Z('Q',1.6,1.64,900,300,8)),(t5,R25(q_['len']+.24),'B',(1.10,900,560),(1.16,940,570),0,0),(t6,.82,*Z('B',1.6,1.66,1000,460,9)),(t7,R25(q_['wife']+.16),*Z('B',1.6,1.66,600,460,9)),(t8,.96,*Z('B',1.6,1.64,1100,460,9)),(t9,R25(q_['post']+.10),'B',(1.35,1260,600),(1.46,1260,600),0,0),(t10,R25(q_['who']+.28),*Z('B',1.5,1.56,1300,480,9)),(t11,R25(q_['twenty']+.20),'B',(1.40,1260,600),(1.44,1260,600),0,0),(t12a,.74,'Q',*rz(*[round(v) for v in at('Q',9.6,2.2,.95)[:2]],2.5,2.7)),(t12b,.74,'Q',*rz(*[round(v) for v in at('Q',7.25,2.95,1.45)[:2]],2.4,2.6)),(t12c,.70,'B',*rz(*[round(v) for v in at('B',-4.9,3.0,1.75)[:2]],2.4,2.6)),(t12d,1.0,*Z('Q',1.5,1.56,800,420,9)),(t13,R25(q_['toy']+.24),*Z('B',1.6,1.70,900,460,9)),(t14,R25(q_['half']+.14),'G_E',(1.10,960,620),(1.20,960,640),0,0),(t15,R25(q_['notice']+.16),*Z('G_E',1.6,1.68,700,520,9)),(t16,R25(q_['quiet']+.55),'W_E',(1.30,960,520),(1.0,960,540),0,0)]
+SHAKE.update(t5=lambda t:((12*math.exp(-(t-1.30)*7)*math.sin(t*80),10*math.exp(-(t-1.30)*7)*math.sin(t*71)) if t>1.30 else (0,0)))
+SH=[(t1,R25(q_['sunday']+.16),'W',(1.,960,540),(1.24,960,520),0,0),(t2,R25(q_['man']+.14),*Z('G',1.3,1.36,960,520,10)),(t3,R25(q_['arrest']+.12),'F',(1.05,960,560),(1.14,960,570),0,0),(t3b,.92,*Z('F',1.5,1.54,960,520,7)),(t4,R25(q_['tickle']+.20),'Q',(1.15,860,480),(1.24,860,450),0,0),(t4b,.84,*Z('Q',1.6,1.64,900,300,8)),(t5,R25(q_['len']+.24),'B',(1.10,900,560),(1.16,940,570),0,0),(t6,.82,*Z('B',1.6,1.66,1000,460,9)),(t7,R25(q_['wife']+.16),*Z('B',1.6,1.66,600,460,9)),(t8,.96,*Z('B',1.6,1.64,1100,460,9)),(t9,R25(q_['post']+.10),'B',(1.35,1260,600),(1.46,1260,600),0,0),(t10,R25(q_['who']+.28),*Z('B',1.5,1.56,1300,480,9)),(t11,R25(q_['twenty']+.20),'B',(1.40,1260,600),(1.44,1260,600),0,0),(t12a,.74,'Q',*rz(*[round(v) for v in at('Q',9.6,2.2,.95)[:2]],2.5,2.7)),(t12b,.74,'Q',*rz(*[round(v) for v in at('Q',7.25,2.95,1.45)[:2]],2.4,2.6)),(t12c,.70,'B',*rz(*[round(v) for v in at('B',-4.9,3.0,1.75)[:2]],2.4,2.6)),(t12d,1.0,*Z('Q',1.5,1.56,800,420,9)),(t13,R25(q_['toy']+.24),*Z('B',1.6,1.70,900,460,9)),(t14,R25(q_['half']+.14),'B_E',(1.30,820,640),(1.42,820,650),0,0),(t15,R25(q_['notice']+.16),*Z('B_E',1.6,1.68,700,460,9)),(t16,R25(q_['quiet']+.75),*Z('G_E',1.4,1.44,700,520,9))]
 if __name__=='__main__':stage_main('c7')

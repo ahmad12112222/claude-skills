@@ -56,7 +56,8 @@ class Pup:
             c.save();c.translate(q.x(),q.y());c.rotate(-7);c.drawOval(skia.Rect(-.04*H,-.030*H,.46*H,.022*H),skia.Paint(Color=C('1A1040',.26),MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle,.016*H)));c.restore()
         sd=p.get('side',0);s.sd=sd
         if sd:p=dict(p);far='l' if sd>0 else 'r';near='r' if sd>0 else 'l';p.setdefault(far+'back',1);S={q:tr((sd*(-.010 if q==near else .012),a['sh']-a['arm']*.42)) for q in'lr'}
-        else:S={'l':tr((-a['sw']*.86,a['sh']-a['arm']*.42)),'r':tr((a['sw']*.86,a['sh']-a['arm']*.42))};s.S=S
+        else:S={'l':tr((-a['sw']*.86,a['sh']-a['arm']*.42)),'r':tr((a['sw']*.86,a['sh']-a['arm']*.42))}
+        s.S=S
         al=a['u']+a['l']
         def arm(q):
             sg=-1 if q=='l' else 1;h=p.get(q+'h');h=V(*(h if h is not None else (S[q][0]+sg*al*.16,S[q][1]-al*.95)));e,h=s.ik(S[q],h,a['u'],a['l'],p.get(q+'e',sg));s.sleeve(q,S[q],e,h,p.get(q+'k','relax'),p.get(q+'f',1 if q=='l' else -1),p.get(q+'a'))

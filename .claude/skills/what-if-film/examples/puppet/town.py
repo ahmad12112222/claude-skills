@@ -17,7 +17,27 @@ def peak(dz,sd,m,MX=17,Hh=44,amp=1.):
     obj(V_,[(0,1+i,1+(i+1)%na) for i in range(na)]+[(1+(j-1)*na+i,1+j*na+i,1+j*na+(i+1)%na,1+(j-1)*na+(i+1)%na) for j in range(1,nr-1) for i in range(na)],m,smooth=1)
 peak(0,3,mat('E0E9F8',.7,.04,.5,1.2));peak(-.75,9,mat('66749A',.9,.15,.6,1.5),amp=1.5)
 # and the part everybody is worried about: a great shelf of snow leaning out over the town
-for i in range(17):a=i/16;rb((8+17*a,50-3.2*math.sin(a*math.pi),25.5+3.6*math.sin(a*math.pi)+.5*math.sin(i*2.1)),(1.5,2.4,1.25+.3*math.sin(i*1.7)),1.1,sn,Rz(8*math.sin(i))@Rx(-14),.30)
+from scipy.interpolate import splprep,splev
+def cornice(pts,size,seed,n=260):   # what the wind really builds: a wave of packed snow on the slope, curling out over nothing
+    bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get()
+    def surf(x,y):h=S.ray_cast(dg,Vector((x,y,90)),Vector((0,0,-1)));return h[1].z if h[0] else 0.
+    
+    def find(x,z):
+        for y in np.arange(38,79.5,.25):
+            if surf(x,y)>=z:return y
+        return 79.5
+    zs_=[z for _,z in pts];pts=[(x,find(x,z)) for x,z in pts];q=np.random.default_rng(seed);ph_=q.uniform(0,6.28,12);nf=lambda a,k0=1.:sum(math.sin(a*w*k0+ph_[m])*g for m,(w,g) in enumerate(((7,.34),(13,.24),(23,.15),(41,.09),(73,.05))));V_=[];px,py=[np.interp(np.linspace(0,1,n),np.linspace(0,1,len(pts)),np.convolve(np.pad([p[m] for p in pts],1,mode='edge'),[0,1,0],'valid')) for m in(0,1)];g=np.hanning(81);g/=g.sum();px,py=[np.convolve(np.pad(v,40,mode='reflect',reflect_type='odd'),g,'valid') for v in(px,py)];LIP=[]
+    from scipy.ndimage import gaussian_filter1d as gf,maximum_filter1d as mf
+    KK=[size*(.05+.95*(lambda q:q*q*(3-2*q))(min(1,a/.20,(1-a)/.20)))*(1+.26*nf(a)) for a in np.linspace(0,1,n)];OF=(3.2,2.,.9,0.,-.15);SF=np.array([[surf(px[i],py[i]+o*KK[i]) for o in OF] for i in range(n)]);ax_=np.linspace(0,1,n);zc=np.polyval(np.polyfit(ax_,np.interp(ax_,np.linspace(0,1,len(zs_)),zs_),4),ax_);py=np.polyval(np.polyfit(ax_,py,3),ax_);py=py-np.percentile(py-np.array([find(px[i],zc[i]) for i in range(0,n,4)]).repeat(4)[:n],72);g_=float(np.median((SF[:,0]-SF[:,3])/(3.2*np.array(KK))));SF=np.array([[zc[i]+o*KK[i]*min(g_,1.05) for o in OF] for i in range(n)])
+    for i in range(n):
+        a=i/(n-1);tp=min(1,a/.20,(1-a)/.20);tp=tp*tp*(3-2*tp);k=size*(.05+.95*tp)*(1+.26*nf(a));ov=1+.34*nf(a+3.1,1.3);x,y=px[i],py[i];z0=SF[i][3]
+        prof=np.array([(y+3.2*k,SF[i][0]-.15),(y+2.*k,SF[i][1]+.30*k),(y+.9*k,SF[i][2]+.66*k),(y-.1*k,z0+.92*k),(y-.95*k*ov,z0+.70*k),(y-1.55*k*ov,z0+.22*k),(y-1.66*k*ov,z0-.16*k),(y-1.42*k*ov,z0-.40*k),(y-1.0*k*ov,z0-.38*k),(y-.62*k,z0-.52*k),(y-.15*k,SF[i][4]-.75*k),(y+.5*k,SF[i][4]-1.1*k)]);tck,_=splprep((prof+np.random.default_rng(3).normal(0,1e-4,prof.shape)).T,s=0);P=np.array(splev(np.linspace(0,1,40),tck)).T;LIP.append((x,P[22][0],P[22][1],k*tp))
+        for m,(yy,zz) in enumerate(P):V_.append((x+.06*math.sin(m*.5+a*31)*k,yy,zz+(.05*math.sin(m*1.15+nf(a+.4)*5)+.022*math.sin(a*190+m*.35))*tp*k))
+    m_=40;obj(V_,[(i*m_+j,(i+1)*m_+j,(i+1)*m_+j+1,i*m_+j+1) for i in range(n-1) for j in range(m_-1)],sn2,smooth=1);return LIP
+sn2=mat('EDF2FC',.62,.035,.55,2.2,spec=.35);ic=mat('CFE2FA',.12,.02,.2,8,spec=.9);ck=np.random.default_rng(17)
+LP=cornice(((1.,31.5),(5,35.),(9.5,37.6),(14,39.),(18.5,39.2),(23,37.8),(28,35.),(33.,31.)),3.5,5)
+for i in range(70):   # ice under the lip
+    x,y,z,k=LP[int(ck.integers(len(LP)))];L=ck.uniform(.12,.42)*k;lathe((x,y+.12*k,z-L+.05*k),[(.002,0),(.045*k,L*.55),(.075*k,L)],ic,8) if k>.5 else 0
 def fir(x,y,s,seed=0):
     tube([(x,y,0),(x,y,.5*s)],.10*s,mat('6E4A30',.9))
     for k in range(5):z=.35*s+.52*s*k;q=(.95-.17*k)*s;lathe((x,y,z),[(q,0),(q*.55,.34*s),(.06,.86*s)],mat(('2F6B52','3A7A5C')[k%2],.9,.12,.5,14),14);lathe((x,y,z+.07*s),[(q*.98,0),(q*.70,.20*s),(q*.40,.42*s),(.04,.82*s)],sn,14,Rz(13*k))

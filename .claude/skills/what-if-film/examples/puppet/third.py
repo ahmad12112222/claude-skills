@@ -12,12 +12,15 @@ def sck(c,x,y,s,r,col=None):
 def basket(c,x,y,s,n=5):
     r=np.random.default_rng(4);[sck(c,x+s*r.uniform(-.42,.42),y-s*r.uniform(.56,.86),s/260,r.uniform(-60,60),SC[i%5]) for i in range(n)]
     p=skia.Path();p.moveTo(x-.60*s,y-.55*s);p.lineTo(x+.60*s,y-.55*s);p.lineTo(x+.47*s,y);p.quadTo(x,y+.06*s,x-.47*s,y);p.close();c.drawPath(p,Pt('E0A858'));c.save();c.clipPath(p,doAntiAlias=True);[c.drawLine(x-.7*s,y-.11*s*j,x+.7*s,y-.11*s*j,Pt('A8702E',1,.018*s)) for j in range(6)];[c.drawLine(x+(-.55+.11*j)*s,y-.6*s,x+(-.44+.088*j)*s,y,Pt('A8702E',.7,.014*s)) for j in range(11)];c.drawPath(p,Pt('7A3A2A',.45,.10*s,.05*s));c.restore();c.drawPath(p,Pt(LN,1,.022*s));c.drawRoundRect(skia.Rect.MakeXYWH(x-.64*s,y-.62*s,1.28*s,.11*s),.05*s,.05*s,Pt('EEC078'));c.drawRoundRect(skia.Rect.MakeXYWH(x-.64*s,y-.62*s,1.28*s,.11*s),.05*s,.05*s,Pt(LN,1,.020*s))
-def deck(c,x,y,s,fr=0):   # a deckchair
+def deck(c,x,y,s,fr=0):   # a deckchair: two crossed frames and a strip of cloth slung between them
+    bar=lambda a,b,w=.060:(c.drawLine(x+a[0]*s,y-a[1]*s,x+b[0]*s,y-b[1]*s,Pt(LN,1,(w+.026)*s)),c.drawLine(x+a[0]*s,y-a[1]*s,x+b[0]*s,y-b[1]*s,Pt('C98A4C',1,w*s)))
     if not fr:
-        for a,b in(((-.42,0),(.30,.98)),((-.10,0),(-.40,.52))):c.drawLine(x+a[0]*s,y-a[1]*s,x+b[0]*s,y-b[1]*s,Pt(LN,1,.075*s));c.drawLine(x+a[0]*s,y-a[1]*s,x+b[0]*s,y-b[1]*s,Pt('C98A4C',1,.050*s))
-        p=skia.Path();p.moveTo(x+.30*s,y-.98*s);p.quadTo(x+.02*s,y-.10*s,x-.42*s,y-.50*s);c.drawPath(p,Pt(LN,1,.150*s));c.drawPath(p,Pt('E2463E',1,.120*s));c.drawPath(p,Pt('F6F0E4',1,.045*s))
-def reclin(c,X,Y,over=None,**k):   # flat out in the deckchair, feet to the left
-    c.save();c.rotate(50,X-380,Y-300);dad.draw(c,X-380,Y-300,900,turn=0,shadow=0,**k);over and over();c.restore()
+        c.drawOval(skia.Rect.MakeXYWH(x-.62*s,y-.05*s,1.25*s,.13*s),Pt('0A3020',.45,0,.02*s));bar((.46,0),(-.34,.46));bar((-.30,0),(.48,1.02));bar((.20,0),(.36,.84),.045)
+        p=skia.Path();p.moveTo(x+.47*s,y-1.00*s);p.cubicTo(x+.30*s,y-.62*s,x+.14*s,y-.20*s,x-.06*s,y-.24*s);p.quadTo(x-.20*s,y-.27*s,x-.33*s,y-.45*s);[c.drawPath(p,Pt(k,1,w*s)) for w,k in((.150,LN),(.122,'E2463E'),(.046,'F6F0E4'))]
+def reclin(c,X,Y,over=None,tx=0.,**k):   # lying back in it, feet on the grass
+    A_=34;H1=900;tb=dad.a['tb'];hx,hy=X-.02*760,Y-.335*760;r_=math.radians(A_);oy=(tb+.02)*H1
+    W2B=lambda wx_,wy_:((lambda u,v:((u*math.cos(r_)+v*math.sin(r_))/H1,tb+.02-(-u*math.sin(r_)+v*math.cos(r_))/H1))(wx_-hx,wy_-hy))
+    f1,f2=W2B(X-.60*760,Y-8),W2B(X-.47*760,Y+6);kw=dict(side=-1,turn=-.42,walk=1,lft=f1,rft=f2,lfr=A_,rfr=A_,rback=0,shadow=0);kw.update(k);c.save();c.rotate(A_,hx,hy);dad.draw(c,hx,hy+oy,H1,**kw);over and over();c.restore()
 def pigeon(c,x,y,s,t,blink=0,look=0,hat=0):
     P=lambda a,b:(x+a*s,y-b*s);E=lambda a,b,w,h,col,ln=.022:(c.drawOval(skia.Rect.MakeXYWH(x+(a-w)*s,y-(b+h)*s,2*w*s,2*h*s),Pt(col)),c.drawOval(skia.Rect.MakeXYWH(x+(a-w)*s,y-(b+h)*s,2*w*s,2*h*s),Pt(LN,1,ln*s)))
     [c.drawLine(*P(q,.16),*P(q,0),Pt('F08A5A',1,.035*s)) for q in(-.06,.08)];p=skia.Path();p.moveTo(*P(-.34,.38));p.lineTo(*P(-.68,.30));p.lineTo(*P(-.62,.18));p.lineTo(*P(-.26,.22));p.close();c.drawPath(p,Pt('6A72A0'));c.drawPath(p,Pt(LN,1,.022*s));E(0,.36,.38,.24,'9AA4CC');E(-.10,.38,.22,.13,'7A84B4');by=.02*math.sin(t*9);hx,hy=.28,.70+by;p=skia.Path();p.moveTo(*P(.10,.50));p.lineTo(*P(.16,.72+by));p.lineTo(*P(.40,.72+by));p.lineTo(*P(.38,.42));p.close();c.drawPath(p,Pt('5AB49A'));c.drawPath(p,Pt(LN,1,.020*s));E(hx,hy,.17,.16,'8E98C4');p=skia.Path();p.moveTo(*P(hx+.15,hy+.02));p.lineTo(*P(hx+.30,hy-.04));p.lineTo(*P(hx+.14,hy-.08));p.close();c.drawPath(p,Pt('F6C445'));c.drawPath(p,Pt(LN,1,.018*s))
@@ -36,7 +39,7 @@ def a1(c,t):   # a mountain of washing with legs
 def a2(c,t):
     X,Y,s=at('N',wx,3.82,wz-.12);u=min(1,t/.3);[star(c,X+math.cos(a+t)*330,Y+math.sin(a+t)*130,(14+30*abs(math.sin(t*5+a*3)))) for a in np.arange(7)*.9]
 def a3(c,t):   # downstairs, and staying there
-    X,Y=960,1010;deck(c,X,Y,760);reclin(c,X,Y,lid=.45,mouth='smile',lh=(-.16,.86),rh=(.16,.86),lk='flat',rk='flat',le=-1,re=1,lback=1,rback=1);basket(c,X+520,Y+20,300)
+    X,Y=960,1010;deck(c,X,Y,760);reclin(c,X,Y,lid=.45,mouth='smile',look=(-.5,-.2),lh=(.20,.92),rh=(.13,.86),lk='relax',rk='relax',le=-1,re=-1,lback=1,rback=1,bob=.003*math.sin(t*2.4));basket(c,X+520,Y+20,300)
 def a4(c,t):dad.draw(c,900,1960,1700,turn=.3,lid=K([(0,.6),(1.1,.75)],t),mouth=cue('back',.06,t,.1,'flat'),look=(.6,0),brow=K([(0,0),(1.1,.6)],t),tilt=K([(0,0),(.1,5),(1.1,-4)],t),rh=K([(0,(.18,.44)),(1.0,(.245,.66))],t,.2),rk='fist',re=-1,lh=(-.10,.50),lk='fist',shadow=0);h_=K([(0,(.18,.44)),(1.0,(.245,.66))],t,.2);q=[*dad.P(h_)];sck(c,q[0]+8,q[1]+110,1.5,6+4*math.sin(t*7),'F0668E') if t>.9 else 0;dad.hand(h_,(0,1),'fist',-1) if t>.9 else 0
 def a5(c,t):ink.draw(c,960,1760,1400,turn=-.3,lid=1.,mouth=cue('thru',.06,t,-.2,'flat'),look=(-.4,.9),brow=.8,ang=-6,tilt=K([(0,0),(.1,-6)],t),rh=(.15,.40),rk='fist',re=-1,shadow=0)
 def a6(c,t):dad.draw(c,960,1980,1700,turn=.25,lid=.65,mouth=cue('open',.06,t,.3,'smile'),look=(.5,.4),brow=.5,tilt=K([(0,0),(.1,7)],t),lh=(-.25,.62),rh=(.25,.62),lk='open',rk='open',la=118,ra=62,le=1,re=-1,shadow=0)
@@ -57,7 +60,7 @@ def a9(c,t):   # Mum comes home
 def a10(c,t):
     mumO.draw(c,900,1980,1720,turn=.1,lid=K([(0,.02),(.12,.42)],t,.1),ang=18,brow=-.4,mouth=cue('martin',.30,t,-.5,'flat'),look=(.6,.1),shadow=0,sway=.05*math.sin(t*3));f=[*mumO.P(mumO.h(-.10,1.02))];sck(c,f[0],f[1]+60,1.7,-62)
 def a11(c,t):   # nobody here but a newspaper
-    X,Y=960,1010;deck(c,X,Y,760);u=K([(0,340),(.16,0)],t,.14);reclin(c,X,Y,lambda:(paper(c,X-380,Y-300-.60*900+u,290,210),dad.hand((-.15,.60-u/900),(.3,1),'fist',1),dad.hand((.15,.60-u/900),(-.3,1),'fist',-1)),lid=1.,mouth='dot',brow=1.,sweat=((.72,.5),),lh=(-.15,.60-u/900),rh=(.15,.60-u/900),lk='fist',rk='fist',look=(-.4,.3));basket(c,X+520,Y+20,300)
+    X,Y=960,1010;deck(c,X,Y,760);u=K([(0,.34),(.16,0)],t,.14);reclin(c,X,Y,lambda:news(c,dad,.60-u,.155,.24),side=0,turn=-.2,lid=1.,mouth='dot',brow=1.,sweat=((.72,.5),),look=(-.4,.3),lback=0,**NEWS(.60-u,.155));basket(c,X+520,Y+20,300)
 def a12(c,t):   # from the end of the garden
     T=.62;k=t%.86;w=K([(0,-1),(.30,-1.3),(.42,1.)],k,.10);hh=(.27+.03*w,.44+.26*(w>0)+.04*abs(w));ink.draw(c,620,1230,900,turn=.75,back=0,side=0,lid=.7,ang=8,mouth='flat',look=(.9,.7),rh=hh,rk='fist',re=-1,rtop=1,lh=(-.18,.34),lean=7*w,bob=-.02*abs(w),shadow=1);tx,ty,_=at('B',wx,Yb,wz-.1);p=[*ink.P(hh)]
     if k<.40:sck(c,p[0]+6,p[1]-30,.8,20*math.sin(t*20),SC[int(t/.86)%5])
@@ -65,11 +68,15 @@ def a12(c,t):   # from the end of the garden
         d=t-(.42+.86*j)
         if 0<d<.55:u=d/.55;x,y=fly((900,560),(tx,ty),u,170);sck(c,x,y,.8*(1-.72*u),d*1100,SC[j%5]);[c.drawCircle(x-26*q*(1-u),y+16*q*(1-u),9*(1-u)+2,Pt('FFFFFF',.5)) for q in(1,2,3)]
 def dr_(c,cm,j,sx=0):X,Y,s=at(cm,wx+sx,3.84,wz-.10);return X,Y,s
+def indrawer(c,x,d,col,sz=1.05,r0=150):   # over the front, down behind it, and gone.  d: seconds since it got there
+    u=d/.17;y=505+230*u*u
+    if u<1.15:c.save();c.clipRect(skia.Rect.MakeXYWH(-400,-400,2700,997));sck(c,x,y,sz*(1-.18*min(1,u)),r0+60*u,col);c.restore()
+    if .10<d<.55:v=(d-.10)/.45;[c.drawCircle(x+q*(26+70*v),592-34*v,13*(1-v)+2,Pt('FFFFFF',.8*(1-v),0,3)) for q in(-1.3,-.5,.5,1.3)]
 def a12b(c,t):   # in, in, in
     for j,(dx,col) in enumerate(((-.16,'F6F3FA'),(.12,'F0668E'),(-.02,'4AC0D8'),(.20,'F6C445'),(-.22,'7AD07A'))):
-        d=t-.10-.24*j;X,Y,s=dr_(c,'N',j,dx)
-        if 0<=d<.20:u=d/.20;sck(c,X+(1-u)*300*(-1)**j,Y-460*(1-u)-30,1.1,u*400,col)
-        elif d>=.20:c.save();c.clipRect(skia.Rect.MakeXYWH(0,0,1920,Y+40));sck(c,X,Y+14*math.exp(-(d-.2)*9)*math.sin((d-.2)*40),1.1,(-1)**j*(150+12*j),col);c.restore()
+        d=t-.06-.24*j;X=960+dx*420
+        if 0<=d<.20:u=d/.20;sck(c,X+(1-u)*300*(-1)**j,505-430*(1-u),1.05+.5*(1-u),150-400*(1-u),col)
+        elif d>=.20:indrawer(c,X,d-.20,col)
 def inroom(c,f):   # only what the window lets you see
     a=at('N',wx-.56,Yb,wz+.56);b=at('N',wx+.56,Yb,wz-.56);c.save();c.clipRect(skia.Rect.MakeLTRB(a[0],a[1],b[0],b[1]));f();c.restore()
 def a13(c,t):   # he comes up the stairs for this
@@ -82,9 +89,9 @@ def a15(c,t):   # first sock: the knob
     if t<T:u=t/T;x,y=fly((200,1300),(X,Y),u,520);sck(c,x,y,1.15,t*1000)
     else:d=t-T;[c.drawLine(X+math.cos(a)*50,Y-math.sin(a)*50,X+math.cos(a)*(50+110*min(1,d/.08)),Y-math.sin(a)*(50+110*min(1,d/.08)),Pt('FFFFFF',max(0,1-d/.35),16)) for a in np.linspace(0,2*math.pi,9)];sck(c,X+60*d,Y+900*d*d,1.15,d*300);word(c,'PING!',X+260,Y-170,120,'F6C445',d,8,.7)
 def a15b(c,t):   # second sock: the drawer
-    a12b(c,t+.02 if t<.18 else .30) if 0 else 0;X,Y,s=dr_(c,'N',0,0);T=.55
-    if t<T:u=t/T;x,y=fly((1750,1300),(X,Y),u,620);sck(c,x,y,1.15,-t*900,'F0668E')
-    else:d=t-T;c.save();c.clipRect(skia.Rect.MakeXYWH(0,0,1920,Y+40));sck(c,X,Y+16*math.exp(-d*8)*math.sin(d*36),1.15,160,'F0668E');c.restore();[star(c,X+math.cos(a+t)*210,Y-60+math.sin(a+t)*110,(10+34*abs(math.sin(t*7+a*3)))*min(1,d*6)) for a in np.arange(6)*1.05]
+    T=.55
+    if t<T:u=t/T;x,y=fly((1750,1300),(960,505),u,620);sck(c,x,y,1.05+.9*(1-u),150-900*(1-u),'F0668E')
+    else:d=t-T;indrawer(c,960,d,'F0668E');[star(c,960+math.cos(a+t)*230,560+math.sin(a+t)*110,(10+34*abs(math.sin(t*7+a*3)))*min(1,max(0,d-.14)*6)) for a in np.arange(6)*1.05]
 def a16(c,t):dad.draw(c,960,1980,1720,turn=.1,lid=.7,mouth=cue('hm',.10,t,.2,'smirk'),brow=K([(0,0),(.1,.7)],t),look=(.2,.6),tilt=K([(0,0),(.1,-6)],t),lh=(-.06,.55),rh=(.09,.55),lk='fist',rk='fist',shadow=0)
 # ---------------------------------------------------------------- hide and seek
 def brolly(c,x,y,s,col='E2463E'):

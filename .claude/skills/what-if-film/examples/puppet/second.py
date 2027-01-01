@@ -34,8 +34,9 @@ def p2(c,t):   # his feet.  between, between, between
     for x,y,r,s,q in((180,980,-12,84,1),(560,1010,18,80,3),(1010,985,-8,84,5),(1420,1010,18,82,2),(1790,985,-20,84,0)):brick(c,x,y+20,s,BC[q],r)
 def rem(c,x,y,s,r):c.save();c.translate(x,y);c.rotate(r);rr(c,-.16*s,-.55*s,.32*s,1.0*s,.07*s,'2E2A5C',max(3,.03*s));c.drawCircle(0,-.42*s,.07*s,Pt('E2263C'));[c.drawCircle((-.08+.08*i)*s,(-.22+.12*j)*s,.028*s,Pt(('9A8CE0','F6C445')[(i+j)%2])) for i in range(3) for j in range(3)];c.restore()
 def p3(c,t):   # got it
-    x,y,H_=lying(c,t,'S',rem=0,snz=1.);up=t>.92;X,Y=1075,1190;px=K([(0,1330),(.30,X)],t,.24);hh=(-.25+K([(0,0),(.62,.03),(.92,0)],t),.31) if not up else (.16,.80);ink.draw(c,px,Y,740,turn=K([(0,-.5),(.92,.1)],t),lid=St([(0,1.),(1.06,'happy')],t),mouth=St([(0,'dot'),(.94,(.9,1.1,.9))],t),lh=hh if not up else (-.13,.30),rh=(.13,.30) if not up else (.27,.66),lk='grip' if not up else 'fist',rk='fist',le=-1,re=1 if not up else -1,lean=K([(0,-9),(.92,0)],t),bob=K([(0,0),(.92,.10,.16),(1.12,0)],t),sweat=((.5,.6),) if not up else ());bunny(c,ink,.12*math.sin(t*8))
-    q=[*ink.P(hh if not up else (.262,.665))];rem(c,q[0]-(30 if not up else 0),q[1]-(6 if not up else 40),150,-70 if not up else 8)
+    x,y,H_=lying(c,t,'S',rem=0 if t>.92 else 1,snz=1.);up=t>.92;X,Y=1075,1190;X,Y=LYH[0]+.245*740,LYH[1]+.31*740;px=K([(0,X+255),(.30,X)],t,.24);hh=(-.25+K([(0,0),(.62,.03),(.92,0)],t),.31) if not up else (.16,.80);ink.draw(c,px,Y,740,turn=K([(0,-.5),(.92,.1)],t),lid=St([(0,1.),(1.06,'happy')],t),mouth=St([(0,'dot'),(.94,(.9,1.1,.9))],t),lh=hh if not up else (-.13,.30),rh=(.13,.30) if not up else (.27,.66),lk='grip' if not up else 'fist',rk='fist',le=-1,re=1 if not up else -1,lean=K([(0,-9),(.92,0)],t),bob=K([(0,0),(.92,.10,.16),(1.12,0)],t),sweat=((.5,.6),) if not up else ());bunny(c,ink,.12*math.sin(t*8))
+    q=[*ink.P((.262,.665))]
+    if up:remH(ink,c,(.27,.66),(.1,1),170,-1,1.,'r')
     if up:[c.drawLine(q[0]+math.cos(a)*90,q[1]-40-math.sin(a)*90,q[0]+math.cos(a)*(90+60*min(1,(t-.92)/.15)),q[1]-40-math.sin(a)*(90+60*min(1,(t-.92)/.15)),Pt('F6C445',1,12)) for a in np.linspace(.2,2.9,7)]
 def thumb(c,t):   # one button
     d=K([(0,0),(.95,1.,.07),(1.10,.25)],t,.1);c.save();c.translate(960,600);c.rotate(-7);rr(c,-250,-470,500,1250,90,'2E2A5C',16);c.drawLine(-190,-400,-190,200,Pt('8E84D8',.8,16));q=8*d;c.drawCircle(0,-250+q,96,Pt('8A1024'));c.drawCircle(0,-262+q*2,90,Pt('E2263C' if d<.6 else 'FF6A78'));c.drawCircle(0,-262+q*2,90,Pt(LN,1,13));c.drawCircle(-28,-292+q*2,16,Pt('FFFFFF',.8));[(c.drawRoundRect(skia.Rect.MakeXYWH(-180+130*i,-90+130*j,100,84),24,24,Pt(('9A8CE0','F6C445','6AC8E0')[(i+j)%3])),c.drawRoundRect(skia.Rect.MakeXYWH(-180+130*i,-90+130*j,100,84),24,24,Pt(LN,1,10))) for i in range(3) for j in range(5)];c.restore()
@@ -55,12 +56,16 @@ def d1(c,t):   # something breathes in there
 def letters(c,t,x,y,n=12):
     r=np.random.default_rng(7)
     for i in range(n):a=r.uniform(.4,2.7);v=r.uniform(500,1000);X=x+math.cos(a)*v*t*.7;Y=y-math.sin(a)*v*t+900*t*t;c.save();c.translate(X,Y);c.rotate(r.uniform(0,360)+t*400*(r.random()-.5));rr(c,-34,-22,68,44,4,'FFFFFF',4,0);c.drawLine(-34,-22,0,6,Pt(LN,1,3));c.drawLine(34,-22,0,6,Pt(LN,1,3));c.restore()
+D2L=0.
 def d2(c,t):   # postmen
     X,Y,s=at('K',1.9,.6);H_=1.74*s;j=t-.30;Yb=at('K',.2,.4);dk(c,'K',.55,.35,'stand',t,lid=1.,ang=24,mouth=.45+.55*(math.sin(t*26)>0),bark=max(0,math.sin(t*26)),ear=.5,crouch=.3)
     if j<0:postie.draw(c,X+80,Y,H_,turn=-.3,lid='happy',mouth='smile',rh=(.13,.52),rk='flat',ra=20,lh=(-.02,.52),lk='flat')
     else:u=j/.9;c.save();x,y=X+80+620*u,Y-520*math.sin(min(1,u)*2.4)-40;c.rotate(260*u,x,y-H_*.5);postie.draw(c,x,y,H_,turn=.2,lid=1.,eye=1.2,brow=1.,mouth=(1.,1.1,-.5),lh=(-.34,.92),rh=(.34,.92),lk='open',rk='open',la=120,ra=60,le=1,re=-1,shadow=0,walk=1,lft=(-.16,.05),rft=(.16,.08));c.restore();letters(c,j,X+80,Y-H_*.55)
     if j>=0:word(c,'WOOF!',760,420,170,'F6C445',j,-8)
-def d3(c,t):   # one leaf
+def dukeK(c,t):dk(c,'K',.55,.35,'stand',t,lid=1.,ang=24,mouth=.45+.55*(math.sin(t*26)>0),bark=max(0,math.sin(t*26)),ear=.5,crouch=.3)
+def d3(c,t):   # one leaf.  the camera never leaves him
+    tt=t+SH[[q[0] for q in SH].index(d2)][1];dukeK(c,tt);X,Y,s=at('K',1.9,.6);letters(c,tt-.30,X+80,Y-1.74*s*.55) if tt<1.9 else 0;x0,y0,s0=at('K',1.32,.35,1.25);u=min(1,t/1.5);lx=x0+.16*s0*math.sin(t*4.2)+.25*s0*(1-u);ly=y0+.75*s0*u-.10*s0;c.save();c.translate(lx,ly);c.scale(.46,.46);c.rotate(40*math.sin(t*4.2+1));p=skia.Path();p.moveTo(-60,0);p.quadTo(0,-56,72,0);p.quadTo(0,56,-60,0);p.close();c.drawPath(p,Pt('F2873A'));c.drawPath(p,Pt(LN,1,9));c.drawLine(-90,0,50,0,Pt(LN,1,8));c.restore()
+def d3_old(c,t):   # one leaf
     x,y=K([(0,0)],t),0;lx=1610-130*math.sin(t*4.2);ly=330+t*330;dk(c,'D',1.05,.55,'stand',t,lid=1.,ang=26,mouth=.4+.6*(math.sin(t*30)>0),bark=max(0,math.sin(t*30)),ear=.6);c.save();c.translate(lx,ly);c.rotate(40*math.sin(t*4.2+1));p=skia.Path();p.moveTo(-60,0);p.quadTo(0,-56,72,0);p.quadTo(0,56,-60,0);p.close();c.drawPath(p,Pt('F2873A'));c.drawPath(p,Pt(LN,1,7));c.drawLine(-90,0,50,0,Pt(LN,1,6));c.restore()
 def d4(c,t):   # Tuesdays
     def hold(h,mx):
@@ -88,7 +93,7 @@ def run_(c,t,who,x0,v,sd,gap,Hm,yy=-.25,cm='P',age='small',**k):   # somebody ru
     return X,Y,s
 def d10(c,t):run_(c,t,ink,5.4,5.0,-1,1.25,1.12,lid=1.,eye=1.12,brow=1.,mouth=(.9+.1*math.sin(t*30),1.1,-.4),sweat=((.7,.5),(.9,.1)));x=5.4-5.0*t;ink.o.get
 def d11(c,t):   # up a tree
-    X,Y,s=at('U',-1.72,1.35,2.02);j=abs(math.sin(t*8.5));sw=.03*math.sin(t*8.5);ink.draw(c,X,Y+.52*s,1.12*s,turn=.2,shadow=0,lid=1.,eye=1.1,brow=1.1,mouth='wob',look=(0,-1),lh=(-.20,.50),rh=(.20,.50),lk='fist',rk='fist',ltop=1,rtop=1,le=-1,re=1,lft=(-.13,.14+sw),rft=(.13,.14-sw),sweat=((-.5,.6),(.62,.5)))
+    X,Y,s=at('U',-1.60,1.35,2.02);j=abs(math.sin(t*8.5));H_=1.12*s;tb=ink.a['tb'];Yb=Y+8;ink.draw(c,X,Yb+(tb-.055)*H_,H_,turn=.35,shadow=0,lid=1.,eye=1.1,brow=1.1,mouth='wob',look=(.5,1.),sit=.10*j,spread=1.1,lh=(-.185,tb-.015),rh=(.185,tb-.015),lk='fist',rk='fist',ltop=1,rtop=1,le=-1,re=1,bob=.010*j,lean=-4*j,sweat=((-.5,.6),(.62,.5)))
     DX,DY,ds=at('U',-.35,1.0,0);c.save();c.rotate(22,1450,1330-330*j);duke.stand(c,1450,1330-330*j,.95*s,flip=1,t=t,lid=1.,ang=24,mouth=.3+.7*j,ear=.6*j,look=(0,1),brow=.4,tilt=0,sha=0);c.restore();word(c,'WOOF!',1480,330,150,'F6C445',(t%.74),8,.5)
 def d12(c,t):   # the second time
     X,Y,s=run_(c,t,dad,-3.2,5.2,1,1.30,1.74,yy=-.2,age='man',lid=1.,brow=1.2,mouth=(1.,1.1,-.5),sweat=((-.7,.5),(-.95,.1)))
@@ -146,7 +151,7 @@ def w7(c,t):   # pop
         v=t-.26;[c.drawLine(1080+math.cos(a)*(250+60*min(1,v/.1)),790-math.sin(a)*120,1080+math.cos(a)*(330+170*min(1,v/.1)),790-math.sin(a)*(190+120*min(1,v/.1)),Pt('FFFFFF',1,18*(1-min(1,v/.4)))) for a in np.linspace(.1,3.0,8)]
     word(c,'POP!',470,420,250,'F0508A',t-.26,-12,1.);word(c,'POP!',1500,300,170,'35C0D8',t-.40,10,1.);word(c,'pop',1600,620,110,'F6C445',t-.50,-6,1.)
 def w8(c,t):   # I can hear you
-    X,Y,H_=dadsofa(c,t,'S',0,lid=.62,look=(0,-.7),mouth=cue('hear',.08,t,-.1,'flat'),lh=(-.13,.50),rh=(.13,.50),lk='fist',rk='fist',tilt=K([(0,0),(.1,3)],t),brow=K([(0,0),(.1,.4)],t));c.save();c.rotate(180,X,Y-.47*H_);paper(c,X,Y-.47*H_,.17*H_,.22*H_);c.restore();dad.hand((-.13,.50),(.3,1),'fist',1);dad.hand((.13,.50),(-.3,1),'fist',-1)
+    dadsofa(c,t,'S',0,lid=.55,look=(K([(0,-.5),(.55,.5)],t,.3),.6),mouth=cue('hear',.08,t,-.1,'flat'),tilt=K([(0,0),(.1,3)],t),brow=K([(0,0),(.1,.5)],t),sit=0,**NEWS(.455));news(c,dad,.455)
 def dkw(c,t,x,H_,P,d,**k):w=gk(d,1);w['lid']=.7;w.update(k);w['shadow']=0;c.drawOval(skia.Rect.MakeXYWH(x-.24*H_,945,.48*H_,34),Pt('000000',.38,0,10));P.draw(c,x,960,H_,**w)
 def w9(c,t):x=360+t*330;dkw(c,t,x,760,jam,t*330/760,mouth='flat',lid=1.)
 def w10(c,t):x=560+t*480;c.drawOval(skia.Rect.MakeXYWH(x-330,880,660,56),Pt('000000',.38,0,14));boot.draw(c,x,900,1560,shadow=0,**gk(t*480/1560+.06,1,arm=0,lh=(-.03,.30),rh=(.03,.30)))
@@ -172,7 +177,7 @@ def w15(c,t):   # socks
 Z=lambda P,z0,z1,x,y,b:(P,(z0,x,y),(z1,x,y),b,0);R25=lambda x:round(x*25)/25;q_=CL_
 def px(x):return at('P',x,-.25)[0]
 SH=[(p1,1.72,'F',(1.02,960,545),(1.08,930,560),0,0),(p2,1.48,*Z('F',1.7,1.78,1250,770,8)),(p3,R25(q_['easter']+.12),'S',(1.05,960,560),(1.12,980,560),0,0),(thumb,R25(q_['press']+.42),*Z('S',1.7,1.8,1100,620,14)),(p4,R25(q_['nocart']+.42),*Z('S',1.5,1.58,760,560,10)),(p5,.92,*Z('S',1.6,1.72,1300,400,10)),
-(d1,R25(q_['duke']+.16),'D',(1.,960,540),(1.30,980,600),0,0),(d2,R25(q_['post']+.06),'K',(1.30,1160,640),(1.34,1180,630),0,0),(d3,R25(q_['leaves']+.26),'D',(1.,960,540),(1.05,980,520),2,0),(d4,R25(q_['tues']+.26),*Z('D',1.5,1.58,700,480,10)),(d5,R25(q_['bday']+.22),*Z('K',1.6,1.66,620,420,9)),(d6,R25(q_['asleep']+.16),*Z('K',2.0,2.08,520,380,11)),(d7,.96,'D',(1.02,960,560),(1.08,960,580),2,0),(d8,R25(q_['wake']+.18),*Z('K',2.0,2.08,760,380,11)),(d9,R25(q_['first']+.20),'K',(1.35,1180,640),(1.42,1190,640),0,0),
+(d1,R25(q_['duke']+.16),'D',(1.,960,540),(1.30,980,600),0,0),(d2,R25(q_['post']+.06),'K',(1.30,1160,640),(1.34,1180,630),0,0),(d3,R25(q_['leaves']+.26),'K',(1.34,1180,630),(2.55,at('K',.80,.35,.50)[0],at('K',.80,.35,.50)[1]),0,0),(d4,R25(q_['tues']+.26),*Z('D',1.5,1.58,700,480,10)),(d5,R25(q_['bday']+.22),*Z('K',1.6,1.66,620,420,9)),(d6,R25(q_['asleep']+.16),*Z('K',2.0,2.08,520,380,11)),(d7,.96,'D',(1.02,960,560),(1.08,960,580),2,0),(d8,R25(q_['wake']+.18),*Z('K',2.0,2.08,760,380,11)),(d9,R25(q_['first']+.20),'K',(1.35,1180,640),(1.42,1190,640),0,0),
 (d10,R25(q_['tree']+.10),'P',(1.22,px(5.0),640),(1.22,px(5.0-5.0*(q_['tree']+.10)),640),0,0),(d11,1.10,'U',(1.,960,540),(1.06,960,520),0,0),(d12,R25(q_['second']+q_['chases']+.30),'P',(1.22,px(-3.0),640),(1.22,px(-3.0+5.2*(q_['second']+q_['chases']+.30)),640),0,0),(d13,R25(q_['trous']+.10),*Z('K',1.5,1.7,900,470,12)),(d14,1.40,'K',(1.45,1060,690),(1.62,980,690),0,0),
 (d15,R25(q_['slow']+.16),*Z('K',2.0,2.1,520,380,11)),(d16,R25(q_['inn']+.16),'D',(1.02,960,560),(1.04,960,565),2,0),(d17,R25(q_['stop']+.26),'K',(1.35,1120,650),(1.37,1120,650),0,0),(d18,R25(q_['out']+.18),'D',(1.04,960,565),(1.06,960,570),2,0),(d19,R25(q_['step']+.24),'K',(1.37,1120,650),(1.40,1130,650),0,0),(d20,R25(.42+q_['happy']+.22),'D',(1.10,900,600),(1.16,900,600),2,0),
 (d21,R25(q_['morning']+q_['hat']+.22),'D',(1.,960,540),(1.14,980,560),1,0),(d22,R25(q_['never']+.26),'K',(1.06,900,570),(1.12,900,570),0,0),
@@ -189,6 +194,7 @@ def plate(n,bk):
     return B[n,bk]
 def frame(i,n):
     f,d,P,a,b,bk,_=SH[n];N=round(d*FPS);u=i/max(1,N-1);t=i/FPS;z,cx,cy=[p+(q-p)*u for p,q in zip(a,b)]
+    if f is d3:v=min(1,u/.55);v=v*v*(3-2*v);z,cx,cy=[p+(q-p)*v for p,q in zip(a,b)];cx,cy=[(960/z if 0 else 0)+w for w in(cx,cy)]
     if f in(d10,d12):cx+=8*math.sin(t*31);cy+=6*math.sin(t*43)
     if f is d2 and t>.3:cx+=14*math.exp(-(t-.3)*6)*math.sin(t*80)
     if f is w7 and t>.26:cy+=16*math.exp(-(t-.26)*9)*math.sin(t*90)

@@ -10,13 +10,16 @@ def crowd(c,cm,t,L=LFT+RGT,hush=1,skip=(),look=None,**k):   # everybody, furthes
 def sled(c,cm,t,x=0.,y=-.6,sleep=1):X,Y,s=at(cm,x,y);return sledge(c,X,Y,1.25*s,t,sleep)
 def spy(c,cm,x,y=.75):X,Y,s=at(cm,x,y);return snowman(c,X,Y,s)
 def dukeice(c,cm,t):X,Y,s=at(cm,4.25,-.55,.08);duke.sleep(c,X,Y,.80*s,flip=1,t=t,hat=1);return X,Y,s
-def q1(c,t):hands(c,'W',5.75,46);bell_(c,'W');spy(c,'W',-1.0);dukeice(c,'W',t);crowd(c,'W',t);sled(c,'W',t);flakes(c,t,34)
+def boysin(c,t):   # here they come, round the corner, and now they see it
+    for P,x,h,col,y in((ink,-5.1,1.36,'F6C445',-2.7),(oma,-5.9,1.34,'E2463E',-2.4)):
+        v=min(1,t/.9);X,Y,s=at('W',x-1.7*(1-v),y);w=gait(1.7*v/h+(.2 if P is oma else 0),1,age='kid') if v<1 else dict(turn=.45);w.update(lid=1.,mouth='dot',brow=.9,look=(.8,0));P.draw(c,X,Y,h*s,**w);scarf(c,P,col,t)
+def q1(c,t):hands(c,'W',5.75,46);bell_(c,'W');spy(c,'W',-1.0);dukeice(c,'W',t);crowd(c,'W',t);sled(c,'W',t);boysin(c,t);flakes(c,t,34)
 def q2(c,t):flakes(c,t,30)
 def q3(c,t):   # it has started to dribble
     r=np.random.default_rng(4)
     for i in range(16):
-        x=r.uniform(880,1330);t0=r.uniform(0,2.);d=(t-t0)
-        if d>0:y=250+r.uniform(-20,60)+340*d*d;R_=r.uniform(4,9);c.drawCircle(x+40*d,y,R_,Pt('FFFFFF'));c.drawCircle(x+40*d,y,R_,Pt('8A9AD0',.8,2))
+        x=r.uniform(650,1300);t0=r.uniform(0,2.);d=(t-t0)
+        if d>0:y=285+r.uniform(-20,50)+340*d*d;R_=r.uniform(4,9);c.drawCircle(x+40*d,y,R_,Pt('FFFFFF'));c.drawCircle(x+40*d,y,R_,Pt('8A9AD0',.8,2))
 def q4(c,t):   # not now, Kit
     T=2.02;P,h,sc=TOWN['KIT'];z=min(1,t/T);sh=.5*math.sin(t*50)*z*z;ins=t>T;fx_=K([(0,760),(T-.10,0)],t,.10);Pf,_,sf=TOWN['FOX'];Pf.draw(c,420+(40 if ins else 0),1800,1420,turn=.5,lid=1. if not ins else .8,brow=1.1,mouth='dot',look=(.8,.1),shadow=0);scarf(c,Pf,sf,t)
     P.draw(c,1180+6*sh,1700,1320,turn=-.10,lid=K([(0,.9),(.7,.5),(1.5,.12)],t,.3) if not ins else 1.,brow=1.2,mouth=((.35+.35*z),.5+.7*z,.0) if not ins else 'flat',look=(0,-.9) if not ins else (-.5,.2),tilt=-2-12*z if not ins else 0,red=.10+.30*z if not ins else .1,shadow=0);scarf(c,P,sc,t)

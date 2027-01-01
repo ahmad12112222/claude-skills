@@ -32,9 +32,9 @@ d=At('r26')-At('r23');rumble(At('r23'),d,.14,.24);z=nz(.5,60,900);add(z*np.exp(-
 rumble(At('r26'),At('r32')-At('r26'),.16,.26);wh(At('r26',.62),.16,.3,300,3000);thud(At('r26',.62),.30,80);z=nz(.35,300,4000);add(z*np.exp(-np.arange(len(z))/sr*12),At('r26',.62),.20)
 seq(At('r26',.62),At('r32'),act,(69,72,76,None,81,None,79,76,77,76,72,None,76,None,74,None),.15,.20,.040,.050,.30);[drum(q,.34) for q in np.arange(At('r26',.62),At('r32'),.30)]
 [crun(At('r27',.05+.11*j),.07) for j in range(8)];wh(At('r27',.95),.12,.4,300,3600);thud(At('r27',1.38),.34,70);tone(At('r27',1.38),420,300,.25,.06);[crun(At('r31',.04+.06*j),.05) for j in range(int(L_['r31']/.06))];bark(At('r31',.5),.14);bark(At('r31',1.1),.14)
-rumble(At('r32'),L_['r32'],.30,.62);rumble(At('r32'),L_['r32'],.02,.20,200,2600);z=nz(1.6,30,400);add(z*np.exp(-np.arange(len(z))/sr*2.6),At('r33'),.50);z=nz(1.8,800,5000);add(z*np.exp(-np.arange(len(z))/sr*2.),At('r33'),.05)
+[crun(At('r31b',.03+.06*j),.06) for j in range(9)];[thud(At('r31b',.60+.05*j),.08,110) for j in range(4)];rumble(At('r31b',.70),L_['r31b']-.70,.30,.60);wh(At('r31b',.70),.22,.55,300,4200);rumble(At('r32'),L_['r32'],.30,.62);rumble(At('r32'),L_['r32'],.02,.20,200,2600);z=nz(1.6,30,400);add(z*np.exp(-np.arange(len(z))/sr*2.6),At('r33'),.50);z=nz(1.8,800,5000);add(z*np.exp(-np.arange(len(z))/sr*2.),At('r33'),.05)
 for d in(.62,.98):[tone(At('r33',d),f,f,.24,.05) for f in(440,554)]
-snr(At('r34',.25),.05);[breath(At('r34',.05+.3*j),.26,.03,j%2) for j in range(4)]
+[(pop(At('r34',d+.02),.09,380+50*j),crun(At('r34',d),.07)) for j,d in enumerate((.06,.20,.30,.42,.50,.58,.66,.72,.84))];snr(At('r34',1.05),.045)
 rr_=np.random.default_rng(5);a=At('r35');e=At('r36')+L_['r36'];clapn(a+.02,.14);clapn(a+.26,.14);clapn(a+.50,.14)
 for i in range(620):
     t=a+.35+rr_.random()*(e-a-.35);u=min(1,(t-a-.35)/1.1)*(1 if t<At('r36') else .45);clapn(t,.050*u) if rr_.random()<u else 0

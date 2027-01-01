@@ -65,10 +65,22 @@ def a1(c,t):
 def a2(c,t):
     nin.draw(c,930,2060,1740,turn=.1,lid=K([(0,1.),(.14,.5)],t,.12),ang=K([(0,0),(.14,16)],t,.12),sway=.25+.12*math.sin(t*11));x,y=[*nin.P(nin.h(.62,.22))];g=max(0,1-abs(t-.42)/.20)
     if g>0:c.save();c.rotate(t*90,x,y);star(c,x,y,190*g);c.restore();c.drawCircle(x,y,60*g,Pt('FFFFFF',.5,0,22))
-def a3(c,t):
-    roofs(c,t);nin.draw(c,900,1290,1250,turn=.2,lid=.7,ang=14,lh=(-.26,.60),lk='open',la=150,le=-1,rh=K([(0,(.10,.72)),(.10,(-.06,.90)),(.26,(.30,.70))],t,.10),re=1,rk='fist',lean=K([(0,0),(.10,-9),(.26,12)],t,.12),sway=K([(0,.2),(.10,-.4),(.26,.6)],t))
-    if t>.24:q=(t-.24)/.50;s=.8+9*q**2.2;sock(c,1240+(960-1240)*min(1,q*1.2),500+80*q,s,520*q+20)
-    else:x,y=[*nin.P(nin.S['r'])];sock(c,*[*nin.P(K([(0,(.10,.72)),(.10,(-.06,.90))],t,.10))],1.0,20)
+def a3(c,t):   # wind up like a pitcher, whip, and then the sock has the screen to itself
+    roofs(c,t);X,Y,Hn=760,1120,1080;T=.40;pw=min(1,max(0,(t-.10)/.20));d=t-T
+    rh=K([(0,(.10,.60)),(.06,(-.30,.92),.18),(T-.05,(.10,1.06),.05),(T,(.42,.66),.05),(T+.07,(.20,.24),.12)],t);ln=K([(0,0),(.06,-24,.20),(T-.05,10,.06),(T,30,.06)],t)
+    nin.draw(c,X+K([(0,0),(T-.04,90,.12)],t),Y,Hn,side=1,turn=.55,lid=.62,ang=16,walk=1,lean=ln,bob=K([(0,0),(.08,.02),(T,-.07,.08)],t),lft=(-.14,0),lfr=K([(0,0),(T,-34)],t,.08),rft=K([(0,(.10,0)),(.06,(.16,.30),.16),(T-.05,(.34,0),.07)],t),rfr=K([(0,0),(.06,22),(T-.05,0)],t,.08),rh=rh,rk='fist' if t<T else 'open',re=-1 if t<T-.03 else 1,rtop=1,lh=K([(0,(.14,.56)),(.06,(.34,.78),.16),(T,(-.24,.52),.08)],t),lk='flat',sway=K([(0,.2),(.06,.7),(T,-1.0)],t,.12),shadow=1)
+    if t<T:q=[*nin.P(rh)];sock(c,q[0]+6,q[1]+40,1.45,K([(0,10),(.06,-38),(T-.05,50)],t))
+    if -.05<d<.12:   # the arm, too fast to see
+        a=1-max(0,d)/.12;p=skia.Path();p.moveTo(X-210,Y-900);p.quadTo(X+260,Y-1330,X+560,Y-700);p.quadTo(X+270,Y-1130,X-210,Y-900);p.close();c.drawPath(p,Pt('FFFFFF',.85*a,0,3));p=skia.Path();p.moveTo(X-60,Y-985);p.quadTo(X+260,Y-1230,X+520,Y-740);p.quadTo(X+250,Y-1120,X-60,Y-985);p.close();c.drawPath(p,Pt('E2263C',.9*a))
+    if d>=0:
+        cx,cy=1130,500;u=min(1,d/.13);v=min(1,max(0,(d-.13)/.36));w=max(0,d-.49)/.16;sz=1.5+3.6*u**1.6+.9*v+30*w**2.4;x=X+560+(cx-X-560)*u;y=Y-640+(cy-Y+640)*u
+        c.drawRect(skia.Rect.MakeXYWH(-200,-200,2400,1500),Pt('0C0430',.58*u));r=np.random.default_rng(int(t*25));
+        for i in range(44):   # everything rushing past it
+            a=r.uniform(0,6.283);r0=r.uniform(330,620)+w*300;L_=r.uniform(260,900);p=skia.Path();n=r.uniform(5,20);p.moveTo(x+math.cos(a)*r0,y+math.sin(a)*r0);p.lineTo(x+math.cos(a)*(r0+L_)-math.sin(a)*n,y+math.sin(a)*(r0+L_)+math.cos(a)*n);p.lineTo(x+math.cos(a)*(r0+L_)+math.sin(a)*n,y+math.sin(a)*(r0+L_)-math.cos(a)*n);p.close();c.drawPath(p,Pt(('FFFFFF','F7B8D0','FFE48A')[i%3],.85*u))
+        c.drawCircle(x,y,70*sz,Pt('FF5A8A',.55,0,46));rot_=-60+900*u+150*v+500*w
+        for k in(3,2,1):c.saveLayerAlpha(None,int(70/k));sock(c,x-34*k*(1-v*.5),y+22*k,sz*(1-.07*k),rot_-26*k*(1.3-v));c.restore()
+        sock(c,x,y,sz,rot_)
+        if d<.10:star(c,X+560,Y-640,420*(1-d/.10));c.drawRect(skia.Rect.MakeXYWH(-200,-200,2400,1500),Pt('FFFFFF',.75*(1-d/.06))) if d<.06 else 0
 def bowl(c,x,y,s):p=skia.Path();p.addArc(skia.Rect.MakeXYWH(x-s,y-s*.9,2*s,s*1.8),0,180);p.close();c.drawOval(skia.Rect.MakeXYWH(x-s,y-s*.22,2*s,s*.44),Pt('FFF6DC'));[c.drawCircle(x-s*.6+s*.24*i,y-s*.04*(i%2),s*.10,Pt('E8A23A')) for i in range(6)];c.drawPath(p,Pt('2F9AD0'));c.drawPath(p,Pt(LN,1,s*.07));c.drawOval(skia.Rect.MakeXYWH(x-s,y-s*.22,2*s,s*.44),Pt(LN,1,s*.07))
 def a4(c,t):
     X,Y,k=at('S',-1.62,1.05);z=K([(0,-.9),(.10,.0,.34),(1.16,-1.0,.16)],t)
@@ -79,7 +91,8 @@ def a4(c,t):
 CX,CY=.15,.30
 def lampW(c,cm,t,j=0,**k):
     X,Y,s=at(cm,1.40,1.42);lampman(c,X,Y,1.74*s,t,j,**k)
-def cotW(c,cm,t,**k):X,Y,s=at(cm,CX,CY-.10);cot(c,X,Y,s,0);baby.draw(c,X,Y-.36*s,.66*s,shadow=0,**k);cot(c,X,Y,s,1)
+SITB=dict(sit=.17,spread=1.35,lh=(-.16,.17),rh=(.16,.17),lk='flat',rk='flat')
+def cotW(c,cm,t,**k):X,Y,s=at(cm,CX,CY-.10);cot(c,X,Y,s,0);baby.draw(c,X,Y-.36*s,.66*s,shadow=0,**{**SITB,**k});cot(c,X,Y,s,1)
 CL=dict(lh=(-.035,.50),rh=(.035,.50),lk='fist',rk='fist',le=-1,re=1,ltop=0)
 def fam(c,t,cm='W',L={},lamp_=1,b={}):   # everyone in their places, furthest first
     D=dict(stan=(-.24,1.62,dict(turn=.2,lid=.7)),lamp=(1.40,1.42,0),gran=(.42,1.34,dict(turn=-.1,lid=.8)),mum=(-.66,1.06,dict(turn=.35,lid='happy',mouth=(.7,1.1,.8),**CL)),len_=(-1.42,.80,dict(turn=.4,lid='happy',mouth='smile')),bee=(-2.12,.66,dict(turn=.45,lid='happy',mouth=(.8,1.1,.8))),pip=(1.04,.44,dict(turn=-.5,lid=.8)),cot=(0,.30,0),nico=(-1.02,.16,dict(turn=.45,mouth=(.8,1.,.8))))
@@ -107,7 +120,7 @@ def b3(c,t):   # aww
 def b4(c,t):   # he hasn't got one
     stan.draw(c,560,2140,1700,turn=.35,lid=K([(0,.6),(1.2,.95)],t),look=(.7,0),mouth='flat');gran.draw(c,1080,2090,1720,turn=K([(0,.05),(1.14,-.5)],t),lid=K([(0,.75),(.10,.45),(1.4,.9)],t),brow=K([(0,0),(1.2,.9)],t),look=(K([(0,0),(1.10,-.5)],t),K([(0,-.6),(1.10,0)],t)),mouth=say('gran',.24,2.15,.04,t,-.1,'flat'),tilt=K([(0,5),(.5,0),(1.14,-6)],t),**CL)
 def b5(c,t):bee.draw(c,360,2090,1700,turn=.35,lid='happy',mouth=(.8+.2*math.sin(t*22),1.,.9),bob=.008*abs(math.sin(t*16)));len_.draw(c,1010,2030+K([(0,0),(.22,46)],t,.3),1720,turn=.1,lid=K([(0,1.),(.22,.75)],t),ang=K([(0,0),(.2,-22)],t),mouth='sad' if t<.40 else 'wob',look=(0,K([(0,0),(.40,-.8)],t)),tilt=K([(0,0),(.22,8)],t))
-def babyCU(c,t,**k):X,Y,s=960,1560,1330;cot(c,X,Y,s,0);baby.draw(c,X,Y-.26*s,1.02*s*.86,shadow=0,**k);cot(c,X,Y,s,1)
+def babyCU(c,t,**k):X,Y,s=960,1700,1330;cot(c,X,Y,s,0);baby.draw(c,X,Y-.41*s,.82*s,shadow=0,**{**SITB,**k});cot(c,X,Y,s,1)
 def b6(c,t):babyCU(c,t,turn=K([(0,-.25),(.62,.0),(.92,.35)],t,.15),lid=bl(t,(.52,),K([(0,.55),(.92,.8)],t)),look=(K([(0,-.4),(.55,.0),(.84,.95)],t,.10),0),mouth='flat',sway=K([(0,0),(.62,-.5),(.78,.2),(.92,-.5),(1.1,0)],t))
 def b7(c,t):lampman(c,1000,1330,1080,t,0,tilt=0)
 def b8(c,t):babyCU(c,t,turn=.4,lid=K([(0,1.),(.16,.34)],t),ang=K([(0,0),(.16,10)],t),brow=K([(0,.3),(.16,-.3)],t),look=(.7,0),mouth='dot',tilt=K([(0,0),(.16,-12,.4),(.80,12,.35)],t),sway=K([(0,0),(.2,.4),(.84,-.5),(1.1,0)],t))
@@ -176,30 +189,46 @@ def h2(c,t):   # bye
     if t<tw:w.update(lid=bl(t,(.8,),.9),mouth='smile');bh=w['rh']
     else:d=t-tw;w=dict(turn=K([(0,.4),(.05,-.45)],d),lid=St([(0,1.),(.42,'happy')],d),mouth=cue('good',.26,d,.9,'smile'),brow=.6,lh=K([(0,(-.10,.46)),(.10,(-.25,.86))],d,.2) if d<.3 else (-.25+.03*math.sin(d*18),.86),lk='open',la=105,le=1,sway=K([(0,.4),(.1,-.2),(.25,0)],d))
     mum.draw(c,x,960,560,**w);X,Y=[*mum.P(bh if t<tw else (.115,.42))];bag(c,X+6,Y+14,46)
+def remH(P,c,h,d,s,flip=1,z=1.,q='l'):   # it lies across the palm and the fingers close over it.  h: the hand, d: which way the top points, s: its length
+    S_=P.S[q];v=V(*h)-S_;L_=np.linalg.norm(v);R_=(P.a['u']+P.a['l'])*.998;h=S_+v*min(1,R_/(L_+1e-9));d=V(*d)/np.linalg.norm(V(*d));p0=P.P(h);p1=P.P(h+d*.1);ang=math.degrees(math.atan2(p1.x()-p0.x(),-(p1.y()-p0.y())));c.save();c.translate(p0.x(),p0.y());c.rotate(ang);remote(c,s);c.restore();n=V(-d[1],d[0])*flip;P.hand(h,n,'fist',-flip,z);return p0.x(),p0.y()
+def remote(c,s):
+    lw=max(2.5,.034*s);rr(c,-.155*s,-.72*s,.31*s,1.04*s,.075*s,'2E2A5C',lw);c.drawCircle(0,-.58*s,.062*s,Pt('E2263C'));c.drawCircle(0,-.58*s,.062*s,Pt(LN,1,lw*.6));[c.drawCircle((-.080+.080*i)*s,(-.40+.105*j)*s,.027*s,Pt(('9A8CE0','F6C445')[(i+j)%2])) for i in range(3) for j in range(3)];c.drawLine(-.10*s,-.66*s,-.10*s,-.30*s,Pt('8E84D8',.9,.022*s))
+def news(c,P,y=.50,w=.19,h=.27,dy=0.,**k):   # open in front of him, a hand on each edge.  draw after the person
+    a,b,m=P.P((-w,y+h/2)),P.P((w,y-h/2)),P.P((0,y));x0,y0,x1,y1=a.x(),a.y(),b.x(),b.y();W_,H1=x1-x0,y1-y0;lw=max(4,.012*W_*1.2)
+    for s_ in(-1,1):   # two pages, a little curl at the outside
+        p=skia.Path();e=m.x()+s_*W_/2;p.moveTo(m.x(),y0+.05*H1);p.quadTo(m.x()+s_*W_*.25,y0-.04*H1,e,y0+.02*H1);p.lineTo(e,y1-.02*H1);p.quadTo(m.x()+s_*W_*.25,y1-.07*H1,m.x(),y1);p.close();c.drawPath(p,Pt('FBF6EA' if s_<0 else 'F1EADB'));c.save();c.clipPath(p,doAntiAlias=True);c.drawLine(m.x(),y0,m.x(),y1,Pt('8A7AA8',.55,W_*.06,W_*.02));g=m.x()+s_*W_*.27;rr(c,g-W_*.17,y0+.12*H1,W_*.34,H1*.10,3,'2A2150',0,0) if s_<0 else rr(c,g-W_*.17,y0+.12*H1,W_*.34,H1*.26,4,'9CC4E8',lw*.5,0);[c.drawLine(g-W_*.17,y0+(.32+.11*j+(.14 if s_>0 else 0))*H1,g+W_*(.17 if j%3<2 else .06),y0+(.32+.11*j+(.14 if s_>0 else 0))*H1,Pt('9A92B4',1,H1*.030)) for j in range(6)];c.restore();c.drawPath(p,Pt(LN,1,lw))
+    for s_ in(-1,1):P.hand((s_*(w-.004),y-.035),(-s_,.25),'fist',s_)
+NEWS=lambda y=.50,w=.19:dict(lh=(-(w-.004),y-.035),rh=(w-.004,y-.035),lk='fist',rk='fist',le=-1,re=1)
 def paper(c,x,y,w,h):rr(c,x-w,y-h/2,2*w,h,6,'F4EEE0',5);c.drawLine(x,y-h/2,x,y+h/2,Pt(LN,.7,3));[c.drawLine(x+s*w*.86,y-h*.18+j*h*.12,x+s*w*.16,y-h*.18+j*h*.12,Pt('8E88A8',1,h*.028)) for s in(-1,1) for j in range(5)];[c.drawLine(x+s*w*.86,y-h*.34,x+s*w*.16,y-h*.34,Pt(LN,1,h*.06)) for s in(-1,1)]
 def dadsofa(c,t,cm,asleep,talk=None,x=-1.72,rem=0,**k):
     X,Y,s=at(cm,x,1.05);H_=1.74*s;kw=dict(sit=.0,shadow=0,lid=.02 if asleep else .8,mouth='flat',tilt=14 if asleep else 0,hd=(.012,-.012) if asleep else (0,0),lh=(-.16,.40),rh=(.20,.40),lk='relax',rk='fist' if rem else 'relax',le=-1,re=1);kw.update(k);Y+=.22*s;dad.draw(c,X,Y,H_,**kw)
-    if rem:x_,y_=[*dad.P((.205,.385))];c.save();c.translate(x_,y_);c.rotate(14);rr(c,-.028*H_,-.10*H_,.056*H_,.15*H_,.010*H_,'2E2A5C',.006*H_,0);c.drawCircle(0,-.075*H_,.011*H_,Pt('E2263C'));c.restore();dad.hand((.205,.385),(.2,-.6),'fist',-1)
+    if rem:remH(dad,c,kw['rh'],(.15,1),.13*H_,-1,1.,'r')
     return X,Y,H_
 def snore(c,x,y,t,s=1.):q=.5+.5*math.sin(t*5.2-1.2);r=(14+30*q)*s;c.drawCircle(x+r*.8,y+r*.3,r,Pt('BFE8FA',.75));c.drawCircle(x+r*.8,y+r*.3,r,Pt('2E86B8',1,4*s));c.drawCircle(x+r*.55,y,r*.22,Pt('FFFFFF'))
 def zed(c,x,y,t):
     for j in range(3):u=(t*.7+j/3)%1;f=skia.Font(skia.Typeface('Inter',skia.FontStyle.Bold()),44+60*u);f.setSkewX(-.2);a=min(1,u*5)*(1-max(0,u-.7)/.3);p=Pt(LN,a,12);c.drawString('Z',x+90*u+14*math.sin(u*9),y-230*u,f,p);c.drawString('Z',x+90*u+14*math.sin(u*9),y-230*u,f,Pt('FFFFFF',a))
-def lying(c,t,cm,x=-.86,rem=1,ang=-90,snz=1,k_=1.,**k):   # flat out along the sofa, head on the cushions, one arm hanging
-    X,Y,s=at(cm,x,1.16,.735);H_=1.74*s*.98;kw=dict(shadow=0,lid=.02,mouth=(.30+.28*math.sin(t*5.2),.7,-.2),tilt=9,turn=-.12,bob=.004*math.sin(t*5.2),lh=(-.285+.006*math.sin(t*2.6),.560),lk='fist' if rem else 'relax',la=196,le=1,rh=(.02,.52),rk='relax',re=1,lft=(-.045,0),rft=(.060,.004),lfr=8,rfr=-6);kw.update(k);c.save();c.rotate(ang,X,Y);dad.draw(c,X,Y,H_,**kw)
-    if rem:x_,y_=[*dad.P((-.300,.558))];c.save();c.translate(x_,y_-.045*H_);c.rotate(8);rr(c,-.026*H_,-.115*H_,.052*H_,.15*H_,.010*H_,'2E2A5C',.006*H_,0);c.drawCircle(0,-.092*H_,.011*H_,Pt('E2263C'));c.restore();dad.hand((-.285+.006*math.sin(t*2.6),.560),(-1,-.25),'fist',1)
-    q=dad.P(dad.h(.06,-.20));m=c.getTotalMatrix();c.restore();a=math.radians(ang);dx,dy=q.x()-X,q.y()-Y;xx,yy=X+dx*math.cos(a)-dy*math.sin(a),Y+dx*math.sin(a)+dy*math.cos(a)
+def lying(c,t,cm,x=-.86,rem=1,ang=-90,snz=1,k_=1.,drop=0.,**k):   # on his back, head by the cushions, one knee up, one arm over the edge
+    X,Y,s=at(cm,x+.02,1.16,.655);Y-=drop*s;H_=1.70*s;br=math.sin(t*2.6);kw=dict(side=1,turn=.30,shadow=0,lid=.02,mouth=(.30+.28*math.sin(t*5.2),.7,-.2),tilt=3,lean=-2+1.1*br,lft=(-.035,0),rft=(-.030,.235),walk=1,lh=(-.335,.47),rh=(.088+.004*br,.405),lk='fist',rk='flat',ra=-64,le=1,re=-1,lback=0,rtop=1,lfr=-4,rfr=-86);kw.update(k);c.save();c.rotate(ang,X,Y);dad.draw(c,X,Y,H_,**kw)
+    hx,hy=remH(dad,c,kw['lh'],(-.25,-1),.135*H_) if rem else [*dad.P((-.27,.40))]
+    q=dad.P(dad.h(.06,-.20));c.restore();a=math.radians(ang);RT=lambda u,v:(X+(u-X)*math.cos(a)-(v-Y)*math.sin(a),Y+(u-X)*math.sin(a)+(v-Y)*math.cos(a));xx,yy=RT(q.x(),q.y());LYH[:]=RT(hx,hy)
     if snz:snore(c,xx,yy-10*k_,t,snz)
     return xx,yy,H_
+LYH=[0,0]   # where his hand ended up
 def h3(c,t):   # reading.  then not reading.
-    if t<.98:
-        X,Y,H_=dadsofa(c,t,'S',0,lid=St([(0,.85),(.62,.45),(.78,.75)],t),look=(0,-.6),tilt=K([(0,0),(.80,7)],t,.22),mouth='smile' if t<.62 else 'flat',lh=(-.13,.52),rh=(.13,.52),lk='fist',rk='fist',sit=0);paper(c,X,Y-.49*H_,.17*H_,.22*H_);dad.hand((-.13,.52),(.3,1),'fist',1);dad.hand((.13,.52),(-.3,1),'fist',-1)
+    T=1.00
+    if t<T:nod=K([(0,0),(.60,6,.16),(.76,1,.12),(.88,15,.14)],t);X,Y,H_=dadsofa(c,t,'S',0,lid=St([(0,.80),(.56,.30),(.78,.62),(.88,.02)],t),look=(-.3+.6*min(1,t/.5),.5),tilt=nod,hd=(0,-.004*nod),mouth='smile' if t<.56 else 'flat',sit=0,**NEWS(.50-.0022*nod));news(c,dad,.50-.0022*nod)
     else:
-        d=t-.98;an=K([(0,-24),(.001,-90,.26)],d);x,y,H_=lying(c,t,'S',ang=an,rem=1 if d>.4 else 0,snz=0 if d<.3 else 1.);X,Y,s=at('S',-1.62,1.05,.98);py=K([(0,0),(.05,1,.34)],d);c.save();c.translate(X,Y-150*(1-py));c.rotate(-7+30*(1-py));paper(c,0,0,.17*H_,.15*H_);c.restore()
-        if d>.3:zed(c,x+30,y-70,t)
-def h4(c,t):   # the remote
-    z=Pup(**DAD);z.c=c;z.k=2600;z.org=V(960,560);z.lw=11;z.a=dict(z.a,hand=.085);p=skia.Path();p.moveTo(-200,1180);p.quadTo(300,960,690,720);c.drawPath(p,Pt(LN,1,330));c.drawPath(p,Pt('B98444',1,304));c.drawLine(120,930,480,770,Pt('E6C08A',.9,20));q=skia.Path();q.moveTo(660,770);q.lineTo(745,690);c.drawPath(q,Pt(LN,1,300));c.drawPath(q,Pt('FFFFFF',1,274));z.hand((-.050,-.030),(1,.42),'flat',1);c.save();c.translate(1215+3*math.sin(t*5),400);c.rotate(62);rr(c,-95,-330,190,600,44,'2E2A5C',12);c.drawCircle(0,-250,34,Pt('E2263C'));c.drawCircle(0,-250,34,Pt(LN,1,8));[c.drawCircle(-46+46*i,-140+70*j,20,Pt(('9A8CE0','F6C445')[(i+j)%2])) for i in range(3) for j in range(4)];c.drawLine(-62,-300,-62,-60,Pt('8E84D8',.9,12));c.restore()
-    for j,(a,b_) in enumerate(((-.02,.058),(.022,.050),(.062,.036),(.098,.016))):f=z.tube([(a,b_+.030),(a+.012,b_-.052)],.047,smooth=0);z.fill(f,SK);z.line(f,.9);z.dash((a+.002,b_+.012),(a+.007,b_-.022),.008,SKD,.7)
-    g=K([(0,0),(1.2,1)],t,.2);x,y=1430,290;(star(c,x,y,120*max(0,1-abs(t-1.35)/.3)) if t>1.05 else 0)
+        d=t-T;X,Y,s=at('S',-1.72,1.05)
+        if d<.12:u=(d/.12)**1.7;c.save();c.rotate(-66*u,X+60,Y-.25*s);c.translate(-90*u,30*u);X1,Y1,H_=dadsofa(c,t,'S',0,lid=.02,tilt=15+10*u,mouth='flat',sit=.05,lh=(-.22,.55),rh=(.22,.60),lk='relax',rk='relax');c.restore();x,y=X,Y
+        else:b=.055*abs(math.sin((d-.12)*12))*math.exp(-(d-.12)*6);x,y,H_=lying(c,t,'S',rem=1,snz=0 if d<.40 else 1.,drop=b)
+        py=min(1,max(0,d/.46));z=1-py;X,Y,s=at('S',-1.72,1.05,.56);c.save();c.translate(X-10+90*math.sin(z*6)*z,Y-470*z*z-8);c.rotate(-3+30*math.sin(z*6)*z);p=skia.Path();W_,h1=.20*H_,.10*H_
+        for s_ in(-1,1):p=skia.Path();p.moveTo(0,-h1*.62);p.quadTo(s_*W_*.5,-h1*.66,s_*W_,h1*.30);p.lineTo(s_*W_*.97,h1*.62);p.quadTo(s_*W_*.5,-h1*.30,0,-h1*.22);p.close();c.drawPath(p,Pt('FBF6EA' if s_<0 else 'E9E1D2'));[c.drawLine(s_*W_*(.20+.24*j),-h1*(.36-.18*j),s_*W_*(.34+.24*j),-h1*(.24-.24*j),Pt('9A92B4',1,5)) for j in range(3)];c.drawPath(p,Pt(LN,1,6))
+        c.restore()
+        if d>.35:zed(c,x+10,y-90,t)
+def h4(c,t):   # the remote.  nobody is getting that out of there
+    b=5*math.sin(t*5);z=Pup(**DAD);z.sd=0;z.c=c;z.k=3300;z.lw=12;z.org=V(900,560+b);p=skia.Path();p.moveTo(-260,250+b);p.quadTo(250,330+b,640,500+b);c.drawPath(p,Pt(LN,1,330));c.drawPath(p,Pt('B98444',1,304));p2=skia.Path();p2.moveTo(-200,170+b);p2.quadTo(240,232+b,520,350+b);c.drawPath(p2,Pt('E6C08A',.9,20));q=skia.Path();q.moveTo(655,508+b);q.lineTo(748,548+b);c.drawPath(q,Pt(LN,1,292));c.drawPath(q,Pt('FFFFFF',1,266));c.drawLine(780,560+b,900,590+b,Pt(LN,1,214));c.drawLine(770,556+b,900,590+b,Pt(SK,1,190))
+    c.save();c.translate(1010,600+b);c.rotate(14+1.5*math.sin(t*5));remote(c,720);c.restore();z.hand((.030,-.018),(1,-.28),'fist',1,1.25)
+    x,y=1108,196+b;(star(c,x,y,150*max(0,1-abs(t-1.35)/.3)) if t>1.05 else 0)
 def h5(c,t):kid4.draw(c,930,1730,1400,turn=K([(0,-.1),(.16,.3)],t),lid=K([(0,1.),(.16,.5)],t),angr=0,brow=K([(0,.4),(.16,0)],t),browr=K([(0,.4),(.42,1.1)],t),look=(.5,0),mouth=St([(0,'flat'),(.20,'smirk')],t),tilt=K([(0,0),(.16,-7)],t),sway=K([(0,0),(.16,.4),(.32,0)],t))
 def h6(c,t):   # tiptoe
     x,y,H_=lying(c,t,'F',snz=.5);bricks(c,t,20,.92,0);D=t*.62;Hk=700;X=1690-D*Hk;w=gait(D,-1,0,step=.20,age='small',lean=9);up=abs(math.sin(2*math.pi*D/.40))
@@ -246,7 +275,7 @@ exec("B={}"+open('lamp.py').read().split("\nB={}")[1].split("def plate(n,bk):")[
 Z=lambda P,z0,z1,x,y,b:(P,(z0,x,y),(z1,x,y),b,0)
 LC,PC,GC,DC_,MC=(2.4,560,480),(2.5,1240,560),(2.5,880,500),(1.5,1020,470),(2.4,560,470)
 R25=lambda x:round(x*25)/25
-SH=[(a1,1.52,'NIGHT',(1.06,930,560),(1.12,960,560),0,0),(a2,.76,'NIGHT',(1.9,1100,420),(2.05,1100,420),12,0),(a3,.86,'NIGHT',(1.1,960,500),(1.16,960,500),3,0),(a4,1.56,'S',(1.,960,540),(1.08,960,520),0,0),
+SH=[(a1,1.52,'NIGHT',(1.06,930,560),(1.12,960,560),0,0),(a2,.76,'NIGHT',(1.9,1100,420),(2.05,1100,420),12,0),(a3,1.12,'NIGHT',(1.02,960,540),(1.06,980,530),2,0),(a4,1.56,'S',(1.,960,540),(1.08,960,520),0,0),
 (b1,1.92,'W',(1.,960,540),(1.10,860,560),0,0),(b2,1.64,*Z('N',1.0,1.10,960,540,7)),(b3,2.36,*Z('W',2.4,2.52,560,480,9)),(b4,2.0,*Z('W',2.5,2.62,900,470,9)),(b5,.84,*Z('W',2.5,2.5,560,480,9)),(b6,1.32,*Z('B',1.05,1.12,960,540,6)),(b7,1.20,'T',(1.,960,540),(1.16,990,470),2,0),(b8,1.36,*Z('B',1.14,1.22,960,540,6)),(b9,1.96,*Z('W',3.0,3.12,1408,700,5)),(b10,.92,*Z('B',1.05,1.05,960,540,6)),(b11,1.50,'T',(1.1,985,480),(1.1,985,480),2,0),(b12,1.60,*Z('W',2.4,2.52,1500,520,9)),(b13,1.0,'W',(1.06,960,540),(1.10,1040,540),0,0),(b14,1.20,*Z('W',2.4,2.4,560,480,9)),(b15,1.88,*Z('W',2.4,2.66,1500,520,9)),(b16,.84,*Z('W',3.0,3.1,1408,700,5)),
 (s2,1.20,*Z('W',2.5,2.62,700,470,9)),(s3,.0,*Z('T',1.,1.,960,540,2)),(s4,1.24,'M',(1.02,960,540),(1.02,960,540),0,0),(s5,R25(CL_['click']+.52),*Z('T',1.5,1.5,1020,470,9)),(s6,R25(max(1.62,CL_['long']+.34)),*Z('W',2.5,2.62,700,470,9)),(s7,R25(CL_['since']+.12),*Z('T',1.5,1.56,1020,470,9)),(s8,R25(CL_['what']+.14),*Z('W',2.7,2.7,700,470,9)),(s9,R25(max(1.32,CL_['lamp']+.50)),*Z('T',1.62,1.72,1020,470,9)),(b17,1.24,'W',(1.10,1000,560),(1.,960,540),0,0),
 (g1,1.10,'W',(1.12,1000,560),(1.18,1010,560),0,0),(g2,1.08,'W',(1.2,1090,590),(1.26,1100,590),2,0),(g3,1.12,'q7',(1.05,960,560),(1.12,980,560),2,0),(g4,1.52,*Z('B',1.05,1.12,960,540,6)),(g5,1.80,*Z('T',1.5,1.6,1020,470,9)),(g6,R25(1.82+CL_["dog"]+.10),*Z('B',1.6,1.66,960,700,16)),
