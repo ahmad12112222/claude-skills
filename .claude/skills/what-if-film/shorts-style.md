@@ -27,3 +27,11 @@ Flat puppets standing inside painted 3D places, with a camera that really flies 
 - An on-screen countdown must only ever go down. Print all its values in order.
 - Looking-up paintings have no ground. Join them with the front view (`front+up`).
 - Run a speech check on the finished file. Words starting "St" or "Sp" have a tiny silence after the S, and it is easy to cut the S off. `onset_` in `sndkit.py` handles it.
+
+## Second versions: looser (the user liked these, use them by default)
+- `loose.py` loads at the end of `live.py`. Shots hand over with whip pans, spins, tilts and zoom-throughs. A camera that would stand still swings round the character. Long shots jump in on a word. Bodies squash, stretch, drag and overshoot from how they moved a moment ago. The word being said lights up.
+- Open in the middle of the worst moment with a spoken promise, then cut or rewind (`rew`) to the start.
+- `X2.py` adds the new opening to `X1.py`. `X2s.py` adds a whoosh to every camera whip.
+- `bash ev.sh X2 12 118 20` lays the whole film out as small pictures. Always look at it: automatic jump-ins can aim at the wrong person, and swings can push through a narrow corridor wall (set `orbit`, `nopunch` or `PUNCH` for that shot).
+- `cov9.py` makes a tall cover. Words stay between y 240 and 1680, or profile grids cut them off.
+- A background job is stopped after two hours. Queue no more than four Shorts in one job.

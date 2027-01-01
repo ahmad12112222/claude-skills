@@ -209,3 +209,4 @@ def main9(VO_,NAME):
             p.stdin.write(f.tobytes())
             if k%150==149:print(f'{k+1} of {len(J)}, about {(time.time()-t0)/(k+1)*(len(J)-k-1)/60:.1f} minutes left',flush=True)
     p.stdin.close();p.wait();print(len(J),'frames',round(len(J)/FPS,2),'secs',round(time.time()-t0),'s',flush=True)
+exec(open('loose.py').read())
