@@ -7,7 +7,7 @@ bgr=lambda h:np.float32([int(h[i:i+2],16) for i in(4,2,0)])
 def over(im,L,glow=None,gs=40,ga=.9,rim=None,rd=(-9,-7),shade_=None,sh=(18,26)):
     col,a=L
     if glow:g=cv2.GaussianBlur(cv2.dilate(a,np.ones((25,25))),(0,0),gs)[...,None]*ga;im=im*(1-g)+bgr(glow)*g
-    d=cv2.GaussianBlur(np.roll(a,sh[::-1],(0,1)),(0,0),22)[...,None]*.45;im=im*(1-d)+bgr('0A0438')*d;col=col.copy()
+    d=cv2.GaussianBlur(cv2.warpAffine(a,np.float32([[1,0,sh[0]],[0,1,sh[1]]]),(W2,H2)),(0,0),22)[...,None]*.45;im=im*(1-d)+bgr('0A0438')*d;col=col.copy()
     if shade_:   # the side away from the light falls into colour
         g=np.linspace(0,1,W2,dtype=np.float32)[None,:,None];xs=np.where(a.max(0)>.5)[0];x0,x1=xs[0],xs[-1];g=np.clip((np.arange(W2)[None,:,None]-x0-(x1-x0)*.35)/((x1-x0)*.75),0,1).astype(np.float32);g=g if shade_[1]>0 else np.clip(1-(np.arange(W2)[None,:,None]-x0)/((x1-x0)*.75),0,1).astype(np.float32);col=col*(1-.55*g)+col*bgr(shade_[0])/255*.55*g
     if rim:r=np.clip(a-np.roll(a,(-rd[1],-rd[0]),(0,1)),0,1);r=cv2.GaussianBlur(np.clip(a-cv2.warpAffine(a,np.float32([[1,0,-rd[0]],[0,1,-rd[1]]]),(W2,H2)),0,1),(0,0),2.2)[...,None];col=col*(1-r*.92)+bgr(rim)*r*.92
