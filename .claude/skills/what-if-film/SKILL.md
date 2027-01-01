@@ -5,6 +5,8 @@ description: Make a "What If You..." animated story film (Miko-like 3D toon stic
 
 # What-If film with Claude + Blender
 
+**Look and movement: read `rich-style.md` first, then `puppet-style.md`.** The rich look is the newest: real-looking things, rooms with sunlight, gold edge light on the people, long arcs of movement.
+
 **Look and movement: read `puppet-style.md` first.** It is the user's chosen style (flat 2D puppets over 3D rooms). Use `toon-3d-style.md` for rooms only. Everything about cel-shaded 3D people below is the old way.
 
 Learned from: "I Spent Hundreds of Dollars Cracking Miko's Animation Style With Claude (Free Skill)" by The Ugly Version, https://www.youtube.com/watch?v=RLqEZrfC1AY (8:40, watched 2026-12-29).
