@@ -82,7 +82,7 @@ class Rich(Pup):
             by=cy+.425+.10*bo;d=ag*.0058   # brows: thick where they meet, thin at the end, a few hairs
             z=s.path([h(cx-q*.205,by-d-.045),h(cx-q*.20,by-d+.045),h(cx+q*.02,by+.100),h(cx+q*.25,by+d+.010),h(cx+q*.02,by+.018)],1,.9);s.fill(z,bc);s.line(z,.35,bc);[s.ln([h(cx-q*(.15-.10*j),by-d*(.7-.4*j)+.0),h(cx-q*(.11-.10*j),by-d*(.5-.4*j)+.055)],.35,mix(bc,'FFFFFF',.32),.9) for j in(0,1,2)]
             if o.get('nick') and q>0:s.ln([h(cx+.085,by-.03),h(cx+.125,by+.12)],1.5,SK)
-        if ag<-3 or an<-3:[s.ln([h(ox+q*.055,ey+.36),h(ox+q*.040,ey+.25)],.65,CR,.95) for q in(-1,1)]
+        if ag>3 or an>3:[s.ln([h(ox+q*.055,ey+.36),h(ox+q*.040,ey+.25)],.65,CR,.95) for q in(-1,1)]
         if br>.5:[s.ln([h(ox-.26+.04*j,ey+.70+.085*j),h(ox,ey+.735+.085*j),h(ox+.26-.04*j,ey+.70+.085*j)],.5,CR,.75) for j in(0,1)]
         s.ln([h(ox*1.1-.018,-.20+ey*.6),h(ox*1.1+.030,-.215+ey*.6)],.6,CR,.9)   # barely a nose
         m=p.get('mouth','smile');mx=ox*1.12;my=-.50+p.get('pitch',0.)*.6

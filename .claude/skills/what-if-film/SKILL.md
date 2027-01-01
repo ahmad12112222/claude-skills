@@ -5,6 +5,8 @@ description: Make a "What If You..." animated story film (Miko-like 3D toon stic
 
 # What-If film with Claude + Blender
 
+**Story for a secret-identity film: read `secret-identity-formula.md`.**
+
 **Look and movement: read `rich-style.md` first, then `puppet-style.md`.** The rich look is the newest: real-looking things, rooms with sunlight, gold edge light on the people, long arcs of movement.
 
 **Look and movement: read `puppet-style.md` first.** It is the user's chosen style (flat 2D puppets over 3D rooms). Use `toon-3d-style.md` for rooms only. Everything about cel-shaded 3D people below is the old way.
