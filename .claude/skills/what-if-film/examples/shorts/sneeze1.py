@@ -109,7 +109,7 @@ shot('a5',1.25,P_('sP'),lambda t:Cam(lerp((1.6,-.7,1.0),(.5,-.55,1.5),ease(t/1.1
 PO=(-.05,2.15,2.25)
 def a6(c,t,x):   # not even that
     fz(c,lambda:fly_pigeon(c,x,(PO[0]+.05,PO[1]+.1,3.05),.50,0,1.,1));x.put(ink,(.28,2.35,LVb),1.2,turn=-.45,lid=1.,eye=1.1,brow=1.,mouth=K([(0,0),(1.,0)],t) and 'dot' or 'wob',look=(-.6,.9),pitch=.10,tilt=-6,lh=(-.14,.50),rh=(.17,.44),lk='fist');x.prop(PO,lambda c:(c.rotate(3*math.sin(t*2)),poo(c,1.05)));X,Y,k,_=x.at(PO);[c.drawLine(X+math.cos(a)*.22*k,Y+math.sin(a)*.22*k,X+math.cos(a)*.34*k,Y+math.sin(a)*.34*k,Pt('FFFFFF',.9,.018*k)) for a in np.arange(8)*.785+t];motes(c,x)
-shot('a6',1.85,P_('sU'),lambda t:Cam(lerp((.75,.45,1.15),(-.55,.75,1.45),ease(t/1.7)),lerp((.15,2.4,1.5),(.02,2.3,2.15),ease(t/1.3)),lerp(24,33,ease(t/1.5)),lerp(-8,10,ease(t/1.7))),a6,**FZ);VO+=[('n4','a6',.02)]
+shot('a6',1.85,'s2/sA+s2/sU',lambda t:Cam(lerp((.75,.45,1.15),(-.55,.75,1.45),ease(t/1.7)),lerp((.15,2.4,1.5),(.02,2.3,2.15),ease(t/1.3)),lerp(24,33,ease(t/1.5)),lerp(-8,10,ease(t/1.7))),a6,**FZ,bg='6FA2CC');VO+=[('n4','a6',.02)]
 # the sensible thing
 def b1(c,t,x):   # moustache
     p=(1.1,2.9,LVb);fz(c,lambda:x.put(cop,p,1.78,turn=-.05,lid=.9,mouth='flat',lh=(-.15,.44),rh=(.15,.44),brow=.3));u=cl((t-.12)/.45);R_=cop
@@ -136,10 +136,10 @@ shot('b4',1.66,P_('sP'),lambda t:Cam(lerp((.45,.9,.55),(.45,-.35,.80),ease(t/1.5
 # then you look up
 def c1(c,t,x):
     x.put(ink,(.55,2.0,LVb),1.2,turn=.1,lid=St([(0,'happy'),(.30,1.)],t),eye=K([(0,1.),(.45,1.15)],t),brow=K([(0,.6),(.45,1.3)],t),mouth=St([(0,'smile'),(.5,'dot')],t),look=(0,K([(0,0),(.35,.95)],t)),pitch=K([(0,0),(.4,.14)],t),lh=(-.17,.42),rh=(.17,.42));fz(c,lambda:x.prop(PI,lambda c:piano(c,14)));motes(c,x)
-shot('c1',1.52,P_('sU'),lambda t:(lambda u:Cam(lerp((.55,.35,1.15),(.85,.75,1.0),u),lerp((.55,2.2,1.05),(1.05,3.0,5.9),u),lerp(27,34,u),lerp(0,11,u)))(ease((t-.62)/.5)),c1,**FZ);VO+=[('n6','c1',.0)]
+shot('c1',1.52,'s2/sA+s2/sU',lambda t:(lambda u:Cam(lerp((.55,.35,1.15),(.85,.75,1.0),u),lerp((.55,2.2,1.05),(1.05,3.0,5.9),u),lerp(27,34,u),lerp(0,11,u)))(ease((t-.62)/.5)),c1,**FZ,bg='6FA2CC');VO+=[('n6','c1',.0)]
 def c2(c,t,x):   # a piano
     fz(c,lambda:x.prop(PI,lambda c:piano(c,14)));X,Y,k,_=x.at((1.1,3.0,7.1));X2,Y2,k2,_=x.at((1.1,3.0,9.35));fz(c,lambda:([c.drawLine(X+q*.5*k,Y+.3*k,X,Y-.25*k,Pt(LN,1,.05*k)) for q in(-1,1)],c.drawLine(X,Y-.25*k,X+.1*k,Y-.7*k,Pt(LN,1,.05*k)),c.drawLine(X2,Y2,X2+.12*k2,Y2+.9*k2,Pt(LN,1,.04*k2))));motes(c,x)
-shot('c2',1.10,P_('sU'),lambda t:Cam(lerp((1.5,1.3,2.9),(.55,1.2,4.2),ease(t/1.0)),lerp((1.1,3.0,6.2),(1.1,3.0,6.4),t),lerp(24,29,ease(t)),lerp(14,-10,ease(t/1.0))),c2,**FZ);VO+=[('n7','c2',.03)]
+shot('c2',1.10,'s2/sA+s2/sU',lambda t:Cam(lerp((1.5,1.3,2.9),(.55,1.2,4.2),ease(t/1.0)),lerp((1.1,3.0,6.2),(1.1,3.0,6.4),t),lerp(24,29,ease(t)),lerp(14,-10,ease(t/1.0))),c2,**FZ,bg='6FA2CC');VO+=[('n7','c2',.03)]
 def c3(c,t,x):
     fz(c,lambda:(nan_(x,NP,t),bag(c,nan,(-.19,.36),nan.k*.9),x.prop(PI,lambda c:piano(c,14))));X,Y,k,_=x.at(NP);u=ease((t-.8)/.3)
     c.save();c.translate(X,Y);c.scale(1,.32);c.drawCircle(0,0,.95*k*(1+.05*math.sin(t*10)),Pt('140A40',.42*u,0,.04*k));c.drawCircle(0,0,.95*k*(1+.05*math.sin(t*10)),Pt('FF3A3A',u,.07*k));c.restore()
@@ -198,7 +198,7 @@ def mk(i):
         x.put(ink,me,1.2,turn=(-.4,.3,-.3,.4,0,0)[i],lid=(1.,.9,1.,.9,.6,1.)[i],brow=.9,mouth=((.6,1.,.6),'smile',(.8,1.2,.4),'smirk','wob','wob')[i],lk='flat',rk='flat',la=90 if i>2 else None,ra=90 if i==5 else None,ltop=i in(1,),rtop=i in(2,),bob=-.03+.03*up,tilt=(0,4,-4,3,-3,0)[i],look=(0,.5) if i in(1,2) else (0,0));stack(c,ink,i+(1 if t>.12 else 0),t);X,Y,k,_=x.at((p[0]+.42,p[1],1.35));words(c,str(i+1),540+(-300 if i%2 else 300),560,300,('FFE65A','6FE3FF','FF9AD8','8CF07A','FFB04A','FFE65A')[i],K([(0,0),(.05,1)],t,.13));motes(c,x,.7)
     return f
 for i in range(6):
-    e_,ro,dx=ANG[i];shot(f'e{i+1}',WD[i+1]-WD[i] if i<5 else 1.06,P_('sD') if i in(1,4) else WA,(lambda e_,ro,i:lambda t:Cam(lerp(np.array(e_)+np.array((.25*(-1)**i,-.25,.05)),e_,outq(t/.3)),(DK[i][0]+.36,DK[i][1],.72 if i not in(1,4) else .75),27,ro+6*(t-.3)))(e_,ro,i),mk(i),**FZ)
+    e_,ro,dx=ANG[i];shot(f'e{i+1}',WD[i+1]-WD[i] if i<5 else 1.06,P_('sD') if i in(1,4) else WA,(lambda e_,ro,i:lambda t:Cam(lerp(np.array(e_)+np.array((.25*(-1)**i,-.25,.05)),e_,outq(t/.3)),(DK[i][0]+.36,DK[i][1],.72 if i not in(1,4) else .75),27,ro+6*(t-.3)))(e_,ro,i),mk(i),**FZ,bg='6FA2CC')
 def f1(c,t,x):x.put(ink,(1.6,-.2,0),1.2,turn=K([(0,0),(.2,.6),(.55,-.6)],t),lid=1.,eye=1.1,brow=1.2,mouth='dot',look=(K([(0,0),(.2,.7),(.55,-.7)],t),-.2),lh=(-.33,.66),rh=(.33,.66),lk='flat',rk='flat',la=90,ra=90);stack(c,ink,6,t);motes(c,x)
 shot('f1',1.10,P_('sA'),lambda t:Cam((1.6+1.3*math.sin(-.5+1.1*t),-.2-2.1*math.cos(-.5+1.1*t),1.1),(1.6,-.2,.95),26,-4+6*t),f1,**FZ);VO+=[('n16','f1',.08)]
 D7=(-1.18,-1.50,0.)
@@ -259,7 +259,7 @@ def j2(c,t,x):x.put(ink,ME,1.2,turn=-.15,lid=.62,brow=.3,mouth='smirk' if t<1.15
 shot('j2',1.80,P_('sP'),lambda t:Cam(lerp((.5,.0,.95),(.05,.60,1.04),ease(t/1.7)),(0,2.2,1.04),27,lerp(4,-3,t/1.8)),j2);VO+=[('n18','j2',.0)]
 def j3(c,t,x):   # one thing
     u=ease((t-.95)/.35);z=lerp(2.9,1.55,inq((t-1.25)/.72)).item();fly_pigeon(c,x,(PO[0]+.3+.9*t,PO[1]+.2,3.35),.50,t,math.sin(t*16),1);x.prop((0,2.15,z),lambda c:poo(c,1.15,.5*cl((t-1.2)/.5)));x.put(ink,ME,1.2,turn=0,lid=1.,eye=K([(0,1.),(1.05,1.18)],t),brow=K([(0,.4),(.95,1.4)],t),mouth=St([(0,'smile'),(1.0,'dot')],t),look=(0,K([(0,0),(.95,.95)],t)),pitch=K([(0,0),(.95,.15)],t),lh=(-.17,.42),rh=(.17,.42))
-shot('j3',1.98,P_('sU'),lambda t:(lambda u:Cam(lerp((.35,.55,1.0),(-.15,.95,1.15),u),lerp((0,2.2,1.0),(0,2.2,1.75),u),27,lerp(0,-7,u)))(ease((t-.85)/.45)),j3,slow=.5);VO+=[('n19','j3',.0)]
+shot('j3',1.98,'s2/sA+s2/sU',lambda t:(lambda u:Cam(lerp((.35,.55,1.0),(-.15,.95,1.15),u),lerp((0,2.2,1.0),(0,2.2,1.75),u),27,lerp(0,-7,u)))(ease((t-.85)/.45)),j3,bg='7CC4EC',slow=.5);VO+=[('n19','j3',.0)]
 def j4(c,t,x):   # splat
     hit=.07;d=t-hit;x.put(ink,ME,1.2,turn=0,shadow=0,lid=.02 if d<.5 else .5,brow=1. if d<.5 else -.2,mouth='wob' if d<.5 else 'flat',pitch=.12 if d<0 else K([(0,.12),(.0,-.06),(.25,0)],max(0,d),.1),lh=(-.17,.42),rh=(.17,.42),tilt=0)
     if d>0:splat(c,t)

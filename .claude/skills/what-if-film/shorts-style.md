@@ -23,3 +23,7 @@ Flat puppets standing inside painted 3D places, with a camera that really flies 
 - Keep night scenes bright enough to read on a phone.
 - Before stopping a painting, check which shots use it.
 - Words drawn inside something measured in metres need `mt`, or the letters space badly.
+- Check the first, middle and last moment of every shot, not just one frame. Most faults were at the edges.
+- An on-screen countdown must only ever go down. Print all its values in order.
+- Looking-up paintings have no ground. Join them with the front view (`front+up`).
+- Run a speech check on the finished file. Words starting "St" or "Sp" have a tiny silence after the S, and it is easy to cut the S off. `onset_` in `sndkit.py` handles it.

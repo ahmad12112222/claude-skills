@@ -1,4 +1,5 @@
 """SIXTY SECONDS TO GET HOME.   home1.py - [shot.frame,..] | run"""
+import os
 import live;from live import *
 _s=open('sneeze1.py').read();_d=open('doors1.py').read()
 P4=lambda k:f's4/{k}';P2=lambda k:f's2/{k}';P3=lambda k:f's3/{k}';WA='+'.join(P2(k) for k in('sW','sE','sA'))
@@ -84,12 +85,12 @@ def a4(c,t,x):   # in
     u=cl((t-.10)/.42);X0=-1.6+(0 if t<.52 else 5.2*(t-.52)**1.35)
     if t<.52:X,Y,k,_=x.at((-1.6,-1.4,0));c.save();c.translate(X,Y);c.scale(k,k);trol(c,0);c.restore();x.put(ink,arc((-3.1,-1.4,.0),(-1.62,-1.38,.12),.75)(u),1.2,side=1,walk=1,turn=.6,lean=16,lft=(.22,.12),rft=(-.22,.05),lh=(.32,.72),rh=(-.28,.66),lk='open',rk='open',mouth=(.9,1.2,.5),lid=.9,brow=.5,sway=-.8);c.save();c.translate(X,Y);c.scale(k,k);basket_(c);c.restore()
     else:ride(x,c,(X0,-1.4,0),t,mouth=(.9,1.3,.8),brow=.6);streaks(c,t,0,30,'FFFFFF',.55,5,8)
-shot('a4',1.25,WA,lambda t:Cam((-1.5+(0 if t<.5 else 4.6*(t-.5)**1.3),-4.6,.72),(-1.35+(0 if t<.5 else 5.2*(t-.5)**1.3),-1.3,.85),24,lerp(7,-9,ease(t))),a4,bg='7CC4EC',ck=(57,54))
+shot('a4',1.55,WA,lambda t:Cam((-1.5+(0 if t<.5 else 4.6*(t-.5)**1.3),-4.6,.72),(-1.35+(0 if t<.5 else 5.2*(t-.5)**1.3),-1.3,.85),24,lerp(7,-9,ease(t))),a4,bg='7CC4EC',ck=(57,54))
 def a5(c,t,x):   # downhill, apparently
     y0=(4.6-5.4*t);r=np.random.default_rng(4)
     x.put(cop,(y0-1.9,-.1+.9*ease(t/.5),0),1.78,turn=-.2,lid=1.,brow=1.2,mouth=(.9,1.1,-.3),lh=(-.33,.80),rh=(.33,.80),lk='open',rk='open',turn2=-30*ease(t/.6));x.put(nan,(y0-2.8,-2.9-.6*ease(t/.6),0),1.50,turn=.2,lid=1.,brow=1.2,mouth=(.8,1.1,-.3),lh=(-.30,.70),rh=(.30,.70),lk='open',rk='open',turn2=18*ease(t/.6))
     ridef(x,c,(y0,-1.5,0),t,mouth=say_('i2',.28,t,-.3,(1.,1.25,-.1)));[(c.save(),c.translate(*(x.at((y0-.4+r.uniform(-1,1),-1.5+r.uniform(-1,1),r.uniform(.1,1.8)))[:2])),c.rotate(t*700+i*50),c.drawOval(skia.Rect.MakeXYWH(-18,-9,36,18),Pt(('6DB36A','F2B632','F0668E')[i%3])),c.restore()) for i in range(16)];streaks(c,t,90,20,'FFFFFF',.45,5,7)
-shot('a5',1.62,P2('sB'),lambda t:Cam((1.2-4.9*t*1.0,-1.35+.3*math.sin(t*3),.62),(7.2-5*t,-1.5,1.15),22,8*math.sin(t*4.5)),a5,ck=(54,50),shake=.010);VO+=[('i2','a5',.28)]
+shot('a5',1.92,P2('sB'),lambda t:Cam((1.2-4.9*t*1.0,-1.35+.3*math.sin(t*3),.62),(7.2-5*t,-1.5,1.15),22,8*math.sin(t*4.5)),a5,ck=(54.2,52.6),shake=.010);VO+=[('i2','a5',.28)]
 def a6(c,t,x):   # rules are rules
     X,Y,k,_=x.at((2.9,1.6,.1));c.drawLine(X,Y,X,Y-2.3*k,Pt(LN,1,.14*k));c.drawLine(X,Y,X,Y-2.3*k,Pt('5A6080',1,.09*k));rr(c,X-.24*k,Y-3.35*k,.48*k,1.15*k,.12*k,'2A2150',.03*k,0);gr=t>2.72
     for i,(cc,on) in enumerate((('FF3A3A',not gr),('F6C445',0),('4FE07A',gr))):
@@ -100,10 +101,10 @@ def a6(c,t,x):   # rules are rules
     x.put(nan,(nx,-2.0,0),1.50,**g);h=nan.P((.0,.40)) if 0 else None;streaks(c,t,0,24,'FFFFFF',.5*(t>2.85),5,8)
 def a6b(c,t,x):   # him, waiting
     ridef(x,c,(0.6,-1.4,0),0,turn=K([(0,0),(.55,.4)],t),mouth='flat',lid=.5,eye=1.,brow=.1,look=(K([(0,-.5),(.55,.5)],t),0),lh=(-.28,.52),rh=(.28,.52+.03*(math.sin(t*24)>0)),lk='flat',rk='flat',sway=0,sweat=());X,Y,k,_=x.at((.6,-1.4,0))
-shot('a6',1.55,WA,lambda t:Cam(lerp((.2,-5.6,1.25),(.3,-5.3,1.3),t/1.5),(.55,-1.2,1.35),24,0),a6,bg='7CC4EC',ck=(50,47),pop=1)
-shot('a6b',1.05,P2('sA'),lambda t:Cam((.6,-3.2,.98),(.6,-1.4,.95),26,0),a6b,ck=(47,45))
+shot('a6',1.55,WA,lambda t:Cam(lerp((.2,-5.6,1.25),(.3,-5.3,1.3),t/1.5),(.55,-1.2,1.35),24,0),a6,bg='7CC4EC',ck=(52.6,51.7),pop=1)
+shot('a6b',1.05,P2('sA'),lambda t:Cam((.6,-3.2,.98),(.6,-1.4,.95),26,0),a6b,ck=(51.7,51.1))
 def a7(c,t,x):a6(c,t+2.30,x)
-shot('a7',1.15,WA,lambda t:Cam((.3,-5.3,1.3),(.55+.9*max(0,t-.5)**2,-1.2,1.35),24,0),a7,bg='7CC4EC',ck=(45,44))
+shot('a7',1.15,WA,lambda t:Cam((.3,-5.3,1.3),(.55+.9*max(0,t-.5)**2,-1.2,1.35),24,0),a7,bg='7CC4EC',ck=(51.1,50.3))
 # fifty: a wedding
 def b1(c,t,x):
     x.put(vic,(-.2,11.4,.32),1.74,turn=0,lid=1.,mouth='dot',brow=1.,lh=(-.06,.50),rh=(.06,.50),lk='flat',rk='flat',ltop=1,rtop=1);x.put(groom,(-.75,9.8,0),1.78,turn=.1,lid=1.,mouth='dot',brow=1.);x.put(bride,(.55,9.6,0),1.66,turn=-.1,lid=1.,mouth='dot',brow=1.1);veil(c,bride);crowdw(c,t,x);y=-1.6+4.2*t
@@ -130,7 +131,7 @@ def c1(c,t,x):
     x.put(TM[5],(0,7.4,0),1.35,turn=0,lid=1.,brow=.9,mouth='dot',lh=(-.33,.72),rh=(.33,.72),lk='open',rk='open',bob=-.05+.02*math.sin(t*8));L=[(4.6,-3.4+2.2*t,1,0),(3.4,2.8-2.*t,-1,1),(5.6,1.4+1.8*t,1,2)]
     for y,px,sd,i in sorted(L,reverse=1):runner(x,TM[(i*2)%6],(px,y,0),t,sd,i*.3)
     X0=-5.2+5.6*t;ride(x,c,(X0,2.2,0),t,('veil',),mouth=(.9,1.3,.2));runner(x,TM[3],(X0+1.9,1.7,0),t,1,.2,mouth=(1.,1.1,-.3),look=(-.6,0));streaks(c,t,0,24,'FFFFFF',.45,5,8)
-shot('c1',2.30,P4('gF'),lambda t:Cam((-3.6+4.3*t,-2.6,.85),(-3.4+4.9*t,2.6,1.0),23,lerp(-8,8,t/2.2)),c1,ck=(41,37),pop=1);VO+=[('n5','c1',.0),('n6','c1',.0)]
+shot('c1',2.55,P4('gF'),lambda t:Cam((-3.6+4.3*t,-2.6,.85),(-3.4+4.9*t,2.6,1.0),23,lerp(-8,8,t/2.2)),c1,bg='5DBB49',ck=(41,37),pop=1);VO+=[('n5','c1',.0),('n6','c1',.0)]
 VO[-2]=('n5','c1',.0);VO[-1]=('n6','c1',.60)
 def c2(c,t,x):   # off the front of the trolley, and in
     h=.34;u=(t-h)/.50;ridef(x,c,(-.15,lerp(-1.4,.6,ease(t/1.2)).item(),0),t,('veil',),mouth=(1.,1.25,0) if t<.8 else 'dot',lk='open') if 0 else None
@@ -140,12 +141,12 @@ def c2(c,t,x):   # off the front of the trolley, and in
     X,Y,k,_=x.at(B);ball(c,X,Y,.14*k,t*900)
     if t>h and t<h+.25:X,Y,k,_=x.at((-.45,2.4,.55));[c.drawLine(X+math.cos(a)*.2*k,Y+math.sin(a)*.2*k,X+math.cos(a)*(.3+2.*(t-h))*k,Y+math.sin(a)*(.3+2.*(t-h))*k,Pt('FFFFFF',1,.05*k)) for a in np.arange(10)*.628];words(c,'DONK!',300,760,130,'FFE65A',K([(0,0),(.0,1)],t-h,.12))
     if u>1:words(c,'GOAL!',540,560,280,'FFE65A',K([(0,0),(.0,1)],t-h-.5,.14));r=np.random.default_rng(3);[(c.save(),c.translate(r.uniform(0,W),-60+(t-h-.5)*r.uniform(500,1300)),c.rotate(t*400+i*30),c.drawRect(skia.Rect.MakeXYWH(-12,-8,24,16),Pt(('F0507A','F6C445','4FC0B8','FFFFFF')[i%4])),c.restore()) for i in range(50)]
-shot('c2',1.62,P4('gF'),lambda t:Cam(lerp((-1.6,-1.9,.60),(-.4,-1.6,.95),ease(t/1.2)),lerp((-.8,3.0,.9),(.9,8.,1.35),ease((t-.3)/.5)),lerp(23,27,ease((t-.4)/.5)),lerp(8,-7,ease(t/1.2))),c2,ck=(37,34),shake=lambda t:.02*math.exp(-max(0,t-.34)*7)*(t>.34)+.02*math.exp(-max(0,t-.84)*5)*(t>.84));VO+=[('n7','c2',.70)]
+shot('c2',1.97,P4('gF'),lambda t:Cam(lerp((-1.6,-1.9,.60),(-.4,-1.6,.95),ease(t/1.2)),lerp((-.8,3.0,.9),(.9,8.,1.35),ease((t-.3)/.5)),lerp(23,27,ease((t-.4)/.5)),lerp(8,-7,ease(t/1.2))),c2,ck=(37,34),shake=lambda t:.02*math.exp(-max(0,t-.34)*7)*(t>.34)+.02*math.exp(-max(0,t-.84)*5)*(t>.84));VO+=[('n7','c2',.70)]
 def c3(c,t,x):   # I scored?
     b=.06*abs(math.sin(t*10));[x.put(TM[i],((-1.5+1.0*i),1.9+.3*(i%2),.1*abs(math.sin(t*10+i))),1.35,turn=(.4,.2,-.2,-.4)[i],lid='happy',mouth=(1.,1.25,1.),lh=(-.28,.92),rh=(.28,.92),lk='fist',rk='fist',ltop=1,rtop=1) for i in range(4)]
     x.put(ink,(0,1.1,1.12+b),1.2,turn=K([(0,-.3),(.5,.3)],t),sit=.0,shadow=0,lid=1.,eye=1.1,brow=1.3,mouth=say_('i4',.10,t,.8,'smile'),lh=(-.28,.56),lk='open',rh=(.28,.84+.03*math.sin(t*12)),rk='fist',rtop=1);worn(c,ink,t,('veil','medal'));cup(c,ink,(.28,.84+.03*math.sin(t*12)))
     [x.put(TM[i],(q*.42,1.05,-.02+b),1.35,turn=-q*.1,lid='happy',mouth=(1.,1.25,1.),lh=(-.13 if q>0 else -.20,.98 if q>0 else .5),rh=(.13 if q<0 else .20,.98 if q<0 else .5),lk='flat',rk='flat') for i,q in((0,-1),(1,1))];r=np.random.default_rng(3);[(c.save(),c.translate(r.uniform(0,W),(r.uniform(0,H)+t*r.uniform(300,800))%H),c.rotate(t*400+i*30),c.drawRect(skia.Rect.MakeXYWH(-12,-8,24,16),Pt(('F0507A','F6C445','4FC0B8','FFFFFF')[i%4])),c.restore()) for i in range(44)]
-shot('c3',1.35,P4('gF'),lambda t:Cam((.9*math.sin(-.5+.8*t),-1.55,.75),(0,1.3,1.45),24,-5+9*t),c3,ck=(34,31));VO+=[('i4','c3',.10)]
+shot('c3',1.75,P4('gF'),lambda t:Cam((.9*math.sin(-.5+.8*t),-1.55,.75),(0,1.3,1.45),24,-5+9*t),c3,ck=(34,31));VO+=[('i4','c3',.10)]
 # thirty: washing
 def sheetd(c,x,p0,w,h,col,t,pat=0,open_=0.):
     n=10;T_=[];B=[]
@@ -158,20 +159,20 @@ def d1(c,t,x):
     y=.95;z=1.92;x0=-7.6+6.6*t;c.drawLine(*x.at((-9,y,z))[:2],*x.at((0,y,z))[:2],Pt(LN,1,7));cut=lambda a:cl((x0+.6-a)/.5)
     sheetd(c,x,(-7.4,y+.05,z),1.5,1.15,'F6C445',t,1);ride(x,c,(x0,y-.02,0),t,('veil','medal','cup'),mouth=(1.,1.2,-.2),eye=1.,lid=1. if x0<-5.2 else .02);sheetd(c,x,(-5.6,y-.08,z),1.6,1.2,'4FC0D8',t,2,1.2*cut(-5.6)*(x0<-3.6));sheetd(c,x,(-3.7,y-.08,z),1.1,1.0,'F0668E',t,1,1.2*cut(-3.7));streaks(c,t,0,24,'FFFFFF',.5,5,8)
     for i in range(12):r=np.random.default_rng(i);X,Y,k,_=x.at((x0-.4-r.uniform(0,1.6),y-.2,r.uniform(.4,2.)));c.save();c.translate(X,Y);c.rotate(t*500+i*60);rr(c,-.05*k,-.02*k,.10*k,.04*k,.01*k,'E8C080',3,0);c.restore()
-shot('d1',1.05,P4('bW'),lambda t:Cam((-6.6+5.2*t,-2.5,.95),(-6.5+5.7*t,1.,1.0),24,lerp(7,-9,t)),d1,ck=(30,27),pop=1);VO+=[('n8','d1',.0)]
+shot('d1',1.17,P4('bW'),lambda t:Cam((-6.6+5.2*t,-2.5,.95),(-6.5+5.7*t,1.,1.0),24,lerp(7,-9,t)),d1,ck=(30,27),pop=1);VO+=[('n8','d1',.0)]
 def d2(c,t,x):   # wearing it
     x0=-7.2+2.6*t;X,Y,k=ride(x,c,(x0,.4,0),t,('veil','medal','pants','cup'),lid=K([(0,.02),(.5,1.)],t),eye=1.05,mouth='wob' if t<.9 else 'flat',brow=.9,tilt=5*math.sin(t*6),look=(.0,.9 if .6<t<1.2 else 0));[sheetd(c,x,(a,1.6,1.9),.9,.9,cc,t,i%2+1) for i,(a,cc) in enumerate(())];streaks(c,t,0,26,'FFFFFF',.5,5,8)
-shot('d2',1.95,P4('bW'),lambda t:Cam((-7.0+2.6*t,-1.45,.95),(-7.05+2.6*t,.45,.90),25,6*math.sin(t*4)),d2,ck=(27,21));VO+=[('n9','d2',.0)]
+shot('d2',2.13,P4('bW'),lambda t:Cam((-7.0+2.6*t,-1.45,.95),(-7.05+2.6*t,.45,.90),25,6*math.sin(t*4)),d2,ck=(27,21));VO+=[('n9','d2',.0)]
 def d3(c,t,x):   # hitching a lift
     X0=-2.2+6.2*t;b=.03*math.sin(t*24);x.prop((X0+8.0,-1.0,b*.5),lambda c:bus_side(c,t*24,face=dict(mouth='smile')));x.prop((X0+4.2,-1.05,4.05+.68),lambda c:piano(c,0,1,t));A_=x.at((X0+4.6,-1.05,5.45));pigeon(c,A_[0],A_[1],.42*A_[2],t)
     for i in range(5):a=(t*1.3+i/5)%1;c.save();c.translate(A_[0]+(a*.9-.4)*A_[2],A_[1]-(.3+.9*a)*A_[2]);c.drawCircle(0,0,.06*A_[2],Pt(LN));c.drawLine(.05*A_[2],0,.05*A_[2],-.24*A_[2],Pt(LN,1,.03*A_[2]));c.drawLine(.05*A_[2],-.24*A_[2],.17*A_[2],-.18*A_[2],Pt(LN,1,.04*A_[2]));c.restore()
     X,Y,k=ride(x,c,(X0-.55,-1.4,0),t,('veil','medal','pants','cup'),lh=(.34,.66),lk='fist',mouth=(.9,1.35,1.),lid='happy',brow=.8,lean=-16);q=ink.P((.34,.66)) if 0 else None;streaks(c,t,0,40,'FFFFFF',.6,6,9)
-shot('d3',1.75,WA,lambda t:Cam((-2.0+5.9*t,-5.6,1.5),(-1.4+6.1*t,-1.1,lerp(1.1,1.9,ease(t/1.5)).item()),23,lerp(-9,7,t/1.7)),d3,bg='7CC4EC',ck=(21,20),shake=.006)
+shot('d3',2.05,WA,lambda t:Cam((-2.0+5.9*t,-5.6,1.5),(-1.4+6.1*t,-1.1,lerp(1.1,1.9,ease(t/1.5)).item()),23,lerp(-9,7,t/1.7)),d3,bg='7CC4EC',ck=(21,20),shake=.006)
 # twenty: the dog
 def e1(c,t,x):
     x0=-3.0+5.4*t;DX,DY,k,_=x.at((x0-1.55+.35*ease((t-.7)/.5),-1.42,0));duke.stand(c,DX,DY,.95*k,run=(t*2.6)%1,t=t,lid=1.,ang=24,mouth=.4+.5*(math.sin(t*22)>0));ride(x,c,(x0,-1.4,0),t,('veil','medal','pants','cup'),turn=-.1,look=(-.9,0),mouth=(1.,1.25,-.3),brow=1.4);streaks(c,t,0,34,'FFFFFF',.55,5,8)
     if .25<t<.9:words(c,'WOOF!',330,620,170,'FFE65A',K([(0,0),(.25,1)],t,.14))
-shot('e1',2.05,WA,lambda t:Cam((-3.2+5.0*t,-4.7,.70),(-3.3+5.3*t,-1.4,.85),23,lerp(9,-8,t/1.9)),e1,bg='7CC4EC',ck=(20,15),pop=1,shake=.006);VO+=[('n10','e1',.0),('n11','e1',.48)]
+shot('e1',2.30,WA,lambda t:Cam((-3.2+5.0*t,-4.7,.70),(-3.3+5.3*t,-1.4,.85),23,lerp(9,-8,t/1.9)),e1,bg='7CC4EC',ck=(20,15),pop=1,shake=.006);VO+=[('n10','e1',.0),('n11','e1',.48)]
 def e2(c,t,x):   # not my trousers
     d=t-.34;x0=1.2+.9*min(t,.4);b=d>0
     if not b:DX,DY,k,_=x.at((x0-1.15+.5*t,-1.42,0));duke.stand(c,DX,DY,.95*k,run=(t*2.6)%1,t=t,lid=1.,ang=24,mouth=1.);ride(x,c,(x0,-1.4,0),t,('veil','medal','pants','cup'),turn=-.1,mouth=(1.,1.25,-.3),brow=1.4)
@@ -179,22 +180,23 @@ def e2(c,t,x):   # not my trousers
         rx=x0+3.2*d;X,Y,k,_=x.at((x0-.6-.5*d,-1.42,0));duke.sit(c,X,Y,.86*k,t=t,lid=.5,ang=20,mouth=.1,tilt=12*math.sin(t*18));rr(c,X-.10*k,Y-.66*k+10*math.sin(t*18),.34*k,.15*k,.05*k,'2A3A8E',.016*k);rr(c,X-.06*k,Y-.60*k+10*math.sin(t*18),.12*k,.36*k,.04*k,'2A3A8E',.016*k);rr(c,X+.10*k,Y-.60*k+10*math.sin(t*18),.12*k,.34*k,.04*k,'2A3A8E',.016*k)
         g=gait(t*4.6/1.2,1,1,age='kid');g.update(turn=.3,lid=1.,eye=1.15,brow=1.4,mouth=say_('i5',.36,t,-.3,'wob'),lh=(.02,.36),rh=(-.04,.36),lk='flat',rk='flat',ltop=1,rtop=1);x.put(inkB,(rx,-1.35,0),1.2,**g);worn(c,inkB,t,('veil','medal','pants'))
     if b and d<.4:words(c,'RRRIP!',640,560,180,'FFE65A',K([(0,0),(.0,1)],d,.13))
-shot('e2',1.72,WA,lambda t:Cam((1.5+1.7*t,-4.3,.75),(1.35+2.1*t,-1.4,.82),24,lerp(-7,6,t/1.7)),e2,bg='7CC4EC',ck=(15,11),shake=lambda t:.03*math.exp(-max(0,t-.34)*8)*(t>.34));VO+=[('i5','e2',.36)]
+shot('e2',1.75,WA,lambda t:Cam((1.5+1.7*t,-4.3,.75),(1.35+2.1*t,-1.4,.82),24,lerp(-7,6,t/1.7)),e2,bg='7CC4EC',ck=(15,11),shake=lambda t:.03*math.exp(-max(0,t-.34)*8)*(t>.34));VO+=[('i5','e2',.36)]
 def e3(c,t,x):   # he is wearing them
     X0=-.8+4.4*t;DX,DY,k,_=x.at((X0-2.4+3.2*ease(t/1.2),-.35,0));k*=1.05;duke.stand(c,DX,DY,.95*k,run=(t*2.6)%1,t=t,lid=.8,ang=-6,mouth=.5,tongue=1)
     c.save();c.translate(DX-.30*k,DY-.62*k);c.rotate(-8+8*math.sin(t*16));rr(c,-.30*k,-.18*k,.46*k,.16*k,.05*k,'2A3A8E',.016*k);[rr(c,-.72*k,-.17*k+.15*q*k+.03*k*math.sin(t*18+q),.50*k,.12*k,.05*k,'2A3A8E',.016*k) for q in(0,1)];c.restore()
     g=gait(t*4.4/1.2,1,1,age='kid');g.update(turn=.45,lid=K([(0,1.),(.75,.6)],t),brow=K([(0,1.2),(.75,-.1)],t),mouth=(1.,1.2,-.2) if t<.75 else 'flat',look=(.6 if t>.6 else 0,0));x.put(inkB,(X0,-1.5,0),1.2,**g);worn(c,inkB,t,('veil','medal','pants'));streaks(c,t,0,26,'FFFFFF',.5,5,8)
-shot('e3',1.45,WA,lambda t:Cam((-.6+4.4*t,-4.8,.8),(-.6+4.5*t,-1.4,.90),28,lerp(6,-6,t/1.4)),e3,bg='7CC4EC',ck=(11,10))
+shot('e3',1.70,WA,lambda t:Cam((-.6+4.4*t,-4.8,.8),(-.6+4.5*t,-1.4,.90),28,lerp(6,-6,t/1.4)),e3,bg='7CC4EC',ck=(11,10))
 # ten: the roofs
 RZ=lambda X:7.0   # the ridge
-def f1(c,t,x):
-    X0=-9.4+5.0*t;g=gait(t*5.0/1.2,1,1,age='kid');g.update(turn=.5,lid=1.,brow=1.2,mouth=(1.,1.2,-.2),shadow=0);DX,DY,k,_=x.at((X0-1.7,6.25,6.92));duke.stand(c,DX,DY,.95*k,run=(t*2.6)%1,t=t,lid=1.,ang=10,mouth=.5,tongue=1);x.put(inkB,(X0,6.2,6.95),1.2,**g);worn(c,inkB,t,('veil','medal','pants'));cup(c,inkB,g['rh'],t);streaks(c,t,0,26,'FFFFFF',.5,5,8)
-    r=np.random.default_rng(8);[(lambda A_:(c.save(),c.translate(A_[0],A_[1]),c.rotate(t*600+i*50),rr(c,-.08*A_[2],-.05*A_[2],.16*A_[2],.10*A_[2],.01*A_[2],('5A7AC0','8AA0D8')[i%2],3,0),c.restore()))(x.at((X0-.3-r.uniform(0,1.5),6.0-r.uniform(0,.9),6.9-r.uniform(0,1.3)+.5*abs(math.sin(t*9+i))))) for i in range(11)]
-shot('f1',1.62,WA,lambda t:Cam((-8.2+4.6*t,-.4,8.2),(-9.0+5.0*t,6.3,7.35),25,lerp(8,-8,t/1.6)),f1,ck=(10,7.4),pop=1);VO+=[('n12','f1',.0),('n13','f1',.90)]
+def f1(c,t,x):   # along the rooftops, straight at us, with the dog behind
+    def RZ(q):u=cl((q-5.0)/1.3);return 6.34+.50*u+(.75*math.sin(math.pi*u) if 0<u<1 else 0)
+    X0=3.6+3.9*t;D_=X0-1.9;DX,DY,k,_=x.at((D_,6.05,RZ(D_)));duke.stand(c,DX,DY,.95*k,run=(t*2.6)%1,t=t,lid=1.,ang=10,mouth=.5,tongue=1);g=gait(t*4.6/1.2,1,1,age='kid');g.update(turn=.30,lid=1.,eye=1.12,brow=1.3,mouth=(1.,1.25,-.2),shadow=0);x.put(inkB,(X0,5.95,RZ(X0)),1.2,**g);worn(c,inkB,t,('veil','medal','pants'));cup(c,inkB,g['rh'],t)
+    r=np.random.default_rng(8);[(lambda A_:(c.save(),c.translate(A_[0],A_[1]),c.rotate(t*600+i*50),rr(c,-.08*A_[2],-.05*A_[2],.16*A_[2],.10*A_[2],.01*A_[2],('E8703A','F29A5A')[i%2],3,0),c.restore()))(x.at((X0-.3-r.uniform(0,1.3),5.7-r.uniform(0,.9),RZ(X0-.6)-r.uniform(0,1.1)+.5*abs(math.sin(t*9+i))))) for i in range(11)];lines(c,t,540,800,26,620,'FFFFFF',.45)
+shot('f1',1.75,P4('sQ'),lambda t:Cam(lerp((11.2,3.1,7.0),(13.3,2.9,8.2),ease(t/1.6)),lerp((5.0,5.5,7.0),(7.7,5.45,7.25),t/1.7),25,lerp(9,-8,t/1.7)),f1,ck=(10,7.4),pop=1);VO+=[('n12','f1',.0),('n13','f1',.90)]
 def f2(c,t,x):   # a gap.  slowly
     u=cl(t/1.65);v=.3*u+.7*ease(u);p=arc((-3.9,5.6,7.0),(1.9,5.4,6.6),1.5)(v);DX,DY,k,_=x.at(arc((-5.2,5.7,7.0),(.6,5.5,6.6),1.2)(v));c.save();c.translate(DX,DY);c.rotate(-14+30*u);duke.stand(c,0,0,.95*k,run=.25,t=t*.3,lid=1.,ang=0,mouth=.5,tongue=1,sha=0);c.restore()
     x.put(inkB,p,1.2,turn2=-14+26*u,side=1,walk=1,turn=.5,shadow=0,lft=(.27,.15),rft=(-.27,.12),lfr=10,rfr=-40,lh=(.33,.80),rh=(-.28,.86),lk='open',rk='fist',lid=1.,eye=1.1,brow=1.3,mouth=(1.,1.3,.4),sway=-1.2);worn(c,inkB,t*.4,('veil','medal','pants'));cup(c,inkB,(-.28,.86))
-shot('f2',1.75,WA,lambda t:Cam(lerp((-2.4,-2.4,4.6),(.3,-2.2,4.9),ease(t/1.45)),lerp((-3.0,5.4,7.7),(.9,5.4,7.9),ease(t/1.45)),24,lerp(-13,12,ease(t/1.45))),f2,bg='7CC4EC',ck=(7.4,5.4),slow=.4)
+shot('f2',1.75,WA,lambda t:Cam(lerp((-2.4,-2.4,4.6),(.3,-2.2,4.9),ease(t/1.45)),lerp((-3.0,5.4,7.7),(.9,5.4,7.9),ease(t/1.45)),31,lerp(-13,12,ease(t/1.45))),f2,bg='7CC4EC',ck=(7.4,5.4),slow=.4)
 # five: window
 def g1(c,t,x):
     h=.62;d=t-h;X,Y,k,_=x.at((-2.05,2.92,1.62))
@@ -203,7 +205,7 @@ def g1(c,t,x):
         p=lerp((-2.05,2.6,1.3),(-1.2,-.3,.55),outq(d/.5));x.put(inkB,p,lerp(1.1,1.2,d).item(),turn2=-30-300*outq(d/.7),turn=0,shadow=0,lid=.02,brow=1.3,mouth=(1.,1.3,-.2),lh=(-.33,.84),rh=(.33,.84),lk='open',rk='open',lft=(-.2,.1),rft=(.2,.1));r=np.random.default_rng(3)
         for i in range(34):a=r.uniform(0,6.28);s=r.uniform(20,90);q=outq(d/.6)*r.uniform(200,1100);c.save();c.translate(X+math.cos(a)*q,Y+math.sin(a)*q+700*d*d);c.rotate(d*600*r.uniform(-1,1)+i*40);p_=skia.Path();p_.moveTo(0,-s);p_.lineTo(s*.5,s*.4);p_.lineTo(-s*.4,s*.2);p_.close();c.drawPath(p_,Pt('D8F4FF',.9));c.drawPath(p_,Pt(LN,1,6));c.restore()
         words(c,'SMASH!',540,620,230,'FFE65A',K([(0,0),(.0,1)],d,.13));lines(c,t,X,Y,44,360,'FFFFFF',.7) if d<.4 else None
-shot('g1',2.05,P4('kS'),lambda t:Cam(lerp((-1.8,-.1,1.25),(-1.6,-1.0,1.15),ease((t-.6)/.4)),(-1.95,2.6,1.40),25,lerp(-5,8,ease(t/1.3))),g1,ck=(5,4),pop=1,shake=lambda t:.06*math.exp(-max(0,t-.62)*6)*(t>.62),post=lambda r,c,t:impact(r,1) if .62<=t<.654 else impact(r,0) if .654<=t<.69 else None);VO+=[('n14','g1',.0),('n15','g1',.98)]
+shot('g1',2.25,P4('kN'),lambda t:Cam(lerp((-1.8,-.1,1.25),(-1.6,-1.0,1.15),ease((t-.6)/.4)),(-1.95,2.6,1.40),25,lerp(-5,8,ease(t/1.3))),g1,ck=(5,4),pop=1,shake=lambda t:.06*math.exp(-max(0,t-.62)*6)*(t>.62),post=lambda r,c,t:impact(r,1) if .62<=t<.654 else impact(r,0) if .654<=t<.69 else None);VO+=[('n14','g1',.0),('n15','g1',.98)]
 # four plates, three cups, two pans, one spoon
 def foam(c,t,n=22):r=np.random.default_rng(9);[(c.drawCircle(X:=r.uniform(0,W)+40*math.sin(t*3+i),Y:=(r.uniform(0,H)-t*r.uniform(200,600))%H,s:=r.uniform(10,46),Pt('FFFFFF',.35)),c.drawCircle(X,Y,s,Pt('FFFFFF',.95,5)),c.drawCircle(X-s*.35,Y-s*.35,s*.18,Pt('FFFFFF'))) for i in range(n)]
 def wash(k_):
@@ -218,7 +220,7 @@ def wash(k_):
             c.restore()
         words(c,str(n),880,520,300,('FFE65A','6FE3FF','FF9AD8','8CF07A')[k_],K([(0,0),(.02,1)],t,.13))
     return f
-for i,(k,d) in enumerate((('n16',1.20),('n17',1.06),('n18',1.08),('n19',1.10))):shot(f'w{i+1}',d,P4('kS'),(lambda i:lambda t:Cam((-2.2+1.35*math.sin((-.5,.5,-.3,.2)[i]+.9*t),1.75-1.55*math.cos((-.5,.5,-.3,.2)[i]+.9*t),(1.3,.8,1.2,1.0)[i]),(-2.2,1.8,.95),25,(-12,12,-9,5)[i]+14*t))(i),wash(i),ck=(4-i*.8,4-(i+1)*.8));VO+=[(k,f'w{i+1}',.0)]
+for i,(k,d) in enumerate((('n16',1.20),('n17',1.06),('n18',1.08),('n19',1.10))):shot(f'w{i+1}',d,P4('kN'),(lambda i:lambda t:Cam((-2.2+1.75*math.sin((-.45,.45,-.30,.28)[i]*(1-1.5*t)),1.75-1.75*math.cos((-.45,.45,-.30,.28)[i]*(1-1.5*t)),(1.3,.8,1.2,1.0)[i]),(-2.2,1.8,.95),25,(-12,12,-9,5)[i]+14*t))(i),wash(i),ck=(4-i*.8,4-(i+1)*.8));VO+=[(k,f'w{i+1}',.0)]
 # zero
 def h1(c,t,x):
     u=outq(t/.34);p=lerp((1.9,.2,.5),(-1.35,1.15,.02),u);d=t-.34
@@ -231,19 +233,19 @@ def cupS(c,X,Y,k):
 shot('h1',1.05,P4('rA'),lambda t:Cam(lerp((-.6,-2.5,.9),(-1.2,-1.5,1.0),ease(t/.5)),(-1.3,1.2,.85),25,lerp(-8,0,outq(t/.5))),h1,ck=(.8,0),pop=1,shake=lambda t:.03*math.exp(-max(0,t-.34)*8)*(t>.34));VO+=[('n20','h1',.42)]
 def h2(c,t,x):   # oh.  hi, Mum
     m='i6' if t<1.25 else 'i7';sitB(x,c,t,lid=K([(0,1.),(.9,.6)],t),eye=1.05,brow=K([(0,1.3),(.9,.3)],t),turn=.35,look=(.6,0),mouth=say_(m,.10 if m=='i6' else 1.36,t,.3,'smile'),sweat=((-.85,.0-.25*(t%.9)),),lh=(-.20,.36),rh=K([(0,(.20,.36)),(.2,(.28,.66)),(.9,(.20,.36))],t),rk='open',tilt=K([(0,0),(1.3,-6)],t))
-shot('h2',2.98,P4('rA'),lambda t:Cam(lerp((-1.5,-.95,1.0),(-1.05,-.55,1.02),ease(t/2.8)),(-1.32,1.2,.93),26,lerp(3,-3,t/2.9)),h2);VO+=[('i6','h2',.10),('i7','h2',1.36)]
+shot('h2',3.33,P4('rA'),lambda t:Cam(lerp((-1.5,-.95,1.0),(-1.05,-.55,1.02),ease(t/2.8)),(-1.32,1.2,.93),26,lerp(3,-3,t/2.9)),h2);VO+=[('i6','h2',.10),('i7','h2',1.36)]
 MP=(2.72,-.60,.02)
 def mums(x,c,t,up=0.,**k):   # in her armchair, behind the paper
     x.put(mum,(2.66,-.72,.06),1.66,**{**dict(shadow=0,sit=.0,turn=-.30,lid=.5,mouth='flat',lh=(-.17,.56-.0*up),rh=(.17,.56),lk='fist',rk='fist'),**k});news(c,mum,lerp(.74,.50,up).item(),.20,.28)
 def j1(c,t,x):
     u=ease((t-.10)/.35);mums(x,c,t,u,mouth=say_('m1' if t<1.45 else 'm2',.40 if t<1.45 else 1.72,t,-.1,'flat'),look=(-.4 if t>1.4 else 0,.0 if t>1.4 else -.6),lid=K([(0,.5),(1.45,.62)],t),brow=K([(0,0),(1.5,.7)],t),turn=K([(0,-.3),(1.45,-.45)],t),tilt=K([(0,0),(1.5,4)],t))
-shot('j1',2.85,P4('rA'),lambda t:Cam(lerp((1.5,-3.1,1.25),(1.75,-2.5,1.22),ease(t/2.5)),(2.60,-.65,1.12),26,lerp(-3,2,t/2.8)),j1);VO+=[('m1','j1',.40),('m2','j1',1.72)]
+shot('j1',3.15,P4('rB'),lambda t:Cam(lerp((.20,-2.35,1.05),(.75,-2.0,1.12),ease(t/2.5)),(2.64,-.66,1.06),26,lerp(-3,2,t/2.8)),j1);VO+=[('m1','j1',.40),('m2','j1',1.72)]
 def j2(c,t,x):   # she has been home the whole time
     sitB(x,c,t,lid=1.,turn=.3,mouth=St([(0,'smile'),(1.05,'dot')],t),brow=K([(0,.3),(1.05,1.4)],t),eye=K([(0,1.),(1.05,1.15)],t),look=(.6,0));mums(x,c,t,1.,lid=.6,mouth='smirk',look=(-.5,0));X,Y,k,_=x.at((.35,.1,.44));mg=K([(0,0)],t);rr(c,X-.10*k,Y-.14*k,.18*k,.17*k,.03*k,'4FC0B8',.010*k,0);X,Y,k,_=x.at((.75,-.9,.02));duke.sit(c,X,Y,.80*k,t=t,lid=.45,ang=0,mouth=.1,hat=0)
-shot('j2',1.98,P4('rA'),lambda t:Cam(lerp((.15,-3.6,1.35),(.3,-4.3,1.55),ease(t/1.9)),(.35,.2,.90),22,lerp(3,-2,t/1.9)),j2);VO+=[('n21','j2',.02)]
+shot('j2',2.25,P4('rA'),lambda t:Cam(lerp((.80,-3.9,1.35),(.92,-4.75,1.60),ease(t/1.5)),lerp((.1,.2,.85),(.80,.2,.90),ease(t/1.2)),19.5,lerp(3,0,t/1.9)),j2,bg='A4622C');VO+=[('n21','j2',.02)]
 def j3(c,t,x):   # bzz
     u=ease((t-.45)/.25);mums(x,c,t,1.,lid=1. if t>1.0 else .6,eye=K([(0,1.),(1.05,1.25)],t),brow=K([(0,.1),(1.05,1.5)],t),mouth=St([(0,'flat'),(1.05,'dot')],t),look=(-.1,-.9 if t<1.5 else 0),turn=-.1)
     if t<1.95:phone(c,lerp(820,560,u).item(),lerp(2400,1180,u).item(),.95,t,'DAD',('Home in 1 min.','Hope you both','did the dishes x'),.72,-6+3*math.sin(t*44)*(.72<t<1.0))
-shot('j3',2.15,P4('rA'),lambda t:Cam(lerp((2.0,-2.6,1.25),(2.35,-2.05,1.24),ease(t/1.9)),(2.64,-.65,1.20),27,lerp(2,-4,ease(t/1.8))),j3)
+shot('j3',2.85,P4('rB'),lambda t:Cam(lerp((.75,-2.0,1.12),(1.15,-1.75,1.15),ease(t/1.9)),(2.64,-.66,1.12),27,lerp(2,-4,ease(t/1.8))),j3)
 live.SH=SH;live.VO=VO
 if __name__=='__main__':main9(VO,'home1')

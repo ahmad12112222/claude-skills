@@ -13,8 +13,8 @@ class Cam:
     def ray(s,x,y):return s.f+s.r*(x-540)/s.F-s.u*(y-960)/s.F
 VS_='#version 330\nin vec3 v;in vec2 uv;uniform mat4 M;out vec2 T;out vec3 P;void main(){T=uv;P=v;gl_Position=M*vec4(v,1);}'
 FS_='''#version 330
-in vec2 T;in vec3 P;uniform sampler2D im;uniform float L;uniform float gl;uniform vec3 tint;uniform float sat;uniform float soft;out vec4 o;
-void main(){vec3 c=texture(im,T,soft).rgb;float g=dot(c,vec3(.114,.587,.299));c=mix(vec3(g),c,sat)*tint;float h=exp(-max(0.,P.z-L)*2.1);c+=vec3(.02,.20,.62)*h*gl*(.35+.9*c);o=vec4(c,1);}'''
+in vec2 T;in vec3 P;uniform sampler2D im;uniform float L;uniform float gl;uniform vec3 tint;uniform float sat;uniform float soft;uniform float zc;out vec4 o;
+void main(){if(P.z>zc)discard;vec3 c=texture(im,T,soft).rgb;float g=dot(c,vec3(.114,.587,.299));c=mix(vec3(g),c,sat)*tint;float h=exp(-max(0.,P.z-L)*2.1);c+=vec3(.02,.20,.62)*h*gl*(.35+.9*c);o=vec4(c,1);}'''
 LV_='#version 330\nin vec2 v;uniform mat4 M;uniform float L;uniform float t;out vec3 P;void main(){float h=.035*sin(v.x*2.3+t*1.7)*cos(v.y*1.9-t*1.3)+.02*sin(v.x*5.1-t*2.1+v.y*3.);P=vec3(v,L+h);gl_Position=M*vec4(P,1);}'
 LF_='''#version 330
 in vec3 P;uniform float t;uniform vec3 E;out vec4 o;
@@ -54,19 +54,23 @@ class GLs:
             D=cv2.medianBlur(D,3);D0=D.copy();D2,m2=behind(D0,m);D,D2=(skirt(D),skirt(D2)) if sk else (np.pad(D,1,mode='edge'),np.pad(D2,1,mode='edge'));w+=2;h+=2;ux=np.arange(w+1)-1.;uy=np.arange(h+1)-1.;x=(2*ux/(w-2)-1);y=1-2*uy/(h-2);x[0],x[-1]=(-3.2,3.2) if sk else (x[1]-1e-4,x[-2]+1e-4);y[0],y[-1]=(2.6,-2.6) if sk else (y[1]+1e-4,y[-2]-1e-4);x=x*k*a;y=y*k;X,Y=np.meshgrid(x,y);uv=np.stack(np.meshgrid(np.clip(ux/(w-2),.002,.998),np.clip(uy/(h-2),.002,.998)),2);i=np.arange(w*h);q=i//w*(w+1)+i%w;L=[]
             for DD,mm,cut in((D2,m2,0),(D,m,1)):
                 v=(X[...,None]*R[:,0]+Y[...,None]*R[:,1]-R[:,2])*DD[...,None]+e;b=np.concatenate([v,uv],2).astype('f4').reshape(-1,5);f=np.stack([q,q+1,q+w+2,q,q+w+2,q+w+1],1).astype('i4')
+                if not sk:   # a roof and the sky behind it are not one surface
+                    C5=np.stack([DD[:-1,:-1],DD[1:,:-1],DD[:-1,1:],DD[1:,1:]]);ks=~((C5.max(0)>45)&(C5.min(0)<40));Z5=v[...,2];Z5=np.maximum.reduce([Z5[:-1,:-1],Z5[1:,:-1],Z5[:-1,1:],Z5[1:,1:]]);ks&=~((Z5>4.6)&(C5.max(0)/C5.min(0)>1.06)&(C5.max(0)<45))
+                    if not cut:f=f[(ks&~((Z5>4.6)&(C5.max(0)<45))).ravel()]
                 if cut:
-                    I=1/DD;C4=np.stack([I[:-1,:-1],I[1:,:-1],I[:-1,1:],I[1:,1:]]);hi,lo=C4.max(0),C4.min(0);lp=np.zeros_like(I);lp[1:-1]=np.abs(I[2:]+I[:-2]-2*I[1:-1]);lp[:,1:-1]=np.maximum(lp[:,1:-1],np.abs(I[:,2:]+I[:,:-2]-2*I[:,1:-1]));g=lp/I;g4=np.maximum.reduce([g[:-1,:-1],g[1:,:-1],g[:-1,1:],g[1:,1:]]);keep=~((hi/lo>1.13)&(g4>.05));f=f[keep.ravel()]
+                    I=1/DD;C4=np.stack([I[:-1,:-1],I[1:,:-1],I[:-1,1:],I[1:,1:]]);hi,lo=C4.max(0),C4.min(0);lp=np.zeros_like(I);lp[1:-1]=np.abs(I[2:]+I[:-2]-2*I[1:-1]);lp[:,1:-1]=np.maximum(lp[:,1:-1],np.abs(I[:,2:]+I[:,:-2]-2*I[:,1:-1]));g=lp/I;g4=np.maximum.reduce([g[:-1,:-1],g[1:,:-1],g[:-1,1:],g[1:,1:]]);keep=~((hi/lo>1.13)&(g4>.05));keep=keep&ks if not sk else keep;f=f[keep.ravel()]
                 t=s.c.texture((mm.shape[1],mm.shape[0]),3,mm.tobytes(),alignment=1);t.build_mipmaps();t.anisotropy=8.;t.repeat_x=t.repeat_y=False;B=s.c.buffer(b.tobytes());I_=s.c.buffer(f.tobytes());L.append((t,s.c.vertex_array(s.p,[(B,'3f 2f','v','uv')],I_),s.c.vertex_array(s.dp,[(B,'3f 8x','v')],I_)))
             s.pl[key]=L
-            if len(s.pl)>7:k_=next(iter(s.pl));[o.release() for l_ in s.pl.pop(k_) for o in l_]
+            if len(s.pl)>15:k_=next(iter(s.pl));[o.release() for l_ in s.pl.pop(k_) for o in l_]   # more than any one picture uses
         return s.pl[key]
     def back(s,n):   # several paintings: first the middle one stretched out to every side, so no gap is ever empty
         if '+' not in n:return
-        for q in n.split('+'):[(l_[0].use(0),l_[1].render()) for l_ in s.plate(q,1)];s.fm.color_mask=(False,)*4;s.fm.clear();s.fm.color_mask=(True,)*4;s.fm.use()
+        s.p['zc'].value=.25   # only the ground is carried on.  roofs would smear across the sky
+        for q in n.split('+'):[(l_[0].use(0),l_[1].render()) for l_ in s.plate(q,1)];s.fm.color_mask=(False,)*4;s.fm.clear();s.fm.color_mask=(True,)*4;s.fm.use();s.p['zc'].value=1e6
     def draw(s,n,cam,t,lava=None,tint=(1,1,1),sat=1.,glow=1.,bg='1A1040',soft=0.,depth=0):
         M=cam.M().T.astype('f4').tobytes();c=s.c;c.enable(moderngl.DEPTH_TEST);r=None
         s.fm.use();b=c4(bg);s.fm.clear(b[2],b[1],b[0],0. if n and '+' in n else 1.)
-        if n:LY=s.plate(n);s.p['M'].write(M);s.p['L'].value=-9. if lava is None else lava;s.p['gl'].value=0. if lava is None else glow;s.p['tint'].value=tint[::-1];s.p['sat'].value=sat;s.p['soft'].value=soft;s.back(n);[(l_[0].use(0),l_[1].render()) for l_ in LY]
+        if n:LY=s.plate(n);s.p['M'].write(M);s.p['L'].value=-9. if lava is None else lava;s.p['gl'].value=0. if lava is None else glow;s.p['tint'].value=tint[::-1];s.p['sat'].value=sat;s.p['soft'].value=soft;s.p['zc'].value=1e6;s.back(n);[(l_[0].use(0),l_[1].render()) for l_ in LY]
         if lava is not None:s.l['M'].write(M);s.l['L'].value=lava;s.l['t'].value=t;s.l['E'].value=tuple(cam.e);s.lv.render()
         c.copy_framebuffer(s.ft,s.fm);o=np.frombuffer(s.ft.read(components=3,alignment=1),np.uint8).reshape(H,W,3)[::-1]
         if n and '+' in n:o=fillgap(o,np.frombuffer(s.ft.read(components=4,alignment=1),np.uint8).reshape(H,W,4)[::-1,:,3],cam)

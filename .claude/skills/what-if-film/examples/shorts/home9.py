@@ -1,7 +1,10 @@
 """Places for the fly and for the sixty seconds.   home9.py DIR cam.."""
 import sys;K_=sys.argv[2];_o=open
 def src_(f,cut='CAMS=dict('):t=_o(f).read();return t[:t.index(cut)]
-if K_[0]=='k':exec(src_('kitchen.py'));[setattr(x,'hide_render',True) or setattr(x,'hide_viewport',True) for x in OP]
+if K_[0]=='k':
+    KS_=src_('kitchen.py')
+    if K_=='kN':L_=KS_.split('\n');L_=[l for l in L_ if not l.startswith('table((-1.4,.55,0)')];assert len(L_)==KS_.count('\n');KS_='\n'.join(L_)   # nothing in front of the sink
+    exec(KS_);[setattr(x,'hide_render',True) or setattr(x,'hide_viewport',True) for x in OP]
 elif K_[0]=='b':exec(src_('back.py'));[setattr(x,'hide_render',True) or setattr(x,'hide_viewport',True) for x in OP]
 elif K_[0]=='s':exec(src_('street9.py'))
 elif K_[0]=='r':
@@ -12,7 +15,7 @@ elif K_[0]=='r':
         return io.StringIO(RS) if f=='room.py' else _o(f,*a)
     exec(src);open=_o;[setattr(q,'hide_render',True) or setattr(q,'hide_viewport',True) for q in PARTY]
     def al(p,e,c='FFE2B8',s=1.6):l=bpy.data.lights.new('a','AREA');l.energy=e;l.size=s;l.color=lin(c)[:3];o=bpy.data.objects.new('a',l);o.location=p;bpy.context.scene.collection.objects.link(o)
-    table((.35,.35,0),.66,.40,.42,'A86A38');rb((2.75,-.55,.42),(.46,.46,.22),.12,mat('E8553C',.9,.05,.2,40));rb((3.15,-.55,.80),(.14,.48,.46),.12,mat('E8553C',.9,.05,.2,40));[rb((2.78,-.55+q*.47,.62),(.42,.11,.16),.09,mat('D8452E',.9,.05,.2,40)) for q in(-1,1)]
+    table((.35,.35,0),.66,.40,.42,'A86A38');rb((2.75,-.55,.34),(.46,.46,.30),.12,mat('E8553C',.9,.05,.2,40));rb((3.15,-.55,.65),(.14,.48,.61),.12,mat('E8553C',.9,.05,.2,40));[rb((2.78,-.55+q*.47,.42),(.42,.11,.36),.09,mat('D8452E',.9,.05,.2,40)) for q in(-1,1)]
     if K_!='rR':
         box((-.4,-5.2,2.),(4.6,.05,2.),wl,0);box((-.4,-1,4.0),(4.6,4.2,.03),mat('FBF2DE',.8),0);[al((x,y,3.9),40) for x,y in((-1.8,-.6),(1.6,-.4),(0,-3.2))]
     else:   # afterwards
@@ -71,6 +74,6 @@ elif K_[0]=='g':   # a football pitch
 from paint import *
 fx_=globals().get('fx',0)
 CAMS=dict(rA=((.10,-4.0,1.55),(-.10,1.6,1.15)),rB=((-3.3,-2.6,.55),(1.9,1.7,1.35)),rC=((.2,-2.6,3.55),(-.1,.9,.1)),rR=((.10,-4.3,1.55),(-.10,1.6,1.75)),
- kK=((.0,-3.4,1.45),(-.1,3.0,1.30)),kS=((-2.6,.55,1.35),(-2.1,3.0,1.15)),kL=((1.9,-1.6,.55),(-1.9,2.6,1.35)),bW=((-5.2,-4.6,1.25),(-5.0,3.0,1.75)),
+ kK=((.0,-3.4,1.45),(-.1,3.0,1.30)),kS=((-2.6,.55,1.35),(-2.1,3.0,1.15)),kN=((-2.0,-.55,1.35),(-2.15,3.0,1.25)),kL=((1.9,-1.6,.55),(-1.9,2.6,1.35)),bW=((-5.2,-4.6,1.25),(-5.0,3.0,1.75)),
  sR=((-13.,4.6,8.2),(9,6.2,6.2)),sQ=((14.5,2.2,7.6),(-9,6.4,6.6)),fH=((0,-2.9,1.35),(0,2.6,1.35)),gF=((0,-5.6,1.35),(0,8,1.75)),gG=((3.9,11.5,1.5),(-.6,2,1.05)))
 go(CAMS)

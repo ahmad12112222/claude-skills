@@ -79,7 +79,7 @@ def b2(c,t,x):   # it dodges.  slowly.  on purpose
     u=cl(t/1.6);X,Y,k,_=x.at((.2,.2,1.3));b=ease((u-.18)/.3)*(1-ease((u-.72)/.25));fly(c,X+30*b,Y+120*b,.62*k,t*.35,rot_=-82*b,lid=.55,ang=4,brow=.3,mouth='smirk',look=(0,0),wing=1,arms={-1:(-.42,-.05),1:(.42,-.05)} if b>.3 else None)
     for i in range(6):v=u*1.5-.25-.05*(5-i);slip(c,lerp(1500,-500,v).item(),lerp(560,720,v).item(),330,-420*v,'F2A03A') if i==5 else c.drawOval(skia.Rect.MakeXYWH(lerp(1500,-500,v).item()-160,lerp(560,720,v).item()-90,320,180),Pt('FFE0B0',.10*i))
     for j in range(3):ring(c,lerp(1500,-500,u*1.5-.25-.10*j).item(),640,90+70*j,5,'FFFFFF',.5-.14*j)
-shot('b2',1.66,P_('rA'),lambda t:Cam((.2+1.5*math.sin(-.9+1.5*t),.2-1.5*math.cos(-.9+1.5*t),1.15+.15*t),(.2,.2,1.25),26,lerp(-14,16,t/1.25)),b2,slow=.3);VO+=[('n4','b2',.10)]
+shot('b2',1.66,P_('rA'),lambda t:Cam((.2+1.5*math.sin(-.85+.95*t),.2-1.5*math.cos(-.85+.95*t),1.15+.15*t),(.2,.2,1.25),26,lerp(-14,16,t/1.25)),b2,slow=.3);VO+=[('n4','b2',.10)]
 shot('b3',1.66,P_('rA'),lambda t:Cam(lerp((-.4,-1.7,.7),(0,-1.2,.92),ease(t/.3)),(0,.4,.95),25,K([(0,6),(.08,-10),(.26,10)],t,.12)),thr(1));VO+=[('n5','b3',.0)]
 def b4(c,t,x):   # enjoying this
     a=t*6;X,Y,k=flyw(x,c,(.1+.30*math.sin(a*.5),.3,1.25+.12*abs(math.sin(a))),.60,t,rot_=14*math.sin(a),shades=1,mouth=(.5,1.2),arms={-1:(-.34,-.22-.10*math.sin(a)),1:(.34,-.22+.10*math.sin(a))})
@@ -94,9 +94,11 @@ def b5(c,t,x):   # the score so far
 shot('b5',1.42,P_('rB'),lambda t:Cam(lerp((-1.5,-2.2,.75),(-1.0,-2.5,.85),t/1.4),(.15,1.0,1.18),24,lerp(6,-3,t/1.4)),b5)
 # a whole life of training
 def tr1(c,t,x):b=.5+.5*math.sin(t*15);x.put(ink,(0,.2,-.02),1.2,shadow=0,turn=.1,lid=.35,ang=14,brow=-.3,mouth=(.5,1.2,-.5),lh=(-.30,.72+.26*b),rh=(.30,.72+.26*b),lk='fist',rk='fist',bob=-.08*(1-b),sweat=((-.8,.3),(.8,.4)),ltop=1,rtop=1);hband(c,t);a,d=ink.P((-.30,.72+.26*b)),ink.P((.30,.72+.26*b));m=(a.y()+d.y())/2;c.drawLine(a.x()-170,m,d.x()+170,m,Pt(LN,1,34));c.drawLine(a.x()-170,m,d.x()+170,m,Pt('C8CCD8',1,20));[rr(c,(a.x()-250 if q<0 else d.x()+170),m-130,80,260,24,'8A5AD8',10) for q in(-1,1)];[ink.hand((q*.30,.72+.26*b),(0,1),'fist',-q) for q in(-1,1)]
+def fist_(c):   # knuckles first
+    c.drawCircle(0,0,66,Pt('FFFFFF',.28));rr(c,-44,-40,88,80,26,'F6EEF8',8,0);[rr(c,-43+21.5*i,-44,22,44,10,'F6EEF8',7,0) for i in range(4)];rr(c,-34,6,56,26,13,'F6EEF8',7,0)
 def tr2(c,t,x):   # a flurry at nothing
-    f=int(t*24);x.put(ink,(0,.3,0),1.2,shadow=0,turn=.2,lid=.6,ang=16,brow=-.4,mouth=(.9,1.2,-.4),lh=(-.05+.30*(f%2),.62),rh=(.35-.30*(f%2),.60),lk='fist',rk='fist',ltop=1,rtop=1,tilt=4*(-1)**f);hband(c,t,1.5);r=np.random.default_rng(f)
-    for _ in range(7):X,Y=r.uniform(120,960),r.uniform(560,1300);c.save();c.translate(X,Y);c.scale(1.9,1.9);c.drawCircle(0,0,52,Pt('FFFFFF',.35));c.drawCircle(0,0,40,Pt('F3EAF6',.75));c.drawCircle(0,0,40,Pt(LN,.8,7));c.restore()
+    f=int(t*15);x.put(ink,(0,.3,0),1.2,shadow=0,turn=.2,lid=.6,ang=16,brow=-.4,mouth=(.9,1.2,-.4),lh=(-.05+.30*(f%2),.62),rh=(.35-.30*(f%2),.60),lk='fist',rk='fist',ltop=1,rtop=1,tilt=4*(-1)**f);hband(c,t,1.5);r=np.random.default_rng(f)
+    for _ in range(6):a_=r.uniform(0,6.28);X,Y=540+math.cos(a_)*r.uniform(300,430),900+math.sin(a_)*r.uniform(330,520);c.save();c.translate(X,Y);q=r.uniform(1.5,2.3);c.scale(q,q);c.rotate(r.uniform(-25,25));fist_(c);c.restore()
     lines(c,t,540,900,44,560,'FFFFFF',.6)
 def tr3(c,t,x):   # a catch, blindfold, with chopsticks
     x.put(ink,(0,.3,0),1.2,shadow=0,turn=0,lid=.02,brow=-.2,mouth='flat',rh=K([(0,(.17,.44)),(.18,(.20,.80))],t,.08),rk='fist',re=-1,lh=(-.10,.44),lk='flat',rtop=1);hband(c,t,.5);h=ink.P((.20,.80));[c.drawLine(h.x()+6*q,h.y()+20,h.x()-90+30*q,h.y()-250+30*q,Pt(LN,1,16)) or c.drawLine(h.x()+6*q,h.y()+20,h.x()-90+30*q,h.y()-250+30*q,Pt('E8A85A',1,8)) for q in(-1,1)];ink.hand((.20,.80),(-.3,1),'fist',-1)
