@@ -65,3 +65,5 @@ Before animating, pose our people exactly like one of TOI's frames and stack the
 - I cannot hear. Never recommend a voice from its description or its numbers. Send it next to the reference and let the user judge.
 - Keep the breaths and the uneven volume. Record a whole paragraph in one take, written the way people talk, and change nothing but the overall level.
 - Cap `max_new_tokens` (390 is about 30 seconds) or one runaway take holds up the batch.
+
+**The chosen narrator is ElevenLabs "Donovan"** (`SPjFFicitCCHoYP0GJKT`), direction `[excited, playful, bright high voice, fast]`, untouched apart from volume. Fit the picture to him: `donA.py` lengthens shots, lets action run at 90% speed or more, and only follows him exactly where the cuts land on words. `donAs.py` mixes him about 4 dB further in front of the music, with a clean limiter and no squashing. Lines still to record are in `examples/clean/thousand/narrator_to_record.md`.
