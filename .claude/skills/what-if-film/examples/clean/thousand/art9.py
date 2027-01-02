@@ -1,5 +1,5 @@
 """The paintings on the museum wall.  Flat, with the same navy line."""
-import sys;sys.argv=['x'];from toi import *;import cv2
+import sys;sys.argv=['x'];from rig import *;from rig import Rig as Toi;import cv2
 D='../th/'
 def cv(w,h,bg):S=skia.Surface(w,h);c=S.getCanvas();c.clear(C(bg));return S,c
 def P_(pts,cl=1):z=skia.Path();z.moveTo(*pts[0]);[z.lineTo(*q) for q in pts[1:]];z.close() if cl else 0;return z

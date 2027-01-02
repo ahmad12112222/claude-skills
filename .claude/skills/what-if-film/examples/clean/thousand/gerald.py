@@ -2,7 +2,7 @@
 from thou import *
 GS,GD_,GL='8FAE62','6E8C46','B9CE8A';SH_,SH2='7A4E2E','A8703C'
 def gerald(c,x,y,k,t=0,neck=1.,nod=0.,turn=.3,lid=.6,look=(0,0),mouth='flat',brow=0.,ang=0.,glasses=1,arm=None,tilt=0.,blink_=0):   # (x,y) where his tummy meets the table; k ~ pixels for his whole shell width
-    c.save();c.translate(x,y);c.scale(k/400,k/400);lw=8.5;L=lambda z,w=lw,col=LN_,a=1.:c.drawPath(z,skia.Paint(AntiAlias=True,Color=C(col,a),Style=skia.Paint.kStroke_Style,StrokeWidth=w,StrokeJoin=skia.Paint.kRound_Join,StrokeCap=skia.Paint.kRound_Cap))
+    c.save();c.translate(x,y);c.scale(k/400,k/400);lw=max(2.6,.191*(k*1.35)**.51*400/k);L=lambda z,w=lw,col=LN_,a=1.:c.drawPath(z,skia.Paint(AntiAlias=True,Color=C(col,a),Style=skia.Paint.kStroke_Style,StrokeWidth=w,StrokeJoin=skia.Paint.kRound_Join,StrokeCap=skia.Paint.kRound_Cap))
     def sh(z,col,inner=None,w=lw):
         c.save();c.clipPath(z,doAntiAlias=True);c.drawPaint(skia.Paint(Color=C(col)));c.save();c.translate(-22,-12);L(z,40,mix(col,'1A0A6A',.36),.5);c.restore();inner() if inner else 0;c.restore();L(z,w)
     def cp(p):

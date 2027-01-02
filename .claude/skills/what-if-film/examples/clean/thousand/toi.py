@@ -25,7 +25,7 @@ class Toi(Pup):
         k=s.a['hand']*z;d=V(*d)/(np.linalg.norm(d)+1e-9);n=V(-d[1],d[0])*flip;Q=lambda x,y:V(*h)+(n*x+d*y)*k;sk=s.o.get('skin',SKN);one=lambda P,w:(lambda z_:(s.fill(z_,sk),s.line(z_,.92)))(s.tube([Q(*q) for q in P],w*k,1,len(P)>2))
         if kind=='open':
             for x,y,a in((-.62,.55,-1.08),(-.22,.72,-.36),(.20,.72,.34),(.60,.52,1.02)):one([(x,.10),(a,1.50+.30*(y-.5))],.52)
-            pal=s.oval(Q(0,.02),.90*k,.84*k,math.degrees(math.atan2(d[1],d[0]))-90);s.fill(pal,sk);s.line(pal,.92);[s.fill(s.tube([Q(x,.20),Q(x*.72+a*.28,.72)],.38*k,1,0),sk) for x,a in((-.62,-1.08),(-.22,-.36),(.20,.34),(.60,1.02))];one([(.52,-.22),(1.30,.30)],.50);s.fill(s.tube([Q(.34,-.24),Q(.72,-.10)],.36*k,1,0),sk);return
+            pal=s.oval(Q(0,.02),.90*k,.84*k,math.degrees(math.atan2(d[1],d[0]))-90);s.fill(pal,sk);s.line(pal,.92);[s.fill(s.tube([Q(x,.14),Q(x*.60+a*.40,.80)],.42*k,1,0),sk) for x,a in((-.62,-1.08),(-.22,-.36),(.20,.34),(.60,1.02))];one([(.52,-.22),(1.30,.30)],.50);s.fill(s.tube([Q(.34,-.24),Q(.72,-.10)],.36*k,1,0),sk);return
         pal=s.oval(Q(0,-.04),.90*k,.84*k,math.degrees(math.atan2(d[1],d[0]))-90);s.fill(pal,sk);s.line(pal,.92)
         if kind=='point':one([(.36,.16),(.38,1.62)],.60);[one([(x,.30),(x,.74)],.60) for x in(-.52,-.06)];one([(.68,-.14),(.10,.24)],.54);return
         if kind=='grip':[one([(.60,y),(-.48,y+.05)],.60) for y in(.58,.08)];one([(.56,-.40),(-.12,-.34)],.54);return

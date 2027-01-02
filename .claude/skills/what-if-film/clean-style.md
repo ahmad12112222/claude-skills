@@ -32,5 +32,18 @@ The user wants a TOI frame open next to ours at every step: compare characters b
 
 - **Hands:** three fat fingers and a thumb. **Forearm** a shade darker than the upper arm. **Eyes** round-ish; people with glasses get big eyes that fill the lens.
 - **Narrator:** TOI's sits at about 212 Hz with lively pitch and very steady volume. Asking the voice for "calm" drops it an octave, which is wrong. Ask for bright, friendly and quick, then level it. `cut.py` trims each line, lifts it if it sank, and levels it. Use a stock library voice that is similar; never clone him.
-- **Still missing:** proper side-on heads. TOI turns people fully sideways; ours only reach three-quarters.
 - Sets that worked: one strong wall colour, dark wood below, a gold line between, a waxed floor with sun on it, and a clear reason for the light.
+
+## The turning puppet: use `examples/clean/thousand/rig.py` for everybody
+The first version of the thousand-years opening got "doesn't look right". Lined up frame by frame with TOI, this was why, and the fix for each:
+
+| What was wrong | What to do |
+|---|---|
+| The face slid about on a flat disc | The head is a ball. Every feature has a longitude and latitude, so `hy` turns it: 0 front, 60 side, 180 back. Hair is everything above a hairline on that ball |
+| Ball on a thin body | Body with arms is 2.5 head-radii wide, sleeves 0.7, hem at 36% of the height, short legs, big shoes and fists |
+| A crowd of statues facing us | `busy_()` and `toward()`: chatting, phones, folded arms, backs turned, pointing. Twelve drawings a second, never fewer |
+| People looked at things with their eyes only | Turn the head first (`hy`), then the body (`by`), and the eyes a little |
+| Brown, grubby skin, dark room | Tint people by 5% at most indoors by day. Light rooms until hardly anything is near black |
+| Lines too thin on small people | Line width grows with the square root of size, as his does |
+
+Before animating, pose our people exactly like one of TOI's frames and stack the two pictures. If you can tell which is the cheaper one, it isn't ready.

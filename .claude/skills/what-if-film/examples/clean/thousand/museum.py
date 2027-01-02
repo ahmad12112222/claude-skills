@@ -5,9 +5,9 @@ X0,X1,Y0,Y1,HT=-9.,6.2,-4.2,4.0,4.2    # paintings on y=Y1, windows on y=Y0, end
 def texm(f):
     m=bpy.data.materials.new('p');m.use_nodes=True;t=m.node_tree;p=t.nodes['Principled BSDF'];p.inputs['Roughness'].default_value=.55;i=t.nodes.new('ShaderNodeTexImage');i.image=bpy.data.images.load(os.path.abspath(f));t.links.new(i.outputs[0],p.inputs['Base Color']);return m
 def quad(v,m):o=obj(v,[(0,1,2,3)],m);u=o.data.uv_layers.new();[setattr(u.data[i],'uv',q) for i,q in enumerate(((0,0),(1,0),(1,1),(0,1)))];return o
-GOLD=mat('D69A34',.34,.16,.12,14,'',met=.0,coat=.5);GD2=mat('A86E22',.4,.1,.1,14,coat=.3);wall=mat('2F6F70',.92,.10,.16,26);wal2=mat('8A3340',.92,.10,.16,26);WD=mat('5E3222',.42,.16,.14,5,'woodz',coat=.35);WD2=mat('7A4630',.42,.16,.14,5,'woodx',coat=.35);CR=mat('F0E2C6',.8,.05,.08,20)
+GOLD=mat('D69A34',.34,.16,.12,14,'',met=.0,coat=.5);GD2=mat('A86E22',.4,.1,.1,14,coat=.3);wall=mat('3E8F8A',.92,.08,.14,26);wal2=mat('B0485A',.92,.08,.14,26);WD=mat('5E3222',.42,.16,.14,5,'woodz',coat=.35);WD2=mat('7A4630',.42,.16,.14,5,'woodx',coat=.35);CR=mat('F0E2C6',.8,.05,.08,20)
 # floor: herringbone, each board its own shade
-b=Batch(3);w_,l_=.20,.80;cols=('B9763E','C98A4E','A8652F','D09858','9C5A2A');R=(Rz(45),Rz(-45));d=w_*2*math.sqrt(2)/1.
+b=Batch(3);w_,l_=.20,.80;cols=('CF9458','DDA768','BE8246','E4B678','B47640');R=(Rz(45),Rz(-45));d=w_*2*math.sqrt(2)/1.
 for i in range(-34,34):
     for j in range(-17,17):
         for k in(0,1):
@@ -39,7 +39,7 @@ WX=(-7.0,-4.0,-1.0,2.0,5.0)
 for i,x in enumerate(WX):
     lo=(WX[i-1]+.72 if i else X0);box(((lo+x-.72)/2,Y0-.1,HT/2),((x-.72-lo)/2,.1,HT/2),wall,0);box((x,Y0-.1,.35),(.72,.1,.35),WD,0);box((x,Y0-.1,HT-.28),(.72,.1,.28),wall,0)
     for q in(-.72,0,.72):box((x+q,Y0-.06,2.3),(.035,.05,1.64),CR,.008)
-    for z in(.72,1.75,2.78,3.9):box((x,Y0-.06,z),(.74,.05,.035),CR,.008)
+    for z in(.72,1.75,2.78,3.9):box((x,Y0-.06,z),(.74,.043,.035),CR,.008)
     for sg in(-1,1):
         P=[];k=14
         for j in range(k+1):P+=[(x+sg*(.60+.40*j/k),Y0+.10+.055*(j%2),.06),(x+sg*(.74+.24*j/k),Y0+.10+.055*(j%2),3.95)]
@@ -47,8 +47,19 @@ for i,x in enumerate(WX):
     tube([(x-1.05,Y0+.14,3.98),(x+1.05,Y0+.14,3.98)],.03,GOLD,sp=0)
 box((X0-.1,0,HT/2),(.1,4.3,HT/2),wal2,0);box((X0+.02,0,.55),(.03,4.3,.55),WD,0);box((X0+.05,0,1.12),(.05,4.3,.035),GOLD,.01);box((X0+.06,0,HT-.10),(.07,4.3,.10),CR,.02);box((X0+.09,-.2,1.45),(.06,.95,1.45),WD2,.02);box((X0+.13,-.2,1.38),(.05,.80,1.34),mat('3A2436',.9),0);box((5.95,Y0-.1,HT/2),(.25,.1,HT/2),wall,0)
 # the trees and roofs you can see outside
-for i,x in enumerate(np.arange(-16,12,2.2)):lathe((x,Y0-9-(i%3),-1.5),[(.01,0),(1.3,.4),(1.7,1.6),(1.2,2.9),(.01,3.4)],mat(('5A9A42','6BAE4E','4C8A3C')[i%3],.95,.4,.8,7),18)
-for i,x in enumerate(np.arange(-18,14,3.1)):box((x,Y0-15,0),(1.4,1,2.6+.5*(i%3)),mat(('E8C49A','D89A7E','F0DDB6')[i%3],.9),0);obj([(x-1.6,Y0-13.9,2.6+.5*(i%3)),(x+1.6,Y0-13.9,2.6+.5*(i%3)),(x+1.2,Y0-15,4.2+.5*(i%3)),(x-1.2,Y0-15,4.2+.5*(i%3))],[(0,1,2,3)],mat('B8583E',.9))
+def blob(c,R,col,sq=(1,1,.92),sd=0):
+    q=np.random.default_rng(sd);n,k=40,22;K=q.normal(size=(60,3));K/=np.linalg.norm(K,axis=1)[:,None];v=[]
+    for j in range(k+1):
+        for i in range(n):a,t=2*math.pi*i/n,math.pi*j/k;d=A(math.sin(t)*math.cos(a),math.sin(t)*math.sin(a),math.cos(t));mm=np.max(K@d);v.append(A(*c)+A(*sq)*d*R*(.90+.16*max(0,(mm-.86)/.14)**.6))
+    obj(v,[(j*n+i,(j+1)*n+i,(j+1)*n+(i+1)%n,j*n+(i+1)%n) for j in range(k) for i in range(n)],mat(col,.95,.42,1.,40),smooth=1)
+for i,x in enumerate((-15.5,-11.,-6.2,-2.0,2.6,7.4,11.5)):
+    y=Y0-7.5-1.3*(i%3);tube([(x,y,-4),(x,y,.2)],.16,mat('7A4E34',.9));[blob((x+a,y,.9+b),R,('6CBB4E','84CC5E','58A844')[(i+k)%3],sd=i*5+k) for k,(a,b,R) in enumerate(((0,.5,.95),(-.8,.05,.68),(.8,.1,.70),(.1,1.1,.62)))]
+Wt=(('EFC79A','F4B59A','F6E2B8','D9E0C0','F0A890')[i%5] for i in range(20))
+for i,x in enumerate(np.arange(-21,17,3.4)):   # the street across the road, with proper windows and shutters
+    hh=4.4+.7*(i%3);y=Y0-17;c_=('F2CFA0','EFA98C','F6E4BC','CFDCC8','F0BE9C')[i%5];box((x,y,hh/2-2.4),(1.68,.6,hh/2+1.6),mat(c_,.9,.06,.1,18),0);obj([(x-1.86,y+.85,hh-.85),(x+1.86,y+.85,hh-.85),(x+1.86,y-.6,hh+.75),(x-1.86,y-.6,hh+.75)],[(0,1,2,3)],mat(('C8583E','B04A3A','D26A48')[i%3],.9,.25,.6,14));box((x,y+.64,hh-.95),(1.74,.06,.07),mat('FBF2DE',.8),0)
+    for a in(-.85,.85):
+        for z in(-1.6,.1,1.8):
+            if z<hh-1.9:box((x+a,y+.63,z),(.30,.03,.50),mat('5E8CAA',.25,coat=.5),0);[box((x+a+q*.47,y+.66,z),(.15,.03,.52),mat(('3E8A7A','C8503E','4A6AA8')[i%3],.8),0) for q in(-1,1)];box((x+a,y+.68,z-.56),(.52,.06,.04),mat('FBF2DE',.8),0)
 # the pictures
 def pic(x,z,h,f,rat,lab=1):
     w=h*rat;y=Y1-.05;t=.085+.02*h;v=[(x-w/2,y-.05,z-h/2),(x+w/2,y-.05,z-h/2),(x+w/2,y-.05,z+h/2),(x-w/2,y-.05,z+h/2)];quad(v,texm(f))
@@ -71,7 +82,7 @@ PO=[(-5.9,3.05),(-4.5,3.05),(-3.1,3.05)];[post(*p) for p in PO];[rope(a,b_) for 
 rb((-5.0,-.9,.42),(1.0,.30,.07),.05,mat('8A2A36',.8,.1,.1,14));[box((-5+q,-.9+p,.18),(.035,.035,.18),WD,.006) for q in(-.85,.85) for p in(-.2,.2)]
 # a case with a helmet at the far end
 box((5.35,-1.6,.42),(.42,.62,.42),WD,.015);box((5.35,-1.6,.87),(.45,.65,.03),GOLD,.01);lathe((5.35,-1.6,.95),[(.20,0),(.22,.08),(.20,.24),(.12,.36),(.01,.42)],mat('9AA2B4',.35,.1,.1,10,coat=.4),30);plant((5.7,-3.6,0),1.5,'3A6A8A',3);plant((-8.3,3.3,0),1.5,'C8703E',5)
-light((54,0,-24),8.5,('7CC0F0','E4F2FA'),1.15,1.0,'FFD696')     # sun in through the windows, towards the pictures
-l=bpy.data.lights.new('f','AREA');l.energy=190;l.size=7;l.color=lin('FFE0B4')[:3];o=bpy.data.objects.new('f',l);o.location=(-1,0,3.9);S.collection.objects.link(o)
+light((54,0,-24),9.5,('6CC0F4','E8F6FC'),1.9,1.0,'FFDCA4')     # sun in through the windows, towards the pictures
+l=bpy.data.lights.new('f','AREA');l.energy=470;l.size=8;l.color=lin('FFF0DC')[:3];o=bpy.data.objects.new('f',l);o.location=(-1,0,3.9);S.collection.objects.link(o)
 CAMS=dict(A=((-3.6,-3.1,1.55),(2.0,2.1,1.32),25,None,8),P=((-.9,-2.0,1.50),(.05,4.0,1.72),27,None,8),K=((-2.2,-1.6,1.45),(2.2,3.6,1.62),42,2.2,1.6),F=((1.6,3.3,1.62),(-2.2,-2.4,1.18),25,None,8),L=((-.9,-1.6,.34),(1.7,1.6,.86),27,None,8),V=((.45,-.9,1.16),(1.55,2.4,1.10),45,2.1,2.0),Q=((3.6,-2.2,1.5),(-2.6,3.4,1.5),27,None,8))
 for k in sys.argv[5:]:e,g,l,f,ap=CAMS[k];shoot(e,g,l,f'{D}/{k}.png',W,H,SP,f,ap);print(k,'painted',flush=True)
