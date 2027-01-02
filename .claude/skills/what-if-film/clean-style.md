@@ -59,3 +59,9 @@ Before animating, pose our people exactly like one of TOI's frames and stack the
 `kokoro-onnx` (free, runs here) speaks any part. The narrator is a blend, half `am_santa` and half `am_fenrir`, lifted 1.4 semitones: pitch 170, bounce 4.3, steady to 2.7 dB, next to TOI's 195, 4.2, 2.9. Measure with `vm.py`.
 - It swallows a soft consonant at the very start of a line: start lines on a vowel or a clear word, never on F, B or H.
 - Keep it under 1.34 times speed, and give the line room in the shot instead. Check every line with a speech recogniser.
+
+## Narrator: what the user rejected, and why
+- Every `kokoro` voice was called robotic. So were the first `qwen-tts` ones after I closed the gaps, squashed the volume and sped them up to match his numbers. Matching pitch and pace is not the same as sounding human.
+- I cannot hear. Never recommend a voice from its description or its numbers. Send it next to the reference and let the user judge.
+- Keep the breaths and the uneven volume. Record a whole paragraph in one take, written the way people talk, and change nothing but the overall level.
+- Cap `max_new_tokens` (390 is about 30 seconds) or one runaway take holds up the batch.
