@@ -1,10 +1,14 @@
 from places import *
 from places import _i,_x,_y
-R=Reel('s16','quiet');HB_=s3('HB',2.2);HA_=s3('HA',1.5);E_=dict(tint=EV_);PO_,PK_=[(lambda k:(lambda b=0:eve(s4(k,b),.96,(.90,.95,1.03))))(k) for k in('PO','PK')]
+R=Reel('s16','quiet');HB_=s3('HB',2.2);HA_=HAO(1.5);E_=dict(tint=EV_);PO_,PK_=[(lambda k:(lambda b=0:eve(s4(k,b),.96,(.90,.95,1.03))))(k) for k in('PO','PK')]
 ink=lambda *K,x=960,y=1560,h=1290,P=I,**k:A(P,x,y,h,*K,**k);bel=lambda *K,x=960,y=1500,h=1300,**k:A(BEL,x,y,h,*K,**k);ti=lambda *K,x=960,y=1540,h=1290,**k:A(TI,x,y,h,*K,**k)
 R.beat('s16_01',ST(HB_,(1.5,1.54,960,460),ink(dict(hy=20,lid='happy',g='side'),(.45,dict(hy=10,lid=.8,brow=.6)),(.8,dict(lid=.6,pitch=.04)),mouth=lambda t:'smile' if t<1. else 'flat')),ST(HA_,(1.10,1.02,960,560),*[A(Th(**o),x,y,h,dict(hy=h_,g=g_,lid=.95,brow=.6),mouth='flat') for o,x,y,h,h_,g_ in((GRW[1],330,1190,900,30,'clasp'),(CLS[6],560,1210,700,24,'side'),(GRW[0],1600,1190,930,-30,'fold'),(CLS[10],1390,1210,700,-24,'clasp'))],A(I,0,0,1.28,dict(hy=180,by=180,g='side'),w=(K3,'HA',-.15,2.2),mv=(0,1.7),walk=6,mouth='flat'),refl=.15),w=[.48,.52],lead=.2)
 HL=hb('L');HI=hb('I',1.5);HG_=hb('G',1.5)
-R.beat('s16_02',ST(HL,(1.06,1.14,960,560),A(I,700,1130,860,dict(hy=44,by=30,pitch=.05),(.45,dict(lean=14,rh=(.20,.30),rk='grip')),(.75,dict(lean=0,rh=(.16,.40)),.3),mouth='flat',shadow=.3),PR(lambda c,t,d:suitcase(c,980,1020-(40 if t>.62*d else 0),.9)),**E_),ST(HG_,(1.34,1.42,1160,450),GE(960,865,820,dict(neck=.95,lid=.5,look=(-.7,0),brow=.6),(.5,dict(look=(.2,.3),lid=.35))),**E_),ST(HI,(1.4,1.5,960,480),ink(dict(hy=-20,lid=.7,brow=.7,g='side'),(.5,dict(hy=-60,by=-30,pitch=.05)),P=IB,mouth='flat'),**E_),w=[.42,.26,.32])
+def SUIT(t,d):
+    k=ez(min(1,max(0,(t-.62*d)/.25)));h=(.215-.025*k,.285+.080*k)
+    def g(c,P):o=P.P(V(*h));up=t>.62*d;suitcase(c,o.x()+4 if up else 889,o.y()+212 if up else 1100,.9,2.5*math.sin(t*5)*k);P.hand(V(*h),(0,1),'grip',-1,1.) if t>.34*d else None
+    return g
+R.beat('s16_02',ST(HL,(1.06,1.14,960,560),A(I,700,1130,860,dict(hy=44,by=30,pitch=.05,rh=(.12,.42)),(.28,dict(lean=9,pitch=.12,rh=(.215,.285),rk='grip')),(.62,dict(lean=-3,pitch=.02,rh=(.190,.365)),.25),mouth='flat',shadow=.3,fx=SUIT),**E_),ST(HG_,(1.34,1.42,1160,450),GE(960,865,820,dict(neck=.95,lid=.5,look=(-.7,0),brow=.6),(.5,dict(look=(.2,.3),lid=.35))),**E_),ST(HI,(1.4,1.5,960,480),ink(dict(hy=-20,lid=.7,brow=.7,g='side'),(.5,dict(hy=-60,by=-30,pitch=.05)),P=IB,mouth='flat'),**E_),w=[.42,.26,.32])
 R.beat('s16_03',(ST(PK_(1.),(1.2,1.3,960,500),ink(dict(hy=10,lid=.7,pitch=.05,g='side'),(.5,dict(pitch=-.02,lid=1.,brow=1.1)),P=IB,x=900,y=1430,h=1130,mouth=lambda t:'flat' if t<1.5 else 'dot')),('door',0)),(ST(PO_(),(1.05,1.14,960,540),A(BEL,0,0,1.62,dict(hy=-8,lid=.8,g='clasp',brow=.5),w=(K4,'PO',.0,1.05),mouth='smile',shadow=.3),PR(lambda c,t,d:(lambda X,Y,q:schair(c,X,Y,.0016*q,0))(*proj(.78,.95,0,**K4['PO'])))),('soft',0)),w=[.5,.5],tail=.3)
 R.beat('s16_04',ST(PO_(2.5),(1.3,1.38,960,500),bel(dict(hy=-10,lid=.75,brow=.9,g='clasp'),(.45,dict(tilt=5.,hy=0)),say='s16_04',sm=.2)),lead=.25,tail=.35)
 MEM=[lambda:(s4('VW',1.),dict(top='blazer',topc='3A3A6A',legc='2A2440')),lambda:(s4('OW',1.),dict(top='jumper',topc='6A5A4A',legc='4A3A30')),lambda:(s4('LB',1.5),dict(top='jumper',topc='5A7A6A',legc='3A3040'))]
@@ -12,7 +16,7 @@ def sorry(t,i,d):
     j=min(2,int(t/d*3));q=('sry',j)
     if q not in _i:b,o=MEM[j]();_i[q]=(eve(b,.8,(.9,.95,1.05)),Th(**dict(INKU,**o)))
     b,P=_i[q];u=t-j*d/3;return ST(b,(1.3-.06*j,1.38-.06*j,960,500),A(P,960,1520,1230,dict(hy=(-30,20,0)[j],lid=.7,brow=1.,g='side',pitch=.03),mouth='sad'),old=.45,tint=(.82,.9,1.))(u,int(u*FPS),d/3)
-R.beat('s16_05',(ST(PK_(2.5),(1.4,1.5,960,470),ink(dict(hy=6,lid=.9,brow=1.,g='side'),(.5,dict(lid=.8)),P=IB,mouth=lambda t:'dot' if t<1.1 else 'wob')),('soft',0)),(sorry,('echo',0)),ST(PK_(2.5),(1.6,1.75,960,450),ink(dict(hy=6,lid=.7,brow=1.3,g='side'),(.6,dict(lid=.35,pitch=.04)),P=IB,mouth='wob'),PR(lambda c,t,d:(tear(c,t*.7,1060,640,.9),tear(c,t*.7+.4,850,640,.9)))),w=[.28,.40,.32],lead=.2,tail=.3)
+R.beat('s16_05',(ST(PK_(2.5),(1.4,1.5,960,470),ink(dict(hy=6,lid=.9,brow=1.,g='side'),(.5,dict(lid=.8)),P=IB,mouth=lambda t:'dot' if t<1.1 else 'wob')),('soft',0)),(sorry,('echo',0)),ST(PK_(2.5),(1.6,1.75,960,450),ink(dict(hy=6,lid=.7,brow=1.3,g='side'),(.6,dict(lid=.35,pitch=.04)),P=IB,mouth='wob'),PR(lambda c,t,d:(tear(c,t*.7,1052,472,.8),tear(c,t*.7+.4,868,472,.8)))),w=[.28,.40,.32],lead=.2,tail=.3)
 def hug(t,i,d):   # and that is that
     b=PO_(2.);z=1.16+.06*ez(t/d);im,M=cam(b,z,960,520);s=Scn(im,M,DAY);sw=6*math.sin(t*1.6);A(BEL,960+sw,1330,1180,dict(hy=-14,tilt=-12.,pitch=.10,lid=0.,nob=1,brow=1.,lh=(-.16,.56),rh=(-.10,.50)),mouth='smile')(s,t,i,d);A(IB if 0 else I,820+sw,1340,960,dict(hy=150,by=170,tilt=12.,g='side'),mouth='flat')(s,t,i,d)
     def arms(c):
@@ -51,5 +55,5 @@ def tick(t,i,d):   # very deep down
     a=-.52;c.drawLine(0,0,150*math.sin(a),-150*math.cos(a),P(26));tr=3*math.sin(t*26)*(.3<u<.8);b=-.105*(1-on)+.05*math.exp(-12*max(0,t-.82*d))*math.sin(60*max(0,t-.82*d))*(on>0)+math.radians(tr*.3);c.drawLine(0,0,228*math.sin(b),-228*math.cos(b),P(17));c.drawCircle(0,0,19,skia.Paint(AntiAlias=True,Color=C('D8343E')))
     if not on:[c.drawPath(smp([(x0,y0),(x0*.6+x1*.4,y0*.6+y1*.4+34),(x1,y1)],0),skia.Paint(AntiAlias=True,Color=C('FFFFFF',.35),Style=skia.Paint.kStroke_Style,StrokeWidth=4)) for x0,y0,x1,y1 in((-300,-120,-120,-290),(-320,-20,-60,-330),(250,210,320,40))]
     l=lay(S);al=l[...,3:]/255;return (m*(1-al)+l[...,:3])*(.72+.28*L)
-R.beat('s16_15',(ST(holein(OUTN),(1.5,1.9,(700,560),(560,600)),inhole(dict(hy=30,pitch=-.05,lid=.8,brow=1.),(.5,dict(lid='happy')),mo='smile'),PR(lambda c,t,d:tear(c,t*.6,560,560,.8)),tint=HTI),('heart',0)),(tick,('tickb',.81)),w=[.36,.64],lead=.2,tail=1.3)
+R.beat('s16_15',(ST(holein(OUTN),(1.5,1.9,(700,560),(560,600)),inhole(dict(hy=30,pitch=-.05,lid=.8,brow=1.),(.5,dict(lid='happy')),mo='smile'),PR(lambda c,t,d:tear(c,t*.6,552,436,.6)),tint=HTI),('heart',0)),(tick,('tickb',.81)),w=[.36,.64],lead=.2,tail=1.3)
 if __name__=='__main__':R.main()

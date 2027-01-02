@@ -5,7 +5,7 @@ wall_=[((K4,k),None) for k in()]
 til=lambda *K,x=-.55,key='UC',say=None,**k:WSIT(K4,key,TI,x,1.29,*K,say=say,**{**dict(z=.58),**k})
 ink=lambda *K,x=960,y=1560,h=1290,**k:A(IB,x,y,h,*K,**k)
 TC=lambda cam_,*K,say=None,b=0,pre=None,post=None,**k:ST(U('UC',b),cam_,pre,til(*K,say=say,**k),post,**UT)
-BKH=dict(lh=(-.10,.47),rh=(.10,.47),lk='grip',rk='grip');BKF=lambda band=0,k_=.62,r=-4:(lambda t,d:(lambda c,P:(lambda o:(book(c,o.x(),o.y(),k_*P.k/1000,r=r,band=band),P.hand(V(-.12,.455),(.5,.85),'grip',1,1.),P.hand(V(.12,.455),(-.5,.85),'grip',-1,1.)))(P.P(V(0,.47)))))
+BKH=dict(lh=(-.10,.435),rh=(.10,.435),lk='grip',rk='grip');BKF=lambda band=0,k_=.62,r=-4:(lambda t,d:(lambda c,P:(lambda o:(book(c,o.x(),o.y(),k_*P.k/1000,r=r,band=band),P.hand(V(-.125,.418),(.5,.85),'grip',1,1.),P.hand(V(.125,.418),(-.5,.85),'grip',-1,1.)))(P.P(V(0,.47)))))
 # 1
 R.beat('s12_01',(ST(U('UW'),(1.03,1.12,960,540),til(dict(hy=-30,by=-10,g='hold'),(.6,dict(hy=-50)),key='UW',x=-.3,mouth='flat'),A(IB,0,0,1.28,dict(hy=30,by=50,pitch=-.08),(.55,dict(pitch=0.,hy=60)),w=(K4,'UW',-3.4,-1.6),mv=(1.5,0),walk=11,mouth='flat',shadow=.3),**UT),('feet',0)),ST(U('UC',1.),(1.10,1.2,960,500),til(dict(hy=-20,lid=.8,**BKH),(.5,dict(hy=-44,lid=.9)),mouth='flat',fx=BKF()),**UT),w=[.6,.4])
 R.beat('s12_02',TC((1.3,1.38,1110,430),dict(hy=-44,lid=.8,**BKH),(.4,dict(hy=-30,brow=.5)),say='s12_02',sm=0.,fx=BKF()),lead=.2,tail=.25)

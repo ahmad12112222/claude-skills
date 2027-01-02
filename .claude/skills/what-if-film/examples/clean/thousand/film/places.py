@@ -48,7 +48,7 @@ def deskf(c,x0=-60,x1=1980,y=890,paper_=1,pen=1):   # the front edge of a school
     fl(c,P_([(x0,y),(x1,y-10),(x1+30,y+70),(x0-30,y+84)]),'D2A062',9);fl(c,P_([(x0-30,y+84),(x1+30,y+70),(x1+30,y+260),(x0-30,y+260)]),'3E8A7A',9);c.drawLine(x0+20,y+14,x1-30,y+4,skia.Paint(AntiAlias=True,Color=C('FFFFFF',.55),StrokeWidth=9))
     if paper_:xm=(x0+x1)/2;fl(c,P_([(xm-190,y+8),(xm+120,y+4),(xm+160,y+56),(xm-180,y+62)]),'FFFBF0',7);[c.drawLine(xm-150+j*4,y+20+12*j,xm+(100 if j<2 else 0),y+17+12*j,skia.Paint(AntiAlias=True,Color=C('8A7AC0'),StrokeWidth=5)) for j in range(3)]
 def book(c,x,y,k,col='8A3A4A',r=0,band=0,title=('THE BOY','WHO KEEPS','TURNING UP'),open_=0):
-    c.save();c.translate(x,y);c.rotate(r);c.scale(k,k);[fl(c,rr(-196+6*j,-250+5*j,206+2*j,258-3*j,8),'FBF2DC',5) for j in(1,0)];fl(c,rr(-210,-262,190,250,14),col,9);c.drawRect(skia.Rect(-206,-256,-168,246),skia.Paint(Color=C('3A1440',.30)));z=rr(-130,-150,160,70,8);fl(c,z,'FBF2DC',7);F=skia.Font(skia.Typeface('Inter',skia.FontStyle.Bold()),40);[c.drawString(t,15-F.measureText(t)/2,-88+56*j,F,skia.Paint(AntiAlias=True,Color=C('3A1E5A'))) for j,t in enumerate(title)];[fl(c,rr(a,b,a+44,b+34,4),q,5) for a,b,q in((120,-262-18,'F6D46A'),(60,-262-12,'A8D8F0'),(178,-40,'F7A8B4'))]
+    c.save();c.translate(x,y);c.rotate(r);c.scale(k,k);[fl(c,rr(-196+6*j,-250+5*j,206+2*j,258-3*j,8),'FBF2DC',5) for j in(1,0)];fl(c,rr(-210,-262,190,250,14),col,9);c.drawRect(skia.Rect(-206,-256,-168,246),skia.Paint(Color=C('3A1440',.30)));z=rr(-130,-150,160,70,8);fl(c,z,'FBF2DC',7);F=skia.Font(skia.Typeface('Inter',skia.FontStyle.Bold()),33);[c.drawString(t,15-F.measureText(t)/2,-94+46*j,F,skia.Paint(AntiAlias=True,Color=C('3A1E5A'))) for j,t in enumerate(title)];[fl(c,rr(a,b,a+44,b+34,4),q,5) for a,b,q in((120,-262-18,'F6D46A'),(60,-262-12,'A8D8F0'),(178,-40,'F7A8B4'))]
     if band:z=skia.Path();z.moveTo(-214,150);z.quadTo(-10,172,194,146);[c.drawPath(z,skia.Paint(AntiAlias=True,Color=C(q),Style=skia.Paint.kStroke_Style,StrokeWidth=w)) for q,w in((LN_,46),('2F8AB8',30))]
     c.restore()
 def phone_(c,x,y,k,r=0,t=0,txt_='GERALD'):c.save();c.translate(x,y);c.rotate(r+2*math.sin(t*40));c.scale(k,k);fl(c,rr(-130,-240,130,240,36),'2E2A48',9);z=rr(-108,-206,108,206,14);c.drawPath(z,skia.Paint(AntiAlias=True,Color=C('7AD0A0')));F=skia.Font(skia.Typeface('Inter',skia.FontStyle.Bold()),44);c.drawString(txt_,-F.measureText(txt_)/2,-120,F,skia.Paint(AntiAlias=True,Color=C('FFFFFF')));c.drawCircle(0,110,42,skia.Paint(AntiAlias=True,Color=C('3EB060')));c.restore()
@@ -170,7 +170,7 @@ def chair_(c,x,y,k,f=1):c.save();c.translate(x,y);c.scale(k*f,k);[fl(c,rr(a,-170
 def goat(c,x,y,k,t,f=1):c.save();c.translate(x,y);c.scale(k*f,k);[fl(c,rr(a,-90,a+20,0,5),'E8DCC8',7) for a in(-90,-54,40,76)];fl(c,smp([(-130,-120),(-110,-200),(0,-210),(110,-200),(126,-120),(60,-76),(-80,-76)],1),'F8F2E4',9);fl(c,smp([(90,-190),(110,-290),(170,-310),(214,-262),(196,-224),(140,-200)],1),'F8F2E4',9);[fl(c,smp([(128+q*20,-300),(112+q*20,-360),(86+q*20,-376),(108+q*20,-346),(146+q*20,-302)],1),'B8A078',6) for q in(0,1)];c.drawCircle(168,-272,8,skia.Paint(AntiAlias=True,Color=C(LN_)));fl(c,P_([(186,-226),(200,-226),(192,-180+4*math.sin(t*9))]),'E0D4BC',5);c.restore()
 MUM_=Th(age='woman',hair='bun',hairc='4A2E3A',eye='7A4FE0',top='jumper',topc='8A5A4A',legc='5A4A3A',shoe=('5A3A2A',)*2,lash=1);DAD_=Th(age='man',hair='messy',hairc='4A2E3A',eye='7A4FE0',top='jumper',topc='5A6A4A',legc='4A3E34',shoe=('5A3A2A',)*2,tache='4A2E3A')
 GRW=[dict(age='man',hair='curt',hairc='5A3A2A',top='blazer',topc='4A5A8A',tie='D8443A',legc='3A3450',shoe=('3A2A22',)*2),dict(age='woman',hair='long',hairc='8A4A2A',band='2F8A8A',top='cardi',topc='E8709A',legc='4A4484',shoe=('7A2E3A',)*2,lash=1),dict(age='man',hair='sides',hairc='C8C0CC',top='jumper',topc='6FA86A',legc='4A4450',shoe=('3A2A22',)*2,glasses=1,tache='C8C0CC',ears=1),dict(age='woman',hair='bob',hairc='2E2A4A',top='jumper',topc='F2C24A',legc='3A3450',shoe=('F6F3FA',)*2,lash=1),dict(age='man',hair='afro',hairc='2A1E2A',top='tee',topc='E07A2E',legc='3E5A8A',shoe=('F6F3FA',)*2),dict(age='woman',hair='bun',hairc='B8B0C4',top='cardi',topc='8A6AB8',legc='4A4450',shoe=('5A3A2A',)*2,glasses=1,lash=1),dict(age='man',hair='cap',hairc='4A3A2A',hatc='3E7AC0',top='hoodie',topc='C84A4A',legc='3A3A4A',shoe=('5A3A2A',)*2)]
-def CR2(name,key,base,who,f,tint=(1,1,1),drop=0.,n=12,blur=0,shadow=0):   # a crowd in a set: (spec, x, y).  twelve drawings a second
+def CR2(name,key,base,who,f,tint=(1,1,1),drop=0.,n=12,blur=0,shadow=0,front=None):   # a crowd in a set: (spec, x, y).  twelve drawings a second
     cm=K4.get(key) or K3.get(key)
     def get(i):
         i=i*2//2;k=(name,i%n)
@@ -178,6 +178,7 @@ def CR2(name,key,base,who,f,tint=(1,1,1),drop=0.,n=12,blur=0,shadow=0):   # a cr
             s=Scn(base(),None,tint);a=2*math.pi*(i%n)/n
             for d,j,(o,x,y) in sorted([((q[1]-cm['e'][0])**2+(q[2]-cm['e'][1])**2,j,q) for j,q in enumerate(who)],key=lambda z:-z[0]):
                 X,Y,q=proj(x,y,-drop,**cm);hh={'man':1.70,'woman':1.62}.get(o.get('age'),1.30)*(1+.04*math.sin(j*2.7));s.put(Th(**o),X,Y,hh*q,shadow=shadow,bob=.003*math.sin(a+j),sway=.05*math.sin(a+j),**_hg(f(j,a,X)))
+            if front:z_=np.zeros((H,W),np.float32);cv2.fillPoly(z_,[np.int32([proj(*p,**cm)[:2] for p in front]+[(W+50,H+50),(-50,H+50)])],1.,cv2.LINE_AA);z_=z_[...,None];s.im=s.im*(1-z_)+base()*z_
             m=s.im.clip(0,255).astype(np.uint8);_cr[k]=cv2.GaussianBlur(m,(0,0),blur) if blur else m
         return _cr[k].astype(np.float32)
     return lambda i:get(i//2)
@@ -217,9 +218,9 @@ def holein(out,b=10):   # from inside the hole: dark, and a bright way out
         m=cv2.GaussianBlur(out,(0,0),b);e=((_x-1180)/520)**2+((_y-500)/(360+30*np.sin(_x/90)))**2;a=np.clip((1.12-e)/.16,0,1)[...,None];dk=np.float32([34,18,30])*(.6+.4*np.clip(1.9-e,0,1))[...,None];n=cv2.GaussianBlur(np.random.default_rng(2).normal(0,1,(H,W)).astype(np.float32),(0,0),9)[...,None]*90;m=m*a+(dk+n*.5).clip(4,80)*(1-a);S=skia.Surface(W,H);c=S.getCanvas();c.clear(0);[c.drawPath(smp([(x0,-20),(x0+40,120+h*.5),(x0+10,h)],0),skia.Paint(AntiAlias=True,Color=C('5A3A2A'),Style=skia.Paint.kStroke_Style,StrokeWidth=w,StrokeCap=skia.Paint.kRound_Cap)) for x0,h,w in((240,260,22),(480,180,14),(820,220,18),(1200,120,16),(1560,250,22),(1760,190,14))];l=lay(S);k=l[...,3:]/255;_i[q]=m*(1-k)+l[...,:3]
     return _i[q].copy()
 WSIT=lambda cams,key,P,x,H_,*K,z=.60,y=-.34,**k:(lambda s,t,i,d:(lambda X,Y,q:A(P,X,Y,H_*q,*K,**k)(s,t,i,d))(*proj(x,y,z,**cams[key])))
-def stone_open(s,t,a,glow=1.,tinn=1):   # the first stone, swinging on a hinge nobody knew it had.  a in degrees
-    bg=s.bg0;cm=K3['HS'];x0,y0,y1,z0,z1=-2.15,-1.22,.02,.54,1.56;M=np.vstack([s.M,[0,0,1]]);Q=lambda P:np.float32([[float(v) for v in (M@np.r_[proj(*p,**cm)[:2],1.])[:2]] for p in P]);A0=Q([(x0,y0,z1),(x0,y1,z1),(x0,y1,z0),(x0,y0,z0)]);r=math.radians(a);e=(x0+(y1-y0)*math.sin(r),y0+(y1-y0)*math.cos(r));A1=Q([(x0,y0,z1),(e[0],e[1],z1),(e[0],e[1],z0),(x0,y0,z0)]);src=s.im.copy()
-    k=np.zeros((H,W),np.float32);cv2.fillPoly(k,[A0.round().astype(np.int32)],1.,cv2.LINE_AA);k=k[...,None];s.im=s.im*(1-k)+np.float32([30,16,26])*k;c_=A0.mean(0);g=np.exp(-(((_x-c_[0])/260)**2+((_y-c_[1]-60)/200)**2))[...,None]*glow*min(1,a/40);s.im=s.im+np.float32([60,150,220])*g*k*.9
+def stone_open(s,t,a,glow=1.,tinn=1,key='HS'):   # the first stone, swinging on a hinge nobody knew it had.  a in degrees
+    bg=s.bg0;cm=K3[key];x0,y0,y1,z0,z1=-2.15,-1.22,.02,.54,1.56;M=np.vstack([s.M,[0,0,1]]);Q=lambda P:np.float32([[float(v) for v in (M@np.r_[proj(*p,**cm)[:2],1.])[:2]] for p in P]);A0=Q([(x0,y0,z1),(x0,y1,z1),(x0,y1,z0),(x0,y0,z0)]);r=math.radians(a);e=(x0+(y1-y0)*math.sin(r),y0+(y1-y0)*math.cos(r));A1=Q([(x0,y0,z1),(e[0],e[1],z1),(e[0],e[1],z0),(x0,y0,z0)]);src=s.im.copy()
+    k=np.zeros((H,W),np.float32);cv2.fillPoly(k,[A0.round().astype(np.int32)],1.,cv2.LINE_AA);k=k[...,None];s.im=s.im*(1-k)+np.float32([30,16,26])*k;c_=A0.mean(0);q_=(A0[2][1]-A0[1][1])/470.;g=np.exp(-(((_x-c_[0])/(260*q_))**2+((_y-c_[1]-60*q_)/(200*q_))**2))[...,None]*glow*min(1,a/40);s.im=s.im+np.float32([60,150,220])*g*k*.9
     if tinn:s2=s.M;s.M=np.float32([[1,0,0],[0,1,0]]);s.prop(lambda c:tin(c,c_[0]+10,A0[2][1]-26,.62*(A0[2][1]-A0[1][1])/420,0));s.M=s2
     LN1=lambda A:(lambda S:(S.getCanvas().clear(0),S.getCanvas().drawPath(P_([tuple(map(float,q)) for q in A]),skia.Paint(AntiAlias=True,Color=C(LN_),Style=skia.Paint.kStroke_Style,StrokeWidth=6,StrokeJoin=skia.Paint.kRound_Join)),lay(S))[2])(skia.Surface(W,H));l=LN1(A0);al=l[...,3:]/255;s.im=s.im*(1-al)+l[...,:3];H_=cv2.getPerspectiveTransform(A0,A1);w=cv2.warpPerspective(src,H_,(W,H));m=np.zeros((H,W),np.float32);cv2.fillPoly(m,[A1.round().astype(np.int32)],1.,cv2.LINE_AA);m=m[...,None];s.im=s.im*(1-m)+w*(1-.35*min(1,a/80))*m
     l=LN1(A1);al=l[...,3:]/255;s.im=s.im*(1-al)+l[...,:3]
@@ -236,6 +237,10 @@ def train(c,t,d):
 def clockf(c,h,m,x=960,y=540,k=1.):   # a school clock
     c.save();c.translate(x,y);c.scale(k,k);O=lambda r:(lambda z:(z.addCircle(0,0,r),z)[1])(skia.Path());fl(c,O(380),'7A2E3A',14);fl(c,O(330),'FBF6E8',8);P=lambda w:skia.Paint(AntiAlias=True,Color=C(LN_),StrokeWidth=w,StrokeCap=skia.Paint.kRound_Cap)
     [c.drawLine((262 if j%3==0 else 285)*math.sin(j*math.pi/6),-(262 if j%3==0 else 285)*math.cos(j*math.pi/6),310*math.sin(j*math.pi/6),-310*math.cos(j*math.pi/6),P(18 if j%3==0 else 10)) for j in range(12)];a=2*math.pi*(h+m/60)/12;c.drawLine(0,0,165*math.sin(a),-165*math.cos(a),P(28));a=2*math.pi*m/60;c.drawLine(0,0,250*math.sin(a),-250*math.cos(a),P(18));c.drawCircle(0,0,20,skia.Paint(AntiAlias=True,Color=C('D8343E')));c.restore()
+def HAO(b=0):   # the whole hall, with the stone open at the end of the coats
+    q=('hao',b)
+    if q not in _i:s=Scn(s3('HA'),None);s.bg0=s3('HA');stone_open(s,0,74,1.,0,'HA');m=s.im.clip(0,255);_i[q]=cv2.GaussianBlur(m,(0,0),b) if b else m
+    return _i[q].copy()
 def HSO(b=0,tinn=1,a=80):   # the hall with the stone standing open
     q=('hso',b,tinn,a)
     if q not in _i:s=Scn(s3('HS'),None);s.bg0=s3('HS') if not hasattr(s,'bg0') else s.bg0;stone_open(s,0,a,1.,tinn);m=s.im.clip(0,255);_i[q]=cv2.GaussianBlur(m,(0,0),b) if b else m
@@ -267,3 +272,5 @@ def camera_(c,x,y,k,r=0):c.save();c.translate(x,y);c.rotate(r);c.scale(k,k);O=la
 def marks(c,new=0.,glow=0):   # the door post: a thousand years in one place, and then this
     c.drawRect(skia.Rect(444,536,640,560),skia.Paint(Color=C('0A0414')))
     if new>0:y=511;c.drawLine(446,y,446+190*new,y-2*math.sin(new*9),skia.Paint(AntiAlias=True,Color=C('1A1030'),StrokeWidth=6.5,StrokeCap=skia.Paint.kRound_Cap))
+def GDOOR(c,t,px,py,r=-8,lid=.6,wob=0,gl=0):   # stood on the suitcase, pencil in his mouth, doing what he has always done
+    X,Y=px+40+497,py+352;suitcase(c,X,Y+262,1.3);c.save();c.translate(X,0);c.scale(-1,1);gerald(c,0,Y,600,t,neck=1.05,lid=lid,look=(.6,.1),glasses=gl,turn=.3);c.restore();pencil(c,px,py+wob,1.15,r)

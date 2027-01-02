@@ -2,7 +2,7 @@ from places import *
 from places import _i
 R=Reel('s09','soft');OLDA=dict(thA.ORDER)
 def was(n,k=1.):   # a moment we have already seen
-    f=getattr(thA,n);return lambda t,i,d:f(min(OLDA[n]-.04,t*k),int(min(OLDA[n]-.04,t*k)*FPS),OLDA[n])
+    f=getattr(thA,n);return lambda t,i,d:cam(f(min(OLDA[n]-.04,t*k),int(min(OLDA[n]-.04,t*k)*FPS),OLDA[n]),1.02+.035*t,960,540)[0]
 NI=night(hb('I',1.5),.70,(1.12,.88,.74));ND_=night(hb('D',1.),.78,(1.05,.92,.80));NR=night(hb('R',1.5),.70,(1.12,.88,.74));NE=dict(tint=(.88,.78,.73))
 # 1-5
 R.beat('s09_01',(was('A3',1.5),('whoosh',.1)),(was('A6',1.3),('catch',.5)),(was('A13',1.2),('chord',.1)),w=[.30,.34,.36])
@@ -16,7 +16,7 @@ R.beat('s09_05',(ST(bgm('K',3.),(1.24,1.32,960,500),A(I,960,1560,1300,dict(hy=36
 R.bed('tender');BACK=dict(top=0)
 R.beat('s09_06',(ST(NI,(1.05,1.16,900,600),A(I,700,1190,860,dict(hy=-30,pitch=-.06,lid=.7,g='clasp'),(.5,dict(hy=-50,look=(-.3,0))),mouth='flat',shadow=.3),GL(820,420,420,(40,110,190),.4),**NE),('night',0)),tail=.2)
 def MARK(c,t,d,u=1.,n=1):pass
-R.beat('s09_07',ST(ND_,(1.02,1.3,640,540),PR(lambda c,t,d:(lambda u:(c.drawLine(450,547,450+190*u,547-3*math.sin(t*31)*(u<1),skia.Paint(AntiAlias=True,Color=C('1A1030'),StrokeWidth=9)),pencil(c,450+190*u+110,547-64,.9,-30)))(ez(min(1,t/(.4*d))))),**NE),ST(hb('D',1.),(1.4,1.5,640,540),PR(lambda c,t,d:[chalk(c,str(y),790,300+((j*94-t*520)%560),58,'F6D46A') for j,y in enumerate((1624,1700,1788,1850,1919,1983))]),old=.55,tint=(.85,.92,1.)),ST(NI,(1.4,1.5,960,480),A(I,960,1560,1300,dict(hy=-30,lid=.7,brow=.6,g='clasp'),(.5,dict(hy=-10,pitch=-.08)),mouth='flat'),**NE),w=[.40,.26,.34],tail=.15)
+R.beat('s09_07',ST(ND_,(1.02,1.3,640,540),PR(lambda c,t,d:(lambda u:(c.drawLine(450,547,450+190*u,547-3*math.sin(t*31)*(u<1),skia.Paint(AntiAlias=True,Color=C('1A1030'),StrokeWidth=9)),GDOOR(c,t,450+190*u+176,547-34,-12,.45,3*math.sin(t*40)*(0<u<1),1)))(ez(min(1,t/(.4*d))))),**NE),ST(hb('D',1.),(1.4,1.5,640,540),PR(lambda c,t,d:[chalk(c,str(y),790,300+((j*94-t*520)%560),58,'F6D46A') for j,y in enumerate((1624,1700,1788,1850,1919,1983))]),old=.55,tint=(.85,.92,1.)),ST(NI,(1.4,1.5,960,480),A(I,960,1560,1300,dict(hy=-30,lid=.7,brow=.6,g='clasp'),(.5,dict(hy=-10,pitch=-.08)),mouth='flat'),**NE),w=[.40,.26,.34],tail=.15)
 R.beat('s09_08',(ST(ND_,(1.3,2.3,(640,545),(540,548)),PR(lambda c,t,d:(c.drawRect(skia.Rect(444,536,640,560),skia.Paint(Color=C('0A0414'))),c.drawLine(444,558,640,558,skia.Paint(AntiAlias=True,Color=C('F2B870',.5),StrokeWidth=3)))),GL(560,548,130,(60,150,220),.5),**NE),('tone',.1)),tail=.5)
 # 9-13
 gx,gy=960,870;NG=night(hb('G',1.5),.74,(1.10,.90,.76))
