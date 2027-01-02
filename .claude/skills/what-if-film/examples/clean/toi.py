@@ -26,21 +26,21 @@ class Toi(Pup):
         if kind=='open':
             for x,y,a in((-.62,.55,-1.08),(-.22,.72,-.36),(.20,.72,.34),(.60,.52,1.02)):one([(x,.10),(a,1.50+.30*(y-.5))],.52)
             pal=s.oval(Q(0,.02),.90*k,.84*k,math.degrees(math.atan2(d[1],d[0]))-90);s.fill(pal,sk);s.line(pal,.92);[s.fill(s.tube([Q(x,.20),Q(x*.72+a*.28,.72)],.38*k,1,0),sk) for x,a in((-.62,-1.08),(-.22,-.36),(.20,.34),(.60,1.02))];one([(.52,-.22),(1.30,.30)],.50);s.fill(s.tube([Q(.34,-.24),Q(.72,-.10)],.36*k,1,0),sk);return
-        pal=s.oval(Q(0,-.02),.84*k,.78*k,math.degrees(math.atan2(d[1],d[0]))-90);s.fill(pal,sk);s.line(pal,.92)
-        if kind=='point':one([(.42,.20),(.44,1.62)],.50);[one([(x,.30),(x,.78)],.50) for x in(-.58,-.20,.14)];one([(.66,-.10),(.14,.30)],.48);return
-        if kind=='grip':[one([(.55,y),(-.45,y+.04)],.46) for y in(.62,.26,-.10)];one([(.50,-.34),(-.10,-.30)],.46);return
-        L=dict(relax=(.28,1.06),fist=(.26,.70),flat=(.2,1.35)).get(kind,(.28,1.0))
-        for x in(-.60,-.20,.20,.58):one([(x,L[0]),(x*.86,L[1]-(.14 if abs(x)>.5 else 0))],.47)
-        one([(.72,-.18),(.58,.42)],.46)
+        pal=s.oval(Q(0,-.04),.90*k,.84*k,math.degrees(math.atan2(d[1],d[0]))-90);s.fill(pal,sk);s.line(pal,.92)
+        if kind=='point':one([(.36,.16),(.38,1.62)],.60);[one([(x,.30),(x,.74)],.60) for x in(-.52,-.06)];one([(.68,-.14),(.10,.24)],.54);return
+        if kind=='grip':[one([(.60,y),(-.48,y+.05)],.60) for y in(.58,.08)];one([(.56,-.40),(-.12,-.34)],.54);return
+        L=dict(relax=(.26,1.02),fist=(.24,.66),flat=(.2,1.32)).get(kind,(.26,.98))
+        for x in(-.56,.56,.0):one([(x,L[0]),(x*.84,L[1]-(.16 if abs(x)>.5 else 0))],.64)
+        one([(.80,-.24),(.66,.34)],.54)
     # ---- clothes
     def sleeve(s,q,S,e,h,kind,flip,ang):
         o,a=s.o,s.a;w=a['arm'];col=o['topc'];d=(h-e)/(np.linalg.norm(h-e)+1e-9);hd=d if ang is None else V(math.cos(math.radians(ang)),math.sin(math.radians(ang)));u=(e-S)/(np.linalg.norm(e-S)+1e-9);n=V(-d[1],d[0]);m=V(-u[1],u[0]);m=m if m[0]<0 else -m;n_=n if n[0]<0 or (abs(n[0])<.3 and n[1]>0) else -n;dk=mix(col,'14066A',.40)
         s.hand(h+d*.018,hd,kind,flip)
         if o.get('short'):
             z=s.tube([S+u*.02,e,h],w*.66,1,1);sk=o.get('skin',SKN);s.shape(z,sk,edge=.010);s.hand(h+d*.018,hd,kind,flip);z=s.tube([S,S+u*a['u']*.62],w*1.06,1,0);s.shape(z,col,edge=.016,inner=lambda:s.streak(S+u*.004+m*w*.14,S+u*a['u']*.42+m*w*.14,w*.30,col));return
-        up=s.tube([S,S+u*(a['u']-.004)],w*1.05,1,0);s.shape(up,col,edge=.016,inner=lambda:s.streak(S+u*a['u']*.10+m*w*.13,S+u*a['u']*.66+m*w*.13,w*.30,col))
-        fo=s.tube([e-d*.004,h-d*.020],w*.98,1,0);s.shape(fo,col,edge=.016,inner=lambda:(s.streak(e+d*a['l']*.12+n_*w*.15,e+d*a['l']*.58+n_*w*.15,w*.24,col,.28),[s.ln([e+d*(.006+.020*j)-n_*w*.46,e+d*(.014+.018*j)-n_*w*.12],.55,dk,.8) for j in(0,1)]))
-        cc=o.get('cuffc',mix(col,'14066A',.10));cu=s.poly([h-d*.026+n*w*.50,h+d*.006+n*w*.46,h+d*.006-n*w*.46,h-d*.026-n*w*.50],.014);s.shape(cu,cc,edge=.006,w=.92,inner=(lambda:[s.ln([h-d*.022+n*w*x,h+d*.002+n*w*x],.45,mix(cc,'14066A',.5)) for x in(-.24,0,.24)]) if o['top'] in('hoodie',) else None)
+        up=s.tube([S,S+u*(a['u']-.004)],w*1.05,1,0);s.shape(up,col,edge=.012,inner=lambda:(s.fill(s.tube([S+u*a['u']*.10-m*w*.15,S+u*a['u']*.72-m*w*.15],w*.40,1,0),mix(col,'2A0630',.30),.62),s.streak(S+u*a['u']*.10+m*w*.20,S+u*a['u']*.66+m*w*.20,w*.24,col,.42)))
+        fo=s.tube([e-d*.004,h-d*.020],w*.98,1,0);fc=mix(col,'2A0630',.20);s.shape(fo,fc,edge=.014,inner=lambda:(s.streak(e+d*a['l']*.12+n_*w*.15,e+d*a['l']*.58+n_*w*.15,w*.24,col,.28),[s.ln([e+d*(.006+.020*j)-n_*w*.46,e+d*(.014+.018*j)-n_*w*.12],.55,dk,.8) for j in(0,1)]))
+        cc=o.get('cuffc',mix(col,'1A0440',.26));cu=s.poly([h-d*.026+n*w*.50,h+d*.006+n*w*.46,h+d*.006-n*w*.46,h-d*.026-n*w*.50],.014);s.shape(cu,cc,edge=.006,w=.92,inner=(lambda:[s.ln([h-d*.022+n*w*x,h+d*.002+n*w*x],.45,mix(cc,'14066A',.5)) for x in(-.24,0,.24)]) if o['top'] in('hoodie',) else None)
     def torso(s,p):
         o,a=s.o,s.a;tr=s.tr;sl=.80 if s.sd else 1.;sw,tw,sh,tb=a['sw']*sl,a['tw']*sl,a['sh'],a['tb'];col=o['topc'];t=o['top'];tu=s.t*.026 if not s.sd else s.sd*.020;dk=mix(col,'14066A',.42);X=lambda x,y:tr((x+tu,y));zz=lambda q:tb+(sh-tb)*q;lng=.050 if t in('blazer','coat') else 0
         body=s.path([tr((-sw*.55,sh+.014)),tr((sw*.55,sh+.014)),tr((sw*1.04,sh-.036)),tr((tw*1.02,(sh+tb)/2)),tr((tw*1.06,tb+.014-lng)),tr((tw*.90,tb-.014-lng)),tr((-tw*.90,tb-.014-lng)),tr((-tw*1.06,tb+.014-lng)),tr((-tw*1.02,(sh+tb)/2)),tr((-sw*1.04,sh-.036))],1,.70);bk=p.get('back')
@@ -87,13 +87,14 @@ class Toi(Pup):
         o,h=s.o,s.h;t=s.t;R=s.a['R'];c=s.c;lk=p.get('look',(0,0));ox=t*.46;ep=.385*(1-.14*abs(t));ey=-.07+p.get('pitch',0.);lid=p.get('lid',1.);br=p.get('brow',0.);an=p.get('ang',0.);al,ar=p.get('angl',an),p.get('angr',an);bl,brr=p.get('browl',br),p.get('browr',br);bc=o.get('bc',LN_);k=p.get('eye',1.)
         EC=mix(LN_,o.get('eye','7A4FE0'),.20)
         for q in(-1,1):
-            cx=ox+q*ep+lk[0]*.075;cy=ey+lk[1]*.06;sx=1-.30*max(0,q*t);w,hh=.158*sx*k,.255*k;ag,bo=(al,bl) if q<0 else (ar,brr)
+            cx=ox+q*ep+lk[0]*.075;cy=ey+lk[1]*.06;sx=1-.30*max(0,q*t);ew,eh=o.get('ew',(.166,.222) if not o.get('glasses') else (.205,.232));w,hh=ew*sx*k,eh*k;ag,bo=(al,bl) if q<0 else (ar,brr)
             if lid=='happy' or (not isinstance(lid,str) and lid<.10):u=.13 if lid=='happy' else -.05;s.line(s.path([h(cx-w*1.15,cy-.02),h(cx,cy+u),h(cx+w*1.15,cy-.02)],0,1.),1.35)
             else:
                 e=s.oval(h(cx,cy),R*w,R*hh,-s.tilt);c.save();top=cy+hh*(2*min(1,lid)-1)
                 if lid<1:sl=-q*ag*.006;c.clipPath(s.path([h(cx-.5,top-sl*.5),h(cx+.5,top+sl*.5),h(cx+.5,cy-.7),h(cx-.5,cy-.7)],1,0),doAntiAlias=True)
                 s.fill(e,EC);c.clipPath(e,doAntiAlias=True);s.fill(s.oval(h(cx,cy-hh*.80),R*w*.95,R*hh*.50),mix(EC,o.get('eye','7A4FE0'),.55),.55,R*.05);gy=min(cy+hh*.38,top-.070);s.fill(s.oval(h(cx+w*.24,gy),R*.045*k,R*.050*k),'FFFFFF');s.fill(s.oval(h(cx-w*.30,cy-hh*.34),R*.020*k,R*.022*k),'FFFFFF',.9);c.restore()
                 if lid<1:sl=-q*ag*.006;s.line(s.path([h(cx-w*1.12,top-sl*w*1.1),h(cx+w*1.12,top+sl*w*1.1)],0,0),1.05)
+                if not o.get('lash') and lid!=0 and o.get('tick',1) and not o.get('glasses'):s.line(s.path([h(cx+q*w*.72,min(top,cy+hh*.66)),h(cx+q*w*1.22,min(top,cy+hh*.66)+.018)],0,0),.9)
                 if o.get('lash'):s.line(s.path([h(cx+q*w*.90,min(top,cy+hh*.42)),h(cx+q*w*1.42,min(top,cy+hh*.42)+.06)],0,0),1.0)
             by=cy+.390+.10*bo;d=ag*.0062;z=s.tube([h(cx-q*.20,by-d-.005),h(cx+q*.02,by+.030),h(cx+q*.215,by+d-.022)],R*.082);s.fill(z,bc)
             if o.get('nick') and q>0:s.line(s.path([h(cx+.070,by-.06),h(cx+.120,by+.10)],0,0),1.2,o.get('skin',SKN))
