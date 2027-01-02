@@ -47,3 +47,15 @@ The first version of the thousand-years opening got "doesn't look right". Lined 
 | Lines too thin on small people | Line width grows with the square root of size, as his does |
 
 Before animating, pose our people exactly like one of TOI's frames and stack the two pictures. If you can tell which is the cheaper one, it isn't ready.
+
+## The school scene: what matching him took
+- **Grade last, against his numbers.** Ours came out brighter, yellower and stronger than his (light .72 against .64, colour .50 against .35). `grade.sh` in the notes: pull the middle down, cool it slightly, saturation .86. Measure with `toicmp.py` before and after.
+- **Sets** share one kit, `skul.py`: glazed tiles, checked floor, beams, coats, a street of houses outside every window. Build the wall behind the camera too, hidden except when it is looked at.
+- **People behind a counter:** draw them, then put the counter back over their legs from the painting (`front()`).
+- **Signs, hands, coins, forms** are drawn live in ink, never modelled. A handprint in stone is a drawn hand with a shadow inside its top edge.
+- **Hands beside a talking mouth** stay below the chin and out to the side, or the sleeve covers the face.
+
+## Voices without credits
+`kokoro-onnx` (free, runs here) speaks any part. The narrator is a blend, half `am_santa` and half `am_fenrir`, lifted 1.4 semitones: pitch 170, bounce 4.3, steady to 2.7 dB, next to TOI's 195, 4.2, 2.9. Measure with `vm.py`.
+- It swallows a soft consonant at the very start of a line: start lines on a vowel or a clear word, never on F, B or H.
+- Keep it under 1.34 times speed, and give the line room in the shot instead. Check every line with a speech recogniser.
