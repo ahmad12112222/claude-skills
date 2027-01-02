@@ -67,3 +67,11 @@ Before animating, pose our people exactly like one of TOI's frames and stack the
 - Cap `max_new_tokens` (390 is about 30 seconds) or one runaway take holds up the batch.
 
 **The chosen narrator is ElevenLabs "Donovan"** (`SPjFFicitCCHoYP0GJKT`), direction `[excited, playful, bright high voice, fast]`, untouched apart from volume. Fit the picture to him: `donA.py` lengthens shots, lets action run at 90% speed or more, and only follows him exactly where the cuts land on words. `donAs.py` mixes him about 4 dB further in front of the music, with a clean limiter and no squashing. Lines still to record are in `examples/clean/thousand/narrator_to_record.md`.
+
+## Making a long film: the director (examples/clean/thousand/film)
+- A scene is a list of **beats**: a spoken line and the shots that cover it. Shot lengths come from the voice files, so new voices re-time the whole film, mouths included. Draw with temporary voices, swap the real ones in later, run again.
+- Look at **one still of every shot** (`st.sh sNN`) before drawing a single frame of video. Most faults show there: a hand over an eye, a caption on a face, a prop floating beside a mouth, a crowd standing on a bench.
+- Draw order is what makes things real: the train goes behind the boy, the counter in front of the cook, the old outline of a door under the door.
+- Anything seen *through* something (a hole, a window) must look away from where the camera is. The view out of the hollow tree must not show the hollow tree.
+- People who talk must swing: head turn, dip, lean and hands all ride on how loud the line is. Held props and hands that hold them move together or not at all.
+- Every sound is a name in the shot list; `mixs.py` turns names into sounds and the scene's moods into music. Music stops dead for a joke.
